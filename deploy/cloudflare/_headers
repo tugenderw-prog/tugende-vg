@@ -1,0 +1,73 @@
+# =====================================================================
+#  TUGENDE! — en-tetes HTTP (Cloudflare Pages)
+#
+#  Copie tel quel dans dist/web/ par tools/build_web.py.
+#  Cloudflare Pages lit ce fichier a la racine du dossier publie.
+#  Doc : https://developers.cloudflare.com/pages/configuration/headers/
+# =====================================================================
+
+
+# ---------------------------------------------------------------------
+#  TOUT LE SITE — securite
+#  Aucune de ces regles ne change ce que le joueur voit.
+# ---------------------------------------------------------------------
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+
+#  Note sur « unsafe-inline » : il est ici inevitable, et assume.
+#  Tout TUGENDE est inline dans la page — c'est exactement ce qui permet
+#  au fichier unique de tourner hors ligne par double-clic. Le reste de
+#  la politique reste utile : aucun script, aucune image, aucun son,
+#  aucune connexion ne peut venir d'un autre domaine que le notre.
+#  « data: » sert aux images de questions (WebP base64) et aux panneaux
+#  dessines en canvas ; « blob: » aux textures que GLTFLoader extrait
+#  des modeles 3D.
+#
+#  « connect-src » doit inclure blob: et data: — ce n'est PAS decoratif :
+#  les .glb sont stockes gzippes en base64, decompresses au runtime via
+#  un Blob, et GLTFLoader recharge leurs textures par fetch(blob:...).
+#  Sans cela, arbres, herbe et decor disparaissent silencieusement, le
+#  jeu se rabattant sur ses primitives. Verifie en conditions reelles.
+
+
+# ---------------------------------------------------------------------
+#  LA PAGE — revalidee a chaque visite
+#  Sans ceci, un joueur garderait l'ancienne version apres une nouvelle
+#  publication. « no-cache » ne veut PAS dire « ne pas stocker » : le
+#  navigateur garde sa copie et demande simplement confirmation. Si rien
+#  n'a change il recoit un 304 de quelques centaines d'octets, pas 5 Mo.
+# ---------------------------------------------------------------------
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+#  Le service worker doit toujours pouvoir etre remplace : un cache long
+#  ici empecherait toute nouvelle version de s'installer.
+/sw.js
+  Cache-Control: no-cache
+
+#  Le manifeste change des que le nom ou les icones changent.
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+
+# ---------------------------------------------------------------------
+#  MUSIQUE ET ICONES
+#  Leurs noms ne portent PAS d'empreinte de contenu — donc pas de
+#  « immutable », sinon une musique remplacee resterait figee un an chez
+#  les joueurs. Le cout est nul en pratique : apres la premiere visite,
+#  le service worker les sert depuis son propre cache et ces requetes ne
+#  repartent quasiment jamais sur le reseau.
+# ---------------------------------------------------------------------
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/icons/*
+  Cache-Control: public, max-age=604800

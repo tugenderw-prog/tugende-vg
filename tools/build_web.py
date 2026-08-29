@@ -187,6 +187,22 @@ self.addEventListener('fetch',e=>{{
 """
     (OUT / "sw.js").write_text(sw, encoding="utf-8")
 
+    # --- configuration de l'hebergeur ---
+    # _headers et _redirects doivent se trouver A LA RACINE du dossier publie
+    # pour que Cloudflare Pages les lise. Comme dist/ est reconstruit a chaque
+    # build (et n'est pas versionne), la source vit dans deploy/cloudflare/ et
+    # on la recopie ici. Fichiers absents = build quand meme valide : ils ne
+    # concernent que la mise en ligne, pas le jeu.
+    conf = ROOT / "deploy" / "cloudflare"
+    copies = []
+    for nom in ("_headers", "_redirects"):
+        src_conf = conf / nom
+        if src_conf.exists():
+            (OUT / nom).write_text(src_conf.read_text(encoding="utf-8"), encoding="utf-8")
+            copies.append(nom)
+        else:
+            print(f"   note : {src_conf.relative_to(ROOT)} absent — non copie")
+
     ko = lambda p: p.stat().st_size // 1024
     total = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) // 1024
     print(f"OK -> dist/web/  (version {version})")
@@ -194,6 +210,8 @@ self.addEventListener('fetch',e=>{{
     print(f"   assets/music.{ext}    {ko(OUT/f'assets/music.{ext}'):>6} Ko   (charge apres, mis en cache)")
     print(f"   icones + manifeste  {ko(OUT/'icons/icon-512.png')+ko(OUT/'icons/icon-192.png'):>6} Ko")
     print(f"   total               {total:>6} Ko")
+    if copies:
+        print(f"   config hebergeur    {' + '.join(copies)}")
 
 
 if __name__ == "__main__":

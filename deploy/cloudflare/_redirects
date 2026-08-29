@@ -1,0 +1,25 @@
+# =====================================================================
+#  TUGENDE! — redirections (Cloudflare Pages)
+#  Copie dans dist/web/ par tools/build_web.py.
+# =====================================================================
+#
+#  Ce fichier est volontairement SANS regle active.
+#
+#  En particulier : surtout PAS de capture generale
+#
+#      /*   /index.html   200
+#
+#  TUGENDE est une page unique, sans routage cote client : cette regle
+#  ne servirait a rien et ferait des degats. Une requete vers un fichier
+#  absent — par exemple assets/audio/car/engine_idle.mp3, que le jeu
+#  demande encore aujourd'hui — recevrait les 5 Mo de index.html avec un
+#  code 200 au lieu d'un 404 franc, et le decodeur audio se retrouverait
+#  a analyser du HTML.
+#
+#  Laisser Cloudflare repondre 404 est le comportement correct ici.
+#
+#  ------------------------------------------------------------------
+#  Plus tard, si vous ajoutez un domaine personnalise et voulez une
+#  seule adresse canonique, decommentez et adaptez :
+#
+#  https://tugende.pages.dev/*  https://tugende.rw/:splat  301
