@@ -1,0 +1,11 @@
+# Dependances de la chaine de fabrication.
+# Le jeu lui-meme n'a AUCUNE dependance : Three.js est vendorise dans
+# frontend/vendor/, et la page produite ne charge rien depuis le reseau.
+#
+# Installation :  python3 -m pip install -r requirements.txt
+#
+# Pillow — genere les icones PWA (tools/build_web.py) et reduit les
+#          textures des modeles 3D (tools/optimize_glb.py).
+#          Obligatoire pour construire dist/web/, donc obligatoire sur
+#          la machine de deploiement.
+Pillow>=10.0

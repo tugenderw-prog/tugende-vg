@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>TUGENDE! — Rwanda Driving Theory</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
+
+<!-- intro logo -->
+<div id="intro" class="overlay show">
+  <div class="logo">TUGE<b>NDE!</b></div>
+  <div class="sub">Kigali · Driving Theory</div>
+  <div id="loadtrack"><div id="loadbar"></div></div>
+</div>
+
+<!-- main menu -->
+<div id="menu" class="overlay">
+  <div id="playerchip" hidden role="button" tabindex="0">
+    <div class="pcname" id="pc_name">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span id="pc_namev"></span>
+    </div>
+    <div class="pcrow">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/></svg>
+      <span class="pcval" id="pc_best">0</span><span class="pclabel" id="pc_bestlbl">Best score</span>
+    </div>
+    <div class="pcrow">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4c4-2 6 2 10 0v8c-4 2-6-2-10 0"/></svg>
+      <span class="pcval" id="pc_routes">0</span><span class="pclabel" id="pc_routeslbl">routes</span>
+    </div>
+    <div class="pcbar"><div id="pc_fill"></div></div>
+    <div class="pcmeta" id="pc_acclbl"></div>
+  </div>
+  <div class="logo">TUGE<b>NDE!</b></div>
+  <div class="tag" id="menutag">Drive. Decide. Pass.</div>
+  <div class="modepick">
+    <div class="modelbl" id="mode_lbl">Mode de jeu</div>
+    <div class="modes" id="modes">
+      <button class="modebtn" data-m="journey"><b id="m_journey">Voyage</b></button>
+      <button class="modebtn" data-m="time"><b id="m_time">Contre la montre</b></button>
+      <button class="modebtn" data-m="survival"><b id="m_survival">Survie</b></button>
+      <button class="modebtn" data-m="zen"><b id="m_zen">Entraînement</b></button>
+    </div>
+    <div class="modedesc" id="mode_desc"></div>
+  </div>
+  <button class="btn bigbtn" id="btn_play">TUGENDE!</button>
+  <!-- preparation de l'examen : distincte du jeu libre -->
+  <div class="study">
+    <div class="studylbl" id="study_lbl">Préparer l’examen</div>
+    <div class="studyrow">
+      <button class="btn studybtn" id="btn_exam">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg>
+        <span><b id="exam_lbl">EXAMEN BLANC</b><small id="exam_sub"></small></span>
+      </button>
+      <button class="btn studybtn" id="btn_review">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l3 2"/></svg>
+        <span><b id="review_lbl">MES ERREURS</b><small id="review_sub"></small></span>
+      </button>
+    </div>
+  </div>
+  <div class="stubs">
+    <button class="btn stub" id="stub_garage">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 3A1 1 0 0 0 2 11.4V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+      <span id="stub_garage_lbl">Garage</span>
+    </button>
+    <button class="btn stub" id="stub_journey">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21 10 3"/><path d="M20 21 14 3"/><path d="M12 7v2M12 12.5v2M12 18v2"/></svg>
+      <span id="stub_journey_lbl">Routes</span>
+    </button>
+    <button class="btn stub" id="stub_account">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span id="stub_account_lbl">Profil</span>
+    </button>
+    <button class="btn stub" id="stub_settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><path d="M14 2v4M8 10v4M16 18v4"/></svg>
+      <span id="stub_settings_lbl">Settings</span>
+    </button>
+  </div>
+</div>
+
+<!-- language prompt (first launch) -->
+<div id="langbox" class="overlay">
+  <div class="card">
+    <h2 id="langtitle">Hitamo ururimi · Choisissez · Choose</h2>
+    <button class="langbtn" data-l="rw">Ikinyarwanda</button>
+    <button class="langbtn" data-l="fr">Français</button>
+    <button class="langbtn" data-l="en">English</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="hearts"><div class="heart"></div><div class="heart"></div><div class="heart"></div></div>
+  <div id="scorebox"><div id="score">0</div><div id="streak"></div></div>
+  <div id="speedo"><span id="speedval">0</span><small>km/h</small></div>
+  <div id="timerbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span id="timerval">1:20</span></div>
+  <!-- chrono flottant au-dessus de la voiture (contre la montre) ; aria-hidden :
+       la puce du coin porte deja l'information pour les lecteurs d'ecran -->
+  <div id="floattimer" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>
+    <span id="ft_val">1:20</span>
+  </div>
+  <!-- commandes tactiles (telephone / tablette) : direction a gauche,
+       accelerateur et frein a droite, sous les pouces -->
+  <div id="touchpad" hidden>
+    <div class="tpside">
+      <button class="tpbtn" id="tp_left" type="button" aria-label="Aller à gauche">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+      </button>
+      <button class="tpbtn" id="tp_right" type="button" aria-label="Aller à droite">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="tpside tpstack">
+      <button class="tpbtn tpaccel" id="tp_accel" type="button" aria-label="Accélérer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6"/><path d="M6 12l6-6 6 6"/></svg>
+      </button>
+      <button class="tpbtn tpbrake" id="tp_brake" type="button" aria-label="Freiner">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13"/><path d="M6 12l6 6 6-6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+<!-- pause button (top-left corner; hearts and timer sit to its right) -->
+<button id="pausebtn" class="hidden" aria-label="Pause">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.4" height="14" rx="1.2"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.2"/></svg>
+</button>
+
+<!-- interactive first-time tutorial: welcome -->
+<div id="tutwelcome" class="overlay">
+  <div class="card tutw">
+    <div class="logo tutwlogo">TUGE<b>NDE!</b></div>
+    <h2 id="tutw_title">Welcome to TUGENDE!</h2>
+    <p id="tutw_sub">Learn the controls by driving.</p>
+    <button class="btn bigbtn" id="tutw_start">Start</button>
+  </div>
+</div>
+
+<!-- interactive tutorial: non-blocking step guide -->
+<div id="tutguide" aria-live="polite"></div>
+
+<!-- interactive tutorial: completion -->
+<div id="tutcomplete" class="overlay">
+  <div class="card tutc">
+    <h2 id="tutc_title">TUTORIAL COMPLETE</h2>
+    <p id="tutc_sub">You're ready to hit the road.</p>
+    <button class="btn bigbtn" id="tutc_go">Start playing</button>
+  </div>
+</div>
+
+<!-- pause menu -->
+<div id="pausemenu" class="overlay">
+  <div class="pmcard">
+    <div class="pmtitle" id="pm_title">En pause</div>
+    <div class="pmscoreline"><span id="pmscore">0</span> pts</div>
+    <button class="btn pmbtn primary" id="pm_resume">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg><span id="pm_resume_l">Reprendre</span>
+    </button>
+    <button class="btn pmbtn" id="pm_restart">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="pm_restart_l">Recommencer</span>
+    </button>
+    <button class="btn pmbtn" id="pm_settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 6.6 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 13.4H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 6.6l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 4.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8Z"/></svg><span id="pm_settings_l">Paramètres</span>
+    </button>
+    <button class="btn pmbtn" id="pm_menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span id="pm_menu_l">Menu principal</span>
+    </button>
+  </div>
+</div>
+
+<!-- resume countdown -->
+<div id="countdown" class="overlay"><span id="cdnum">3</span></div>
+
+<!-- garage -->
+<div id="garageui" class="overlay">
+  <div class="ghead">
+    <button class="gback" id="g_back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span id="g_backlbl">Menu</span></button>
+    <div class="gtitle">GARAGE</div>
+    <div class="ghspace"></div>
+  </div>
+  <div class="gdockhint" id="g_hint">Glissez pour tourner la voiture</div>
+  <div class="gstats" id="g_stats"></div>
+  <div class="gdock">
+    <div id="g_cats"></div>
+  </div>
+</div>
+
+<!-- question ribbon -->
+<div id="ribbon"><span class="qnum" id="qnum"></span><div class="qrow"><img id="qsign" alt=""><span id="qtext"></span></div></div>
+
+
+<!-- micro-lesson card -->
+<div id="lesson">
+  <img id="lessonimg" alt="">
+  <div class="txt" id="lessontxt"></div>
+  <div class="bar" id="lessonbar"></div>
+</div>
+
+<!-- postcard results -->
+<div id="results" class="overlay">
+  <div class="postcard">
+    <svg class="domeart" viewBox="0 0 110 60"><path d="M8 52 A47 47 0 0 1 102 52 Z" fill="none" stroke="#2E6E8E" stroke-width="3"/><path d="M20 52 A35 35 0 0 1 90 52" fill="none" stroke="#8FBF3F" stroke-width="2.5"/><path d="M32 52 A23 23 0 0 1 78 52" fill="none" stroke="#F2A93B" stroke-width="2.5"/><line x1="2" y1="53" x2="108" y2="53" stroke="#A6402D" stroke-width="2.5"/></svg>
+    <h2>TUGENDE!</h2>
+    <div class="route" id="rname">Umuseke Boulevard</div>
+    <div class="stamps">
+      <div class="stamp" id="stampdist"><div class="v">0 km</div><div class="l" id="l_dist">Distance</div></div>
+      <div class="stamp" id="stampacc"><div class="v">0%</div><div class="l" id="l_acc">Accuracy</div></div>
+      <div class="stamp" id="stampstreak"><div class="v">0</div><div class="l" id="l_str">Best streak</div></div>
+    </div>
+    <div class="cats">
+      <div class="cat" id="cat_signs"><div class="cl" id="cl_signs">Signs</div><div class="track"><div class="fill"></div></div><div class="cv">—</div></div>
+      <div class="cat" id="cat_priority"><div class="cl" id="cl_priority">Priority</div><div class="track"><div class="fill"></div></div><div class="cv">—</div></div>
+      <div class="cat" id="cat_speed"><div class="cl" id="cl_speed">Speed</div><div class="track"><div class="fill"></div></div><div class="cv">—</div></div>
+      <div class="cat" id="cat_safety"><div class="cl" id="cl_safety">Safety</div><div class="track"><div class="fill"></div></div><div class="cv">—</div></div>
+    </div>
+    <div class="pbtns">
+      <button class="btn pbtn replay" id="btn_replay">Replay</button>
+      <button class="btn pbtn continue" id="btn_continue">Continue</button>
+    </div>
+    <button class="linkbtn" id="btn_menu">Menu</button>
+  </div>
+</div>
+
+<!-- route picker -->
+<div id="routepick" class="overlay">
+  <div class="card rpcard">
+    <h2 id="rp_title">Choisis ta route</h2>
+    <div class="rpgrid" id="rp_grid"></div>
+    <button class="btn bigbtn closebtn" id="rp_close" style="font-size:17px;font-style:normal;padding:.5em 1.8em">Fermer</button>
+  </div>
+</div>
+
+<!-- settings -->
+<div id="settings" class="overlay">
+  <div class="card">
+    <h2 id="set_title">Settings</h2>
+    <div class="setrow"><span id="lbl_lang">Language</span>
+      <div class="opts" id="setlang">
+        <button class="chip" data-l="rw">RW</button>
+        <button class="chip" data-l="fr">FR</button>
+        <button class="chip" data-l="en">EN</button>
+      </div>
+    </div>
+    <div class="setrow"><span id="lbl_sound">Sound</span>
+      <div class="opts"><button class="chip" id="chip_sound">On</button></div>
+    </div>
+    <div class="setrow"><span id="lbl_music">Music</span>
+      <div class="opts"><button class="chip" id="chip_music">On</button></div>
+    </div>
+    <div class="volrow"><label id="lbl_vmaster" for="vol_master">Master</label>
+      <input type="range" id="vol_master" min="0" max="100" step="1"></div>
+    <div class="volrow"><label id="lbl_vengine" for="vol_engine">Engine</label>
+      <input type="range" id="vol_engine" min="0" max="100" step="1"></div>
+    <div class="volrow"><label id="lbl_veffects" for="vol_effects">Effects</label>
+      <input type="range" id="vol_effects" min="0" max="100" step="1"></div>
+    <div class="volrow"><label id="lbl_vmusic" for="vol_music">Music</label>
+      <input type="range" id="vol_music" min="0" max="100" step="1"></div>
+    <div class="setrow"><span id="lbl_cinema">Cinematic FX</span>
+      <div class="opts"><button class="chip" id="chip_cinema">On</button></div>
+    </div>
+    <button class="btn pbtn replay" id="set_tutreplay" style="width:100%;margin:var(--s3) 0 0">Replay tutorial</button>
+    <button class="btn bigbtn closebtn" id="set_close" style="font-size:17px;font-style:normal;padding:.5em 1.8em">Close</button>
+  </div>
+</div>
+
+<!-- profils locaux : selection / creation / connexion -->
+<!-- compte : le contenu est rendu par renderAccount() selon l'etat de session -->
+<div id="accountui" class="overlay">
+  <div class="card acard" role="dialog" aria-modal="true" aria-labelledby="acc_title">
+    <h2 id="acc_title">Compte</h2>
+    <div id="acc_body"></div>
+    <div class="arow" id="acc_actions"></div>
+    <div class="adanger" id="acc_dangerwrap" hidden>
+      <button class="btn abtn danger" id="acc_del">Supprimer ce compte</button>
+    </div>
+  </div>
+</div>
+
+<div id="authbox" class="overlay">
+  <form class="card acard" id="auth_form" novalidate role="dialog" aria-modal="true" aria-labelledby="auth_title">
+    <h2 id="auth_title">Créer un profil</h2>
+    <p class="asub" id="auth_sub"></p>
+    <div class="field" id="auth_loginfield" hidden>
+      <label class="flabel" for="auth_login">Pseudo ou e-mail <span class="req" aria-hidden="true">*</span></label>
+      <input class="finput" id="auth_login" type="text" maxlength="64" spellcheck="false"
+             autocomplete="username" autocapitalize="none" enterkeyhint="next"
+             aria-describedby="auth_loginerr">
+      <div class="ferr" id="auth_loginerr" role="alert" aria-live="polite"></div>
+    </div>
+    <div class="field" id="auth_namefield">
+      <label class="flabel" for="auth_name">Nom du profil <span class="req" aria-hidden="true">*</span></label>
+      <input class="finput" id="auth_name" type="text" required maxlength="16" spellcheck="false"
+             autocomplete="username" autocapitalize="words" enterkeyhint="next"
+             aria-describedby="auth_nameerr">
+      <div class="ferr" id="auth_nameerr" role="alert" aria-live="polite"></div>
+    </div>
+    <div class="field" id="auth_mailfield">
+      <label class="flabel" for="auth_mail">Adresse e-mail <span class="req" aria-hidden="true">*</span></label>
+      <input class="finput" id="auth_mail" type="email" maxlength="80" spellcheck="false"
+             autocomplete="email" autocapitalize="none" inputmode="email" enterkeyhint="next"
+             aria-describedby="auth_mailerr">
+      <div class="ferr" id="auth_mailerr" role="alert" aria-live="polite"></div>
+    </div>
+    <div class="field">
+      <label class="flabel" for="auth_pw">Mot de passe</label>
+      <div class="pwwrap">
+        <input class="finput" id="auth_pw" type="password" maxlength="32"
+               autocomplete="new-password" enterkeyhint="done"
+               aria-describedby="auth_pwhelp auth_pwerr">
+        <button class="pwtoggle" id="auth_pwtog" type="button" aria-pressed="false">Afficher</button>
+      </div>
+      <div class="fhelp" id="auth_pwhelp"></div>
+      <div class="ferr" id="auth_pwerr" role="alert" aria-live="polite"></div>
+    </div>
+    <div class="field" id="auth_pw2field">
+      <label class="flabel" for="auth_pw2">Confirmer le mot de passe</label>
+      <div class="pwwrap">
+        <input class="finput" id="auth_pw2" type="password" maxlength="32"
+               autocomplete="new-password" enterkeyhint="done" aria-describedby="auth_pw2err">
+      </div>
+      <div class="ferr" id="auth_pw2err" role="alert" aria-live="polite"></div>
+    </div>
+    <div class="arow">
+      <button class="btn abtn primary" id="auth_go" type="submit">Créer</button>
+      <button class="btn abtn ghost" id="auth_cancel" type="button">Annuler</button>
+    </div>
+    <button class="linkbtn" id="auth_swap" type="button"></button>
+    <button class="linkbtn" id="auth_forgot" type="button" hidden>Mot de passe oublié ?</button>
+  </form>
+</div>
+
+<!-- premier lancement : on propose le compte sans l'imposer -->
+<div id="welcomeacc" class="overlay">
+  <div class="card acard" role="dialog" aria-modal="true" aria-labelledby="wa_title">
+    <div class="logo walogo">TUGE<b>NDE!</b></div>
+    <h2 id="wa_title">Bienvenue sur TUGENDE !</h2>
+    <p class="asub" id="wa_sub">Crée un compte gratuitement pour sauvegarder ta progression.</p>
+    <div class="arow">
+      <button class="btn abtn primary" id="wa_create">Créer un compte</button>
+      <button class="btn abtn ghost" id="wa_guest">Continuer sans compte</button>
+    </div>
+    <p class="phint" id="wa_note">Sans compte, tu peux jouer normalement, mais ta progression
+    ne sera pas conservée si tu changes d’appareil ou vides ton navigateur.</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/*__THREE__*/
+</script>
+<script>
+/*__GLTFLOADER__*/
+</script>
+<script>
+/*__ASSETS__*/
+</script>
+<script>
+/*__MUSIC__*/
+</script>
+<script>
+/*__QIMAGES__*/
+</script>
+<script>
+/*__QUESTIONS__*/
+</script>
+<script>
+/*__CARSOUNDS__*/
+</script>
+<script>
+/*__CARAUDIO__*/
+</script>
+<script>
+/*__GAME__*/
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  // dist/TUGENDE.html fait 4 Mo sur peu de lignes : l'ouvrir fige l'editeur.
+  // On le masque de la recherche et de l'explorateur — on travaille dans frontend/.
+  "search.exclude": {
+    "dist/**": true,
+    "frontend/generated/**": true,
+    "frontend/vendor/**": true,
+    "assets/**": true
+  },
+  "files.exclude": {
+    "**/.DS_Store": true
+  },
+  "files.watcherExclude": {
+    "**/assets/**": true,
+    "**/dist/**": true
+  },
+  // Les gros fichiers generes n'ont pas besoin de coloration ni de formatage.
+  "files.associations": {
+    "*.command": "shellscript"
+  },
+  "editor.largeFileOptimizations": true,
+  "editor.rulers": [100],
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "[python]": {
+    "editor.tabSize": 4
+  },
+  "[javascript]": {
+    "editor.tabSize": 2
+  },
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "README.md": "*.command"
+  }
+}

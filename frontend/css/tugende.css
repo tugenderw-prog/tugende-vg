@@ -1,0 +1,903 @@
+/* ============================================================
+   TUGENDE! — design system
+   Tokens · type scale · button system · glass surfaces · HUD
+   ============================================================ */
+:root{
+  /* -- brand -- */
+  --green:#3A7D44; --green-hi:#4C9A58; --green-deep:#27552F;
+  --tea:#8FBF3F; --gold:#F2A93B; --gold-soft:#FFD9A6;
+  --laterite:#A6402D; --terra:#C1633C; --jacaranda:#8E7CC3; --kivu:#2E6E8E;
+  /* -- surfaces & text -- */
+  --paper:#FAF7EF; --cream:#F2E9DC; --ink:#22303A; --ink-soft:#4A5560;
+  --muted:#8B7A5E; --bad:#C8281E;
+  --glass-dark:rgba(22,17,10,.44); --glass-border:rgba(255,243,219,.26);
+  --scrim:rgba(16,10,2,.55);
+  /* -- spacing (8px rhythm) -- */
+  --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:32px; --s6:48px;
+  /* -- radius -- */
+  --r-sm:10px; --r-md:16px; --r-lg:24px; --r-pill:999px;
+  /* -- elevation -- */
+  --sh-1:0 2px 8px rgba(15,12,6,.25);
+  --sh-2:0 8px 24px rgba(15,12,6,.32);
+  --sh-3:0 24px 64px rgba(10,8,4,.5);
+  /* -- type scale -- */
+  --font-ui:"Avenir Next","Avenir",-apple-system,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --fs-micro:11px; --fs-small:13px; --fs-body:15px; --fs-btn:17px;
+  --fs-stat:26px;
+  --fs-logo:clamp(46px,8vw,88px);
+  /* -- motion -- */
+  --ease:cubic-bezier(.22,.9,.3,1); --dur:200ms;
+  /* -- safe areas -- */
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;
+  font-family:var(--font-ui);color:var(--ink);font-size:var(--fs-body);
+  user-select:none;-webkit-user-select:none;touch-action:none}
+#game{position:fixed;inset:0;display:block;transition:filter .28s ease}
+#game.desat{filter:saturate(.35) contrast(.96) brightness(.94)}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:radial-gradient(ellipse 120% 90% at 50% 42%,transparent 58%,rgba(10,8,4,.20) 100%)}
+
+/* ============================ buttons ============================ */
+button{font-family:inherit;touch-action:manipulation}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+  border:none;cursor:pointer;border-radius:var(--r-pill);min-height:44px;
+  font-weight:700;letter-spacing:.02em;
+  transition:transform .16s var(--ease),box-shadow .16s var(--ease),
+             background-color .16s var(--ease),border-color .16s var(--ease),opacity .16s}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn:focus-visible{outline:3px solid rgba(242,169,59,.9);outline-offset:3px}
+.btn:disabled{opacity:.45;cursor:default;pointer-events:none}
+.btn svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* primary CTA */
+.bigbtn{font-size:clamp(21px,3.2vw,30px);font-weight:800;font-style:italic;
+  letter-spacing:.035em;color:#fff;padding:.62em 2.1em;
+  background:linear-gradient(180deg,var(--green-hi) 0%,var(--green) 78%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 0 var(--green-deep),0 14px 34px rgba(18,36,20,.42);
+  text-shadow:0 1px 2px rgba(20,40,22,.35)}
+.bigbtn:hover{transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 5px 0 var(--green-deep),0 18px 40px rgba(18,36,20,.46)}
+.bigbtn:active{transform:translateY(3px) scale(.985);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 var(--green-deep),0 8px 18px rgba(18,36,20,.38)}
+
+/* glass secondary */
+.stub{font-size:12.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:#F8EDD8;background:var(--glass-dark);border:1px solid var(--glass-border);
+  padding:12px 20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-radius:var(--r-pill)}
+.stub:hover{background:rgba(48,38,20,.56);border-color:rgba(255,243,219,.42)}
+.stub svg{opacity:.85;width:16px;height:16px}
+
+/* light secondary (on paper cards) */
+.pbtn{font-size:18px;font-weight:800;padding:13px 36px}
+.pbtn.replay{background:#fff;color:var(--green);border:2px solid var(--green)}
+.pbtn.replay:hover{background:#F3F8F1}
+.pbtn.continue{background:linear-gradient(180deg,var(--green-hi),var(--green));color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 0 var(--green-deep),var(--sh-1)}
+.pbtn.continue:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 var(--green-deep)}
+
+.chip{font-size:14px;font-weight:700;padding:10px 18px;min-height:44px;
+  border-radius:var(--r-pill);cursor:pointer;color:var(--ink);
+  border:2px solid #E4DBC8;background:#fff;
+  transition:border-color .16s,background-color .16s,color .16s,transform .16s}
+.chip:hover{border-color:#C9BFA6}
+.chip:active{transform:scale(.97)}
+.chip:focus-visible{outline:3px solid rgba(58,125,68,.55);outline-offset:2px}
+.chip.on{border-color:var(--green);background:var(--green);color:#fff}
+
+.langbtn{display:flex;width:280px;max-width:74vw;margin:10px auto;
+  font-weight:700;font-size:20px;color:var(--ink);background:#fff;
+  border:2px solid #E4DBC8;border-radius:var(--r-md);padding:14px}
+.langbtn:hover{border-color:var(--green);transform:translateY(-1px)}
+.langbtn:active{transform:scale(.98)}
+
+/* ============================ overlays ============================ */
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;z-index:30;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.overlay.show{opacity:1;pointer-events:auto}
+.card{background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--sh-3)}
+
+/* ---------- intro ---------- */
+#intro{background:#000;z-index:60;transition:opacity .9s ease}
+#intro .logo{font-size:clamp(44px,9vw,92px)}
+#intro .sub{color:#C9B48D;font-size:clamp(11px,2vw,15px);letter-spacing:.34em;margin-top:12px;text-transform:uppercase}
+
+/* ---------- brand ---------- */
+.logo{font-weight:800;font-style:italic;letter-spacing:.015em;color:var(--cream);line-height:1;
+  text-shadow:0 2px 0 rgba(24,16,4,.30),0 14px 44px rgba(242,169,59,.32)}
+.logo b{color:var(--gold);font-weight:800}
+
+/* ---------- main menu ---------- */
+#menu{justify-content:flex-end;
+  padding:0 var(--s4) calc(var(--s5) + var(--safe-b));
+  background:linear-gradient(180deg,rgba(8,6,2,.16) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 55%,var(--scrim) 100%)}
+#menu .logo{font-size:var(--fs-logo)}
+#menu .tag{color:#FFE9C4;text-shadow:0 1px 8px rgba(10,6,0,.6);
+  font-size:clamp(12px,1.9vw,15px);font-weight:600;letter-spacing:.26em;
+  text-transform:uppercase;margin:var(--s2) 0 clamp(20px,4.5vh,40px)}
+#menu .stubs{display:flex;gap:var(--s3);margin-top:var(--s4);flex-wrap:wrap;justify-content:center}
+/* staged entrance */
+#menu .logo,#menu .tag,#menu .bigbtn,#menu .stubs,#playerchip{
+  opacity:0;transform:translateY(14px);
+  transition:opacity .5s var(--ease),transform .55s var(--ease)}
+#menu.show .logo{opacity:1;transform:none;transition-delay:.05s}
+#menu.show .tag{opacity:1;transform:none;transition-delay:.13s}
+#menu.show .bigbtn{opacity:1;transform:none;transition-delay:.21s}
+#menu.show .stubs{opacity:1;transform:none;transition-delay:.3s}
+#menu.show #playerchip{opacity:1;transform:none;transition-delay:.38s}
+
+/* living brand — the gold glow breathes, the CTA gently invites */
+@keyframes logoGlow{
+  0%,100%{text-shadow:0 2px 0 rgba(24,16,4,.30),0 14px 44px rgba(242,169,59,.26)}
+  50%{text-shadow:0 2px 0 rgba(24,16,4,.30),0 18px 58px rgba(242,169,59,.46)}}
+#menu.show .logo{animation:logoGlow 5s ease-in-out 1.1s infinite}
+@keyframes ctaPulse{
+  0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 0 var(--green-deep),0 14px 34px rgba(18,36,20,.42)}
+  50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 0 var(--green-deep),0 18px 46px rgba(58,140,72,.52)}}
+#menu.show .bigbtn{animation:ctaPulse 3.4s ease-in-out 1.3s infinite}
+#menu .bigbtn:hover,#menu .bigbtn:active,#menu .bigbtn:focus-visible{animation:none}
+#menu .stub{transition:transform .16s var(--ease),background-color .16s var(--ease),border-color .16s var(--ease)}
+#menu .stub:hover{transform:translateY(-2px)}
+#menu .stub:hover svg{opacity:1}
+#menu .stub:active{transform:translateY(0) scale(.97)}
+
+/* player progression (real data — hidden until a route is completed) */
+#playerchip{position:absolute;top:calc(var(--s3) + var(--safe-t));left:calc(var(--s3) + var(--safe-l));
+  background:var(--glass-dark);border:1px solid var(--glass-border);border-radius:var(--r-md);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  padding:12px 16px;min-width:172px;color:#F8EDD8;box-shadow:var(--sh-1)}
+#playerchip .pcrow{display:flex;align-items:baseline;gap:8px;margin:2px 0}
+#playerchip .pcrow svg{width:15px;height:15px;stroke:var(--gold);fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;align-self:center}
+#playerchip .pcval{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+#playerchip .pclabel{font-size:var(--fs-micro);letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+#playerchip .pcbar{height:5px;background:rgba(255,244,222,.18);border-radius:4px;overflow:hidden;margin-top:8px}
+#playerchip .pcbar div{height:100%;width:0;border-radius:4px;
+  background:linear-gradient(90deg,var(--tea),var(--gold));transition:width .8s var(--ease) .6s}
+#playerchip .pcmeta{font-size:var(--fs-micro);letter-spacing:.08em;opacity:.7;margin-top:5px}
+
+/* Ecran d'accueil en portrait : le bloc etait entierement tasse en bas, par
+   dessus la voiture. On remonte le logo en haut et on pousse les commandes
+   en bas — la bande centrale reste libre pour la voiture. */
+@media (max-aspect-ratio:85/100){
+  #menu{justify-content:flex-start;
+    padding:calc(var(--s5) + var(--safe-t)) var(--s3) calc(var(--s4) + var(--safe-b))}
+  #menu .tag{margin:var(--s2) 0 0}
+  #menu .modepick{margin-top:auto}          /* absorbe l'espace : le reste descend */
+  #menu .stubs{gap:10px;margin-top:var(--s3)}
+  .study{margin-top:var(--s2)}
+  .studybtn{padding:9px 14px;min-height:50px}
+  .studybtn b{font-size:12px}
+  #menu .stub{padding:11px 16px;font-size:12px}
+  .modepick{gap:6px;margin:var(--s2) 0 0}
+  .modebtn{padding:9px 16px}
+  .modedesc{min-height:2.2em}
+}
+/* portrait court (petits telephones) : on serre encore d'un cran */
+@media (max-aspect-ratio:85/100) and (max-height:700px){
+  #menu{padding-top:calc(var(--s4) + var(--safe-t))}
+  #menu .stub{padding:9px 14px}
+  #menu .bigbtn{padding:.5em 1.7em}
+}
+
+/* -------- preparation de l'examen : le bloc « serieux » du menu --------
+   Volontairement distinct du jeu libre : liseré doré, pas le vert des
+   boutons de partie. C'est ce qu'on vient chercher quand on revise. */
+.study{display:flex;flex-direction:column;align-items:center;margin-top:var(--s3)}
+.studylbl{font-size:var(--fs-micro);letter-spacing:.28em;text-transform:uppercase;
+  color:#FFE1AE;opacity:.85;margin-bottom:var(--s2);
+  text-shadow:0 1px 6px rgba(10,6,0,.65)}
+.studyrow{display:flex;gap:var(--s3);flex-wrap:wrap;justify-content:center}
+.studybtn{gap:11px;padding:11px 20px;min-height:56px;text-align:left;
+  color:#FFF4E2;background:rgba(36,28,12,.52);
+  border:1px solid rgba(242,169,59,.45);border-radius:var(--r-md);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sh-1)}
+.studybtn:hover{background:rgba(58,44,18,.62);border-color:rgba(242,169,59,.75);
+  transform:translateY(-2px)}
+.studybtn:active{transform:translateY(0) scale(.97)}
+.studybtn svg{width:21px;height:21px;flex:none;stroke:var(--gold);opacity:.95}
+.studybtn span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.studybtn b{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.studybtn small{font-size:11px;font-weight:600;letter-spacing:.04em;opacity:.75;
+  font-variant-numeric:tabular-nums}
+.studybtn.vide{opacity:.55}
+.studybtn.vide svg{stroke:#C9BFA6}
+/* verdict d'examen sur la postcard */
+.postcard .route.verdictok{color:var(--green);font-weight:800;letter-spacing:.12em}
+.postcard .route.verdictko{color:var(--laterite);font-weight:800;letter-spacing:.12em}
+
+/* ---------- language prompt ---------- */
+#langbox{background:var(--scrim);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#langbox .card{padding:38px 44px;text-align:center}
+#langbox h2{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--s4)}
+
+/* touches clavier dessinees — partagees avec le guide du tutoriel interactif */
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;
+  padding:0 12px;border-radius:var(--r-sm);font-family:inherit;font-weight:800;font-size:18px;
+  background:linear-gradient(180deg,#FFFDF7,#E8E2D2);color:var(--ink);
+  border:1px solid #C9BFA6;box-shadow:0 3px 0 #B4A98D,0 6px 12px rgba(10,8,4,.35)}
+@keyframes keytap{0%,100%{transform:none;box-shadow:0 3px 0 #B4A98D,0 6px 12px rgba(10,8,4,.35)}
+  50%{transform:translateY(2px);box-shadow:0 1px 0 #B4A98D,0 3px 6px rgba(10,8,4,.3)}}
+
+/* ============================ pause + speed ============================ */
+#pausebtn{position:fixed;top:calc(14px + var(--safe-t));left:calc(20px + var(--safe-l));z-index:23;
+  width:46px;height:46px;border-radius:50%;border:1px solid var(--glass-border);
+  background:var(--glass-dark);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;color:#F8EDD8;
+  box-shadow:var(--sh-1);transition:transform .16s var(--ease),background-color .16s,opacity .2s}
+#pausebtn svg{width:20px;height:20px;fill:currentColor}
+#pausebtn:hover{background:rgba(48,38,20,.6)}
+#pausebtn:active{transform:scale(.92)}
+#pausebtn.hidden{opacity:0;pointer-events:none}
+#pausebtn:focus-visible{outline:3px solid rgba(242,169,59,.9);outline-offset:2px}
+
+/* pause menu */
+#pausemenu{background:var(--scrim);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);z-index:40}
+#pausemenu .pmcard{background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--sh-3);
+  padding:28px 30px;width:min(340px,88vw);text-align:center;
+  transform:translateY(14px) scale(.97);transition:transform .4s var(--ease)}
+#pausemenu.show .pmcard{transform:none}
+.pmtitle{font-size:15px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.pmscoreline{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);margin:4px 0 20px}
+.pmscoreline span{color:var(--green)}
+.pmbtn{width:100%;justify-content:flex-start;gap:14px;padding:13px 22px;margin:9px 0;
+  font-size:16px;font-weight:700;color:var(--ink);background:#fff;border:2px solid #E4DBC8;border-radius:var(--r-md)}
+.pmbtn svg{width:21px;height:21px}
+.pmbtn:hover{border-color:#C9BFA6;transform:translateY(-1px)}
+.pmbtn.primary{color:#fff;border-color:transparent;
+  background:linear-gradient(180deg,var(--green-hi),var(--green));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 0 var(--green-deep),var(--sh-1)}
+.pmbtn.primary svg{fill:#fff}
+.pmbtn.primary:hover{transform:translateY(-1px)}
+.pmbtn.primary:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 var(--green-deep)}
+
+/* resume countdown */
+#countdown{background:rgba(12,9,3,.34);z-index:45;pointer-events:none}
+#countdown.show{pointer-events:none}
+#cdnum{font-size:clamp(90px,22vw,190px);font-weight:800;font-style:italic;color:#fff;
+  text-shadow:0 6px 30px rgba(242,169,59,.5),0 2px 0 rgba(24,16,4,.4)}
+#cdnum.go{color:var(--gold)}
+@keyframes cdpop{0%{opacity:0;transform:scale(.5)}30%{opacity:1;transform:scale(1.12)}100%{opacity:.85;transform:scale(1)}}
+#cdnum.cdpop{animation:cdpop .6s var(--ease)}
+
+@media (max-height:480px) and (orientation:landscape){
+}
+
+/* ============================ HUD ============================ */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:0;transition:opacity 1.1s ease}
+#hud.show{opacity:1}
+/* le bouton pause occupe le coin : tout ce qui etait a gauche glisse a sa droite */
+#hearts{position:fixed;top:calc(21px + var(--safe-t));left:calc(80px + var(--safe-l));display:flex;gap:11px;
+  transition:top .3s var(--ease)}
+/* quand le chrono occupe le coin haut-gauche, les vies descendent dessous
+   (sans ca le chrono recouvre purement et simplement les coeurs) */
+#hearts.withtimer{top:calc(72px + var(--safe-t))}
+/* Vraies vies en forme de coeur (avant : un carre pivote, qui lisait losange).
+   Deux lobes arrondis en pseudo-elements + la pointe formee par leur rotation :
+   la forme reste nette a toute taille, sans image ni police. */
+.heart{width:22px;height:20px;position:relative;filter:drop-shadow(0 2px 6px rgba(10,6,4,.45));
+  transition:opacity .3s,transform .3s,filter .3s}
+.heart::before,.heart::after{content:'';position:absolute;top:0;width:11px;height:17px;
+  background:linear-gradient(160deg,#FF8A78 0%,var(--bad) 70%);
+  border-radius:11px 11px 0 0;transition:background .3s}
+.heart::before{left:11px;transform:rotate(-45deg);transform-origin:0 100%}
+.heart::after{left:0;transform:rotate(45deg);transform-origin:100% 100%}
+.heart.lost{opacity:.5;transform:scale(.82);filter:none}
+.heart.lost::before,.heart.lost::after{background:rgba(220,220,228,.30)}
+.heart.pulse{animation:heartpulse .5s ease}
+@keyframes heartpulse{40%{transform:scale(1.4)}}
+#scorebox{position:fixed;top:calc(14px + var(--safe-t));right:calc(20px + var(--safe-r));
+  text-align:right;color:#fff;text-shadow:0 2px 10px rgba(8,6,2,.6)}
+#score{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#streak{font-size:var(--fs-small);font-weight:700;color:var(--gold);letter-spacing:.06em;min-height:18px}
+#speedo{position:fixed;bottom:calc(20px + var(--safe-b));right:calc(22px + var(--safe-r));
+  color:#fff;text-shadow:0 1px 6px rgba(8,6,2,.55);
+  background:var(--glass-dark);border:1px solid var(--glass-border);border-radius:var(--r-pill);
+  padding:9px 20px;font-weight:800;font-size:21px;font-variant-numeric:tabular-nums;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sh-1)}
+#speedo small{font-weight:600;font-size:11px;opacity:.75;margin-left:4px;letter-spacing:.06em}
+/* Tactile : le coin bas-droit appartient desormais a l'accelerateur et au
+   frein. Le compteur passe au-dessus du groupe de direction (a gauche), et
+   la carte de lecon au-dessus des deux groupes. */
+@media (hover:none) and (pointer:coarse){
+  #speedo{left:calc(16px + var(--safe-l));right:auto;
+    bottom:calc(96px + var(--safe-b));padding:7px 16px;font-size:19px}
+  #lesson{bottom:calc(176px + var(--safe-b))}
+}
+@media (hover:none) and (pointer:coarse) and (min-width:768px){
+  #speedo{bottom:calc(116px + var(--safe-b))}
+  #lesson{bottom:calc(212px + var(--safe-b))}
+}
+
+/* ---------------- commandes tactiles (telephone / tablette) ----------------
+   Direction sous le pouce gauche, accelerateur/frein sous le droit.
+   Elles vivent dans #hud : elles suivent son apparition et sa disparition,
+   et ne restent jamais cliquables sur un ATH invisible. */
+#touchpad{position:fixed;left:0;right:0;bottom:0;z-index:22;
+  display:flex;justify-content:space-between;align-items:flex-end;
+  padding:0 calc(16px + var(--safe-r)) calc(18px + var(--safe-b)) calc(16px + var(--safe-l));
+  pointer-events:none}
+#touchpad[hidden]{display:none}
+.tpside{display:flex;gap:12px}
+.tpside.tpstack{flex-direction:column}
+.tpbtn{width:66px;height:66px;border-radius:20px;pointer-events:none;
+  border:1px solid var(--glass-border);background:var(--glass-dark);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;color:#F8EDD8;
+  box-shadow:var(--sh-1);cursor:pointer;touch-action:none;
+  transition:transform .1s var(--ease),background-color .12s,border-color .12s}
+#hud.show .tpbtn{pointer-events:auto}      /* jamais actifs sur un ATH masque */
+.tpbtn svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2.6;
+  stroke-linecap:round;stroke-linejoin:round}
+.tpbtn.on{transform:scale(.93);border-color:rgba(255,243,219,.5);background:rgba(58,125,68,.72)}
+.tpbtn.tpbrake.on{background:rgba(166,64,45,.78)}
+.tpbtn:focus-visible{outline:3px solid rgba(242,169,59,.9);outline-offset:2px}
+@media (min-width:768px){                  /* tablette : cibles plus genereuses */
+  .tpbtn{width:78px;height:78px;border-radius:24px}
+  .tpbtn svg{width:34px;height:34px}
+  #touchpad{padding-bottom:calc(26px + var(--safe-b))}
+}
+@media (max-height:480px) and (orientation:landscape){
+  .tpbtn{width:56px;height:56px;border-radius:16px}
+  .tpbtn svg{width:26px;height:26px}
+  .tpside{gap:9px}
+}
+
+/* question ribbon */
+#ribbon{position:fixed;top:0;left:50%;transform:translate(-50%,-120%);z-index:22;
+  width:max-content;text-align:center;  /* sinon la boite se calcule trop etroite et l'enonce se coupe */
+  /* on reserve les deux coins hauts : a gauche le bouton pause, a droite le score */
+  max-width:min(1060px,calc(100vw - 160px));
+  background:linear-gradient(180deg,rgba(20,26,32,.9),rgba(20,26,32,.84));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#fff;font-size:clamp(20px,3.1vw,30px);font-weight:700;line-height:1.35;
+  padding:calc(20px + var(--safe-t)) 40px 20px;
+  border:1px solid rgba(255,255,255,.14);border-top:none;border-radius:0 0 18px 18px;
+  box-shadow:var(--sh-2);visibility:hidden;opacity:0;
+  transition:transform .5s var(--ease),opacity .4s,visibility 0s .5s}
+#ribbon.show{transform:translate(-50%,0);visibility:visible;opacity:1;
+  transition:transform .5s var(--ease),opacity .3s,visibility 0s}
+#ribbon .qnum{display:block;font-size:var(--fs-small);letter-spacing:.28em;color:var(--gold);
+  margin-bottom:10px;text-transform:uppercase}
+/* panneau illustre a cote de l'enonce (masque si la question n'en a pas) */
+#ribbon .qrow{display:flex;align-items:center;justify-content:center;gap:20px}
+#ribbon #qsign{display:none;height:clamp(62px,9vw,92px);width:auto;max-width:170px;flex:none;
+  object-fit:contain;border-radius:6px;background:#fff;padding:3px;   /* les scans du livre ont un fond blanc */
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+@media (max-width:520px){#ribbon .qrow{gap:10px}}
+
+/* Kaze chip */
+#kaze{position:fixed;left:calc(20px + var(--safe-l));bottom:calc(22px + var(--safe-b));z-index:22;
+  display:flex;align-items:center;gap:12px;
+  opacity:0;transform:translateY(14px);transition:opacity .4s,transform .4s var(--ease);
+  max-width:min(480px,80vw)}
+#kaze.show{opacity:1;transform:none}
+#kaze .face{width:46px;height:46px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 35% 30%,#7B5334,#4A2F1B);
+  border:2px solid var(--gold);box-shadow:var(--sh-1);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gold);font-weight:800;font-size:17px}
+#kaze .bubble{background:rgba(250,247,239,.96);border-radius:var(--r-md);
+  padding:10px 16px;font-size:var(--fs-body);font-weight:600;color:var(--ink);
+  box-shadow:var(--sh-2);border:1px solid rgba(120,100,70,.14)}
+
+/* micro-lesson card */
+#lesson{position:fixed;left:50%;bottom:calc(26px + var(--safe-b));
+  transform:translate(-50%,140%);z-index:24;
+  display:flex;gap:var(--s3);align-items:center;background:var(--paper);
+  border-radius:var(--r-md);border-top:4px solid var(--laterite);
+  padding:var(--s3) 22px;max-width:min(640px,94vw);box-shadow:var(--sh-3);
+  visibility:hidden;opacity:0;
+  transition:transform .45s var(--ease),opacity .35s,visibility 0s .45s}
+#lesson.show{transform:translate(-50%,0);visibility:visible;opacity:1;
+  transition:transform .45s var(--ease),opacity .3s,visibility 0s}
+#lesson img{width:72px;height:72px;flex:none;filter:drop-shadow(0 3px 6px rgba(20,14,6,.25))}
+#lesson .txt{font-size:var(--fs-body);font-weight:600;line-height:1.45}
+#lesson .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--laterite);
+  width:100%;border-radius:0 0 0 var(--r-md);transform-origin:left}
+
+/* ============================ postcard ============================ */
+#results{background:var(--scrim);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  padding:var(--s3)}
+.postcard{position:relative;width:min(660px,94vw);background:var(--paper);border-radius:14px;
+  padding:34px 40px 30px;box-shadow:var(--sh-3);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(166,64,45,.024) 3px 6px)}
+.postcard::before{content:"";position:absolute;inset:9px;
+  border:2px dashed rgba(166,64,45,.32);border-radius:9px;pointer-events:none}
+.postcard h2{font-weight:800;font-style:italic;font-size:29px;color:var(--green);letter-spacing:.01em}
+.postcard .route{font-size:var(--fs-micro);letter-spacing:.28em;text-transform:uppercase;
+  color:var(--muted);margin:5px 0 var(--s3)}
+.postcard .domeart{position:absolute;top:24px;right:34px;width:108px;opacity:.9}
+.stamps{display:flex;gap:26px;margin:10px 0 20px;flex-wrap:wrap}
+.stamp{opacity:0;transform:scale(2.1) rotate(-9deg)}
+.stamp.land{animation:stampland .38s cubic-bezier(.2,1.4,.4,1) forwards}
+.stamp:nth-child(2).land{animation-name:stampland2}
+.stamp:nth-child(3).land{animation-name:stampland3}
+@keyframes stampland{to{opacity:1;transform:scale(1) rotate(-3deg)}}
+@keyframes stampland2{to{opacity:1;transform:scale(1) rotate(1.5deg)}}
+@keyframes stampland3{to{opacity:1;transform:scale(1) rotate(-1.5deg)}}
+.stamp .v{font-size:var(--fs-stat);font-weight:800;color:var(--laterite);font-variant-numeric:tabular-nums}
+.stamp .l{font-size:var(--fs-micro);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.cats{margin:var(--s2) 0 22px}
+.cat{display:flex;align-items:center;gap:12px;margin:9px 0}
+.cat .cl{width:110px;font-size:var(--fs-micro);font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:#6D5F49}
+.cat .track{flex:1;height:10px;background:#E8E0CD;border-radius:var(--r-pill);overflow:hidden}
+.cat .fill{height:100%;width:0;border-radius:var(--r-pill);
+  background:linear-gradient(90deg,var(--tea),var(--green));transition:width .8s var(--ease)}
+.cat .cv{width:44px;text-align:right;font-weight:800;font-size:14px;
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.pbtns{display:flex;gap:var(--s3);justify-content:center;flex-wrap:wrap}
+.linkbtn{display:block;margin:14px auto 0;background:none;border:none;cursor:pointer;
+  font-size:var(--fs-small);font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);padding:10px 16px;min-height:44px;border-radius:var(--r-pill);
+  transition:color .16s}
+.linkbtn:hover{color:var(--ink)}
+.linkbtn:focus-visible{outline:3px solid rgba(58,125,68,.55);outline-offset:2px}
+
+/* ============================ settings ============================ */
+/* z-index : les reglages s'ouvrent aussi depuis le menu pause (z 40) ; sans
+   cette valeur ils passaient derriere lui et devenaient inatteignables.
+   On reste sous le compte a rebours (45) et le toast (70). */
+#settings{background:var(--scrim);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  z-index:42}
+#settings .card{padding:30px 38px;min-width:min(420px,92vw)}
+#settings h2{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:var(--s3);text-align:center}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:20px;
+  margin:var(--s3) 0;font-weight:700}
+.setrow .opts{display:flex;gap:var(--s2)}
+.closebtn{display:flex;margin:var(--s4) auto 0}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(34px + var(--safe-b));transform:translate(-50%,200%);
+  z-index:70;background:rgba(20,26,32,.92);color:#fff;font-weight:700;font-size:var(--fs-body);
+  border-radius:var(--r-pill);padding:12px 26px;border:1px solid rgba(255,255,255,.12);
+  visibility:hidden;opacity:0;box-shadow:var(--sh-2);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:transform .4s var(--ease),opacity .3s,visibility 0s .4s}
+#toast.show{transform:translate(-50%,0);visibility:visible;opacity:1;
+  transition:transform .4s var(--ease),opacity .3s,visibility 0s}
+
+/* ============================ garage ============================ */
+#garageui{display:block;background:radial-gradient(ellipse 90% 70% at 50% 40%,transparent 55%,rgba(6,10,16,.55));
+  pointer-events:none;z-index:35}
+/* Le « .show » est indispensable ici : ces enfants forcent pointer-events:auto,
+   ce qui l'emporte sur le « none » du parent masque. Sans lui, un dock de
+   garage invisible restait cliquable a z-index 35 et interceptait tous les
+   clics de la bande basse de l'ecran — menu et postcard de resultats compris. */
+#garageui.show .ghead,#garageui.show .gstats,#garageui.show .gdock{pointer-events:auto}
+#garageui .ghead{position:absolute;top:calc(14px + var(--safe-t));left:0;right:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 calc(18px + var(--safe-l)) 0 calc(18px + var(--safe-r))}
+.gtitle{font-size:clamp(20px,3.4vw,30px);font-weight:800;font-style:italic;letter-spacing:.14em;
+  color:#FFF6E3;text-shadow:0 2px 14px rgba(8,10,16,.7)}
+.gback{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px 8px 12px;
+  white-space:nowrap;
+  border-radius:var(--r-pill);cursor:pointer;color:#F8EDD8;font-weight:700;font-size:14px;
+  background:var(--glass-dark);border:1px solid var(--glass-border);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:transform .16s var(--ease),background-color .16s}
+.gback svg{width:18px;height:18px}
+.gback:hover{background:rgba(48,38,20,.56)}
+.gback:active{transform:scale(.96)}
+.ghspace{width:84px}
+/* Barre de stats retiree du garage : la meme information est deja affichee
+   sur l'ecran de menu, et ici elle barrait le vehicule. */
+#garageui .gstats{display:none}
+#garageui .gstats_unused{position:absolute;top:calc(70px + var(--safe-t));left:calc(16px + var(--safe-l));
+  display:flex;flex-direction:column;gap:9px;min-width:170px;padding:14px 16px;
+  background:var(--glass-dark);border:1px solid var(--glass-border);border-radius:var(--r-md);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#F8EDD8;box-shadow:var(--sh-1)}
+.gstat{display:flex;align-items:baseline;gap:8px}
+.gsv{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;min-width:44px}
+.gsl{font-size:var(--fs-micro);letter-spacing:.1em;text-transform:uppercase;opacity:.78}
+.gstyle{margin-top:2px}
+.gbar{height:6px;background:rgba(255,244,222,.18);border-radius:4px;overflow:hidden;margin-top:6px}
+.gbar div{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--tea),var(--gold));transition:width .4s var(--ease)}
+#garageui .gdock{position:absolute;left:0;right:0;bottom:0;
+  padding:14px calc(18px + var(--safe-l)) calc(16px + var(--safe-b)) calc(18px + var(--safe-r));
+  background:linear-gradient(180deg,rgba(14,18,26,0) 0%,rgba(14,18,26,.72) 30%,rgba(12,16,22,.94) 100%);
+  max-height:52vh;overflow-y:auto}
+.gdockhint{position:absolute;top:calc(58px + var(--safe-t));left:50%;transform:translateX(-50%);
+  pointer-events:none;text-align:center;font-size:var(--fs-micro);letter-spacing:.14em;text-transform:uppercase;
+  color:#CBB68E;opacity:.8}
+.gpanel{display:flex;align-items:center;gap:14px;margin:8px auto;max-width:640px}
+.glabel{width:88px;flex:none;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#E8DFC9}
+.gopts{display:flex;gap:10px;flex-wrap:wrap}
+.gsw{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.25),0 2px 6px rgba(0,0,0,.35);
+  transition:transform .14s var(--ease),border-color .14s,box-shadow .14s}
+.gsw:hover{transform:translateY(-2px)}
+.gsw:active{transform:scale(.9)}
+.gsw.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,169,59,.5),inset 0 2px 4px rgba(255,255,255,.25)}
+.gsw.gnone{background:#2a2f37;position:relative}
+.gsw.gnone::after{content:"";position:absolute;inset:6px;border-top:2px solid #C8281E;transform:rotate(45deg);transform-origin:center}
+.gchip{min-height:38px;padding:8px 16px;border-radius:var(--r-pill);cursor:pointer;
+  font-size:13px;font-weight:700;color:#F1E9D6;background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(255,243,219,.28);transition:transform .14s var(--ease),background-color .14s,border-color .14s,color .14s}
+.gchip:hover{background:rgba(255,255,255,.12)}
+.gchip:active{transform:scale(.96)}
+.gchip.on{background:var(--green);border-color:var(--green-hi);color:#fff}
+/* vehicle selector + stat bars */
+.gvehopts{gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.gvehopts::-webkit-scrollbar{display:none}
+.gveh{flex:none}   /* pas de retour a la ligne : le dock garderait sinon une hauteur variable
+                      et viendrait recouvrir le vehicule */
+.gveh{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:7px 14px;
+  border-radius:var(--r-md);cursor:pointer;font-size:13px;font-weight:800;color:#F1E9D6;
+  background:rgba(255,255,255,.06);border:1.5px solid rgba(255,243,219,.28);
+  transition:transform .14s var(--ease),background-color .14s,border-color .14s,color .14s}
+.gveh:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.gveh.on{background:var(--green);border-color:var(--green-hi);color:#fff}
+.gveh.locked{opacity:.5;cursor:not-allowed;color:#B9AE97}
+.gveh.locked:hover{transform:none;background:rgba(255,255,255,.06)}
+.gveh small{display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:700;letter-spacing:.04em;opacity:.85}
+.gvbars{display:flex;gap:16px;max-width:640px;margin:4px auto 10px;padding-left:102px;flex-wrap:wrap}
+.gvbar{display:flex;align-items:center;gap:8px;min-width:150px;flex:1}
+.gvbar span{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#CBB68E;width:58px;flex:none}
+.gvtrack{flex:1;height:6px;background:rgba(255,244,222,.16);border-radius:4px;overflow:hidden}
+.gvtrack div{height:100%;border-radius:4px;transition:width .4s var(--ease)}
+.gsw:focus-visible,.gchip:focus-visible,.gback:focus-visible{outline:3px solid rgba(242,169,59,.9);outline-offset:2px}
+/* Telephone : « Menu principal » passait a la ligne et venait buter contre le
+   titre GARAGE. On ne garde que le chevron — le libelle reste lu par les
+   lecteurs d'ecran — et on redescend l'indice de rotation. */
+@media (max-width:420px){
+  .gback{padding:8px 14px}
+  .gback span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;
+    clip-path:inset(50%);white-space:nowrap}
+  .gdockhint{top:calc(66px + var(--safe-t));font-size:11px}
+}
+@media (max-width:760px){
+
+  .gstyle{display:none}
+  .glabel{width:72px}
+}
+
+/* ============================ responsive ============================ */
+@media (max-width:760px){
+  /* petit ecran : reserver les deux coins etranglerait l'enonce (colonne d'un
+     mot par ligne). On ne degage que le cote du bouton pause, en decalant le
+     bandeau d'autant pour qu'il reste centre sur l'espace restant. */
+  #ribbon{max-width:calc(100vw - 76px);left:calc(50% + 38px);
+    padding-left:24px;padding-right:24px}
+  #kaze .bubble{font-size:13px}
+  .postcard{padding:26px 22px 22px}
+  .stamps{gap:var(--s3)}
+  .postcard .domeart{width:78px;top:18px;right:22px}
+  #playerchip{min-width:150px;padding:10px 13px}
+}
+@media (max-height:480px) and (orientation:landscape){
+  #menu{padding-bottom:var(--s3)}
+  #menu .tag{margin-bottom:14px}
+  #menu .stubs{margin-top:var(--s3)}
+  #playerchip{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  #menu .logo,#menu .tag,#menu .bigbtn,#menu .stubs,#playerchip{transition:opacity .2s}
+}
+
+
+/* ==================== chrono (mode contre la montre) ==================== */
+#timerbox{position:fixed;top:calc(16px + var(--safe-t));left:calc(80px + var(--safe-l));
+  display:none;align-items:center;gap:8px;color:#fff;
+  background:var(--glass-dark);border:1px solid var(--glass-border);border-radius:var(--r-pill);
+  padding:8px 17px;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 6px rgba(8,6,2,.55);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sh-1);
+  transition:color .3s,border-color .3s}
+#timerbox.show{display:flex}
+#timerbox svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;opacity:.85}
+#timerbox.low{color:#FF8A78;border-color:rgba(255,120,100,.65);animation:tick .9s ease-in-out infinite}
+
+/* ---- chrono flottant : lisible sans quitter la route des yeux ----
+   Place juste au-dessus de la voiture. Il vit dans #hud, donc il disparait
+   tout seul avec le reste de l'ATH a l'arrivee ou au retour au menu. */
+#floattimer{position:fixed;left:50%;top:56%;z-index:21;pointer-events:none;
+  display:none;align-items:center;gap:7px;padding:7px 17px;border-radius:var(--r-pill);
+  background:var(--glass-dark);border:1px solid var(--glass-border);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#FFF3DE;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 6px rgba(8,6,2,.6);box-shadow:var(--sh-1);
+  transition:color .3s,border-color .3s}
+#floattimer.show{display:flex;animation:ftfloat 3.4s ease-in-out infinite}
+@keyframes ftfloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-8px)}}
+#floattimer.low{color:#FF8A78;border-color:rgba(255,120,100,.7)}
+#floattimer.show.low{animation:ftfloat 3.4s ease-in-out infinite,ftpulse 1s ease-in-out infinite}
+@keyframes ftpulse{0%,100%{box-shadow:var(--sh-1)}
+  50%{box-shadow:0 0 0 7px rgba(255,120,100,.15),var(--sh-1)}}
+#floattimer svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;opacity:.85}
+/* sans transform de repli, le chrono serait decale d'une demi-largeur quand
+   les animations sont coupees (prefers-reduced-motion) */
+@media (prefers-reduced-motion:reduce){#floattimer{transform:translate(-50%,0)}}
+@media (max-width:760px){#floattimer{font-size:18px;padding:6px 14px;top:52%}}
+@keyframes tick{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+/* ======================= selecteur de mode (menu) ======================= */
+.modepick{display:flex;flex-direction:column;align-items:center;gap:var(--s2);
+  margin:var(--s3) 0 var(--s3)}
+.modelbl{font-size:var(--fs-micro);letter-spacing:.28em;text-transform:uppercase;
+  color:#F6E4C4;opacity:.8;font-weight:700;text-shadow:0 1px 6px rgba(10,6,0,.7)}
+.modes{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2)}
+.modebtn{font-family:inherit;cursor:pointer;color:#F7EBD6;
+  background:rgba(30,23,12,.46);border:1px solid rgba(255,243,219,.24);
+  border-radius:var(--r-pill);padding:9px 17px;min-height:42px;
+  font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:background var(--dur) var(--ease),border-color var(--dur),transform var(--dur),color var(--dur)}
+.modebtn:hover{border-color:rgba(255,243,219,.5);transform:translateY(-1px)}
+.modebtn:active{transform:scale(.97)}
+.modebtn.on{background:var(--green);border-color:var(--green-hi);color:#fff;
+  box-shadow:0 6px 20px rgba(58,125,68,.5)}
+.modebtn:focus-visible{outline:3px solid rgba(242,169,59,.9);outline-offset:3px}
+.modedesc{font-size:12.5px;font-weight:600;color:#FFE9C4;opacity:.9;text-align:center;
+  /* hauteur figee sur 2 lignes : changer de mode ne doit pas decaler les boutons */
+  min-height:2.6em;display:flex;align-items:center;justify-content:center;
+  max-width:min(420px,88vw);text-shadow:0 1px 6px rgba(10,6,0,.65)}
+
+/* ====================== selecteur de routes ============================ */
+#routepick{background:var(--scrim);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rpcard{padding:26px 28px;width:min(680px,94vw);max-height:86vh;display:flex;
+  flex-direction:column}
+.rpcard h2{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:var(--s3);text-align:center}
+.rpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));
+  gap:10px;overflow-y:auto;padding:2px;flex:1;-webkit-overflow-scrolling:touch}
+.rpcell{font-family:inherit;cursor:pointer;text-align:left;
+  background:#fff;border:1.5px solid #E2D9C6;border-radius:var(--r-md);
+  padding:11px 13px;display:flex;flex-direction:column;gap:3px;color:var(--ink);
+  transition:border-color var(--dur),transform var(--dur),box-shadow var(--dur)}
+.rpcell:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:var(--sh-1)}
+.rpcell:active{transform:scale(.98)}
+.rpcell.done{border-color:var(--green);background:#F3F9F2}
+.rpn{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px}
+.rpn i{color:var(--green);font-style:normal;font-size:13px}
+.rpmeta{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+
+/* marqueur « vies illimitees » (mode Entrainement) */
+.heart.infinite::before,.heart.infinite::after{display:none}
+.heart.infinite{transform:none;filter:none;background:var(--glass-dark);border:1px solid var(--glass-border);
+  width:auto;min-width:34px;height:22px;border-radius:var(--r-pill);color:#FFE9C4;
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;
+  box-shadow:var(--sh-1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+
+/* barre de progression du prechargement des modeles */
+#loadtrack{width:min(260px,52vw);height:3px;margin-top:26px;border-radius:2px;
+  background:rgba(255,243,219,.16);overflow:hidden}
+#loadbar{width:0;height:100%;border-radius:2px;background:var(--gold);
+  transition:width .18s linear}
+
+/* curseurs de volume (reglages) */
+.volrow{display:flex;align-items:center;gap:14px;margin:10px 0}
+.volrow label{width:104px;flex:none;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted)}
+.volrow input[type=range]{flex:1;height:26px;accent-color:var(--green);cursor:pointer}
+
+/* ====================== profils locaux (comptes) ========================
+   Tout reste sur l'appareil : aucun reseau, aucune donnee ne sort d'ici.
+   On reprend les surfaces « papier » des cartes existantes (routes, reglages)
+   pour que ces ecrans n'aient pas l'air rapportes.
+   ======================================================================= */
+#accountui{background:var(--scrim);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:38}
+#authbox{background:rgba(14,9,2,.62);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);z-index:39}
+.acard{padding:26px 28px;width:min(520px,94vw);max-height:88vh;display:flex;flex-direction:column}
+.acard h2{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:var(--s2);text-align:center}
+.asub{font-size:12.5px;font-weight:600;line-height:1.5;color:var(--muted);
+  text-align:center;margin:0 auto var(--s3);max-width:38ch}
+/* les cartes s'ouvrent depuis leur point de declenchement (continuite spatiale) */
+#accountui .acard,#authbox .acard{transform:translateY(10px) scale(.985);
+  transition:transform .32s var(--ease)}
+#accountui.show .acard,#authbox.show .acard{transform:none}
+
+/* ---------- liste des profils ---------- */
+.plist{display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding:2px;flex:1;
+  -webkit-overflow-scrolling:touch}
+.pcell{font-family:inherit;cursor:pointer;text-align:left;width:100%;min-height:60px;
+  background:#fff;border:1.5px solid #E2D9C6;border-radius:var(--r-md);
+  padding:11px 14px;display:flex;align-items:center;gap:12px;color:var(--ink);
+  transition:border-color var(--dur),transform var(--dur),box-shadow var(--dur),background-color var(--dur)}
+.pcell:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:var(--sh-1)}
+.pcell:active{transform:scale(.985)}
+.pcell:focus-visible{outline:3px solid rgba(58,125,68,.55);outline-offset:2px}
+.pcell.active{border-color:var(--green);background:#F3F9F2}
+.pav{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:17px;font-weight:800;color:#fff;
+  background:linear-gradient(180deg,var(--tea),var(--green));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.pcell.guest .pav{background:linear-gradient(180deg,#B9AE96,#8B7A5E)}
+.pinfo{flex:1;min-width:0;display:block}
+.pnm{font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pnm svg{width:14px;height:14px;flex:none;stroke:var(--muted);fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pmt{display:block;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:2px;
+  font-variant-numeric:tabular-nums}
+/* etat courant : marque par une pastille ET un mot, jamais par la couleur seule */
+.ptag{flex:none;display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--green)}
+.ptag svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.6;
+  stroke-linecap:round;stroke-linejoin:round}
+.phint{font-size:12.5px;font-weight:600;color:var(--muted);text-align:center;
+  line-height:1.55;padding:14px 8px 2px}
+
+/* ---------- champs de formulaire ---------- */
+.field{margin:var(--s3) 0}
+.flabel{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.flabel .req{color:var(--laterite)}
+.finput{display:block;width:100%;min-height:48px;font-family:inherit;font-size:16px;
+  font-weight:600;color:var(--ink);background:#fff;border:2px solid #E4DBC8;
+  border-radius:var(--r-sm);padding:12px 14px;
+  user-select:text;-webkit-user-select:text;touch-action:manipulation;
+  transition:border-color .16s var(--ease),box-shadow .16s var(--ease)}
+.finput::placeholder{color:#B6AB93;font-weight:600}
+.finput:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(58,125,68,.18)}
+.finput[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 3px rgba(200,40,30,.13)}
+.fhelp{font-size:12px;font-weight:600;color:var(--muted);line-height:1.5;margin-top:6px}
+.ferr{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;font-weight:700;
+  color:var(--bad);line-height:1.4;margin-top:6px}
+.ferr:empty{display:none}
+.ferr svg{width:15px;height:15px;flex:none;margin-top:1px;stroke:currentColor;fill:none;
+  stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pwwrap{position:relative}
+.pwwrap .finput{padding-right:96px}
+.pwtoggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);
+  min-height:44px;min-width:44px;padding:0 12px;border:none;background:none;cursor:pointer;
+  color:var(--green);font-family:inherit;font-size:11.5px;font-weight:800;
+  letter-spacing:.09em;text-transform:uppercase;border-radius:var(--r-sm)}
+.pwtoggle:hover{color:var(--green-deep)}
+.pwtoggle:focus-visible{outline:3px solid rgba(58,125,68,.55);outline-offset:0}
+
+/* ---------- actions ---------- */
+.arow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:var(--s4)}
+.abtn{font-size:16px;font-weight:800;padding:12px 26px;min-height:48px}
+.abtn.primary{color:#fff;background:linear-gradient(180deg,var(--green-hi),var(--green));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 0 var(--green-deep),var(--sh-1)}
+.abtn.primary:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 var(--green-deep)}
+.abtn.ghost{background:#fff;color:var(--ink);border:2px solid #E4DBC8}
+.abtn.ghost:hover{border-color:#C9BFA6}
+/* destructif : couleur semantique + zone separee du reste */
+.adanger{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid #E7DECC;
+  display:flex;justify-content:center}
+/* display:flex ci-dessus l'emporterait sur l'attribut hidden */
+.adanger[hidden],.plist[hidden],.arow[hidden]{display:none}
+.abtn.danger{background:#fff;color:var(--bad);border:2px solid rgba(200,40,30,.32);
+  font-size:14px;padding:10px 20px}
+.abtn.danger:hover{background:#FDF4F3;border-color:var(--bad)}
+.abtn.danger.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
+.acard .linkbtn{min-height:44px;padding:0 12px;font-size:13px}
+.acard .linkbtn.armed{color:var(--bad);font-weight:800}
+.spin{width:16px;height:16px;border-radius:50%;border:2.4px solid rgba(255,255,255,.35);
+  border-top-color:#fff;animation:aspin .7s linear infinite}
+@keyframes aspin{to{transform:rotate(360deg)}}
+
+/* ---------------- carte de compte : profil du joueur ----------------
+   On reste dans le monde du jeu : surface papier, vert de marque, plaque
+   d'immatriculation pour le pseudo. Rien d'un tableau de bord bancaire. */
+#welcomeacc{background:var(--scrim);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:41}
+#welcomeacc .acard{text-align:center;align-items:center}
+.walogo{font-size:clamp(30px,5vw,42px);color:var(--ink);text-shadow:none;margin-bottom:var(--s2)}
+.walogo b{color:var(--green)}
+#welcomeacc h2{font-size:clamp(19px,3vw,24px);font-weight:800;font-style:italic;
+  color:var(--ink);letter-spacing:.01em;margin-bottom:var(--s2);text-transform:none}
+
+.acc-carte{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;margin-bottom:var(--s3);
+  background:#fff;border:1.5px solid var(--trait,#E2D9C6);border-radius:var(--r-md)}
+.acc-plaque{flex:none;display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:6px;
+  background:#F4F4EF;border:2px solid var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.acc-plaque i{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.06em;
+  color:var(--gold);background:var(--kivu);border-radius:2px;padding:2px 3px}
+.acc-plaque b{font-size:15px;font-weight:800;letter-spacing:.06em;color:var(--ink);
+  max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-id{min-width:0;flex:1}
+.acc-mail{display:block;font-size:12.5px;font-weight:600;color:var(--muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-niv{display:flex;align-items:baseline;gap:7px;margin-top:3px}
+.acc-niv b{font-size:15px;font-weight:800;color:var(--green);white-space:nowrap}
+.acc-niv small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.acc-jauge{display:block;height:6px;border-radius:4px;background:#EDE6D6;overflow:hidden;margin-top:7px}
+.acc-jauge div{height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--tea),var(--gold));transition:width .7s var(--ease)}
+
+.acc-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px;
+  margin-bottom:var(--s3)}
+.acc-case{background:#fff;border:1.5px solid var(--trait,#E2D9C6);border-radius:var(--r-sm);
+  padding:10px 11px}
+.acc-case b{display:block;font-size:19px;font-weight:800;color:var(--ink);
+  font-variant-numeric:tabular-nums;line-height:1.15}
+.acc-case span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);margin-top:2px}
+.acc-case.ok b{color:var(--green)}
+.acc-case.ko b{color:var(--laterite)}
+.acc-sect{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);margin:var(--s3) 0 var(--s2)}
+.acc-exam{display:flex;flex-direction:column;gap:6px;max-height:132px;overflow-y:auto}
+.acc-ligne{display:flex;align-items:center;gap:10px;font-size:13px;
+  padding:7px 10px;border-radius:8px;background:#fff;
+  border:1.5px solid var(--trait,#E2D9C6);font-variant-numeric:tabular-nums}
+.acc-ligne svg{width:15px;height:15px;flex:none;stroke:var(--green);fill:none;
+  stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.acc-ligne .date{color:var(--muted);font-size:11.5px;flex:1}
+.acc-ligne .note{font-weight:800}
+.acc-ligne.reussi .note{color:var(--green)}
+.acc-ligne.rate .note{color:var(--laterite)}
+.acc-vide{font-size:12.5px;color:var(--muted);text-align:center;padding:10px 0}
+
+/* ---------- nom du joueur dans la pastille du menu ---------- */
+#playerchip{cursor:pointer}
+#playerchip:hover{border-color:rgba(255,243,219,.42)}
+#playerchip:focus-visible{outline:3px solid rgba(242,169,59,.9);outline-offset:3px}
+#playerchip .pcname{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;
+  letter-spacing:.03em;margin-bottom:8px;padding-bottom:8px;
+  border-bottom:1px solid rgba(255,243,219,.16);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#playerchip .pcname svg{width:14px;height:14px;flex:none;stroke:var(--gold);fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+@media (max-width:760px){
+  .acard{padding:22px 18px}
+  .arow .abtn{flex:1 1 40%}
+}
+
+/* ============================ interactive tutorial ============================ */
+#tutwelcome,#tutcomplete{background:var(--scrim);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#tutwelcome .card,#tutcomplete .card{padding:40px 44px;text-align:center;max-width:min(440px,88vw)}
+.tutwlogo{font-size:clamp(28px,4.6vw,40px);color:var(--ink);text-shadow:none;margin-bottom:var(--s3)}
+.tutwlogo b{color:var(--green)}
+#tutwelcome h2,#tutcomplete h2{font-size:clamp(20px,3vw,26px);font-weight:800;font-style:italic;
+  color:var(--ink);margin-bottom:var(--s2);letter-spacing:.01em}
+#tutcomplete h2{color:var(--green)}
+#tutwelcome p,#tutcomplete p{font-size:var(--fs-body);color:var(--ink-soft);margin-bottom:var(--s4);line-height:1.5}
+
+/* small, non-blocking HUD hint that guides the player through the driving basics */
+#tutguide{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));
+  transform:translate(-50%,140%);z-index:25;pointer-events:none;
+  max-width:min(360px,86vw);text-align:center;
+  background:var(--glass-dark);border:1px solid var(--glass-border);border-radius:var(--r-lg);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  padding:16px 26px;color:#FFF6E3;box-shadow:var(--sh-2);opacity:0;
+  transition:transform .4s var(--ease),opacity .4s var(--ease)}
+#tutguide.show{transform:translate(-50%,0);opacity:1}
+#tutguide .tgkbdrow{display:flex;gap:16px;justify-content:center;margin-bottom:8px}
+#tutguide .tgkeys{display:flex;gap:6px}
+#tutguide .tgtitle{font-size:16px;font-weight:800;font-style:italic;letter-spacing:.03em}
+#tutguide .tgsub{font-size:var(--fs-small);opacity:.85;margin-top:3px}
+#tutguide.show .key{animation:keytap 1.1s ease .2s infinite}
+/* pictogrammes tactiles : replique reduite des vrais boutons du jeu */
+#tutguide .tgtouch{width:44px;height:44px;border-radius:14px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--glass-border);background:rgba(58,125,68,.6);
+  color:#F8EDD8;box-shadow:var(--sh-1)}
+#tutguide .tgtouch.brake{background:rgba(166,64,45,.62)}
+#tutguide .tgtouch svg{width:22px;height:22px;stroke:currentColor;fill:none;
+  stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#tutguide.show .tgtouch{animation:tgtap 1.1s ease .2s infinite}
+@keyframes tgtap{0%,100%{transform:none}50%{transform:scale(.88)}}
+/* A placer apres la regle de base : a specificite egale, c'est la derniere
+   qui gagne. Sur tactile la bulle doit passer au-dessus des commandes et du
+   compteur, sinon elle les recouvre. */
+/* Mesure faite en jeu : sur telephone la voiture occupe toute la moitie basse
+   (y 460 a 731 sur 812). Un decalage en pixels depuis le bas la recouvrait
+   toujours ; on ancre donc la bulle en pourcentage, juste au-dessus du toit. */
+@media (hover:none) and (pointer:coarse){
+  #tutguide{bottom:46%}
+}
+@media (hover:none) and (pointer:coarse) and (min-width:768px){
+  #tutguide{bottom:44%}
+}
+
+/* highlight pulse for HUD elements the guide is calling attention to */
+.tuthl{animation:tuthlpulse 1.1s ease infinite}
+@keyframes tuthlpulse{
+  0%,100%{filter:drop-shadow(0 0 0 rgba(242,169,59,0))}
+  50%{filter:drop-shadow(0 0 10px rgba(242,169,59,.85))}
+}

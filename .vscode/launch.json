@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Jouer a TUGENDE (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:8000/",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "TUGENDE : construire puis servir",
+      "postDebugTask": "TUGENDE : arreter le serveur",
+      "userDataDir": true,
+      "smartStep": true
+    },
+    {
+      "name": "Jouer a TUGENDE (Edge)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:8000/",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "TUGENDE : construire puis servir",
+      "userDataDir": true
+    }
+  ]
+}

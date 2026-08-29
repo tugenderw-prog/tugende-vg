@@ -1,0 +1,29 @@
+# ============================ SECRETS ============================
+# Ne JAMAIS versionner : contient la cle API ElevenLabs.
+# Le modele sans valeur est .env.example, lui versionne.
+.env
+
+# ========================== LIVRABLES ============================
+# Reconstruits a la demande par build.command :
+#   python3 tools/build.py  &&  python3 tools/build_web.py
+# Ignores volontairement — 15 Mo qui changent integralement a chaque
+# build (deux gros fichiers HTML), ce qui ferait gonfler le depot tres
+# vite. Cloudflare Pages les reconstruit lui-meme a la publication.
+# Pour les versionner malgre tout, retirez la ligne ci-dessous.
+dist/
+
+# ============================ macOS ==============================
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+
+# ============================ Python =============================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ====================== Outils locaux ============================
+# Permissions locales de Claude Code : propres a cette machine.
+.claude/settings.local.json

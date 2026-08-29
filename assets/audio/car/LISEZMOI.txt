@@ -1,0 +1,30 @@
+SONS DU MOTEUR — ou deposer vos fichiers
+========================================
+
+Placez ici les 9 fichiers, avec EXACTEMENT ces noms :
+
+  engine_start.mp3    demarrage (joue une fois)
+  engine_idle.mp3     ralenti          -- EN BOUCLE, doit boucler proprement
+  engine_low.mp3      bas regime       -- EN BOUCLE
+  engine_medium.mp3   regime moyen     -- EN BOUCLE
+  engine_high.mp3     haut regime      -- EN BOUCLE
+  engine_stop.mp3     coupure du moteur (joue une fois)
+  gear_shift.mp3      passage de rapport (court, ~0.3 s)
+  brake.mp3           freinage (court)
+  horn.mp3            klaxon
+
+Conseils
+--------
+- Les 4 boucles doivent etre des sons TENUS a regime constant : le jeu se charge
+  lui-meme de les fondre entre elles et d'ajuster la hauteur selon le regime.
+- Coupez les silences en debut/fin des boucles, sinon un "clic" s'entend a
+  chaque tour de boucle.
+- Mono suffit et divise le poids par deux.
+
+Ensuite, pour les embarquer dans le jeu (fichier unique, hors ligne) :
+
+    python3 tools/import_car_audio.py
+    python3 tools/build.py
+
+Sans fichiers, le jeu fonctionne quand meme : il utilise le moteur de synthese
+integre. Les fichiers presents sont utilises, les absents sont ignores.
