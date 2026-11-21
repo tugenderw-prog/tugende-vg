@@ -121,7 +121,7 @@ Le projet possède déjà :
 
 - 395 questions
 - 124 questions illustrées
-- 94 modèles 3D
+- 77 modèles 3D (17 modèles inutilisés retirés du build le 21 novembre 2026)
 - système audio
 - version offline
 - version web/PWA

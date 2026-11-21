@@ -1327,7 +1327,7 @@ function updateTrees(time){
 }
 let track=null,route=null,routeIndex=1;
 let gantryPanels=[]; // per gantry: {panels:[{mesh,canvas,tex,draw(state)}], group}
-let chevrons=[],rippleMesh=null,farDome=null,actors=[],lplateTex=null;
+let chevrons=[],rippleMesh=null,actors=[],lplateTex=null;
 const V3=()=>new THREE.Vector3();
 const tmpV=V3(),tmpV2=V3(),tmpV3=V3(),tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion();
 
@@ -1609,7 +1609,7 @@ function initThree(){
   renderer.shadowMap.type=PERF.softShadow?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
   scene=new THREE.Scene();
   scene.fog=new THREE.FogExp2(0xF2D6B2,0.0024);  // densite pilotee par l'ambiance
-  camera=new THREE.PerspectiveCamera(CFG.cam.chaseFov,innerWidth/innerHeight,0.3,1600);
+  camera=new THREE.PerspectiveCamera(CFG.cam.chaseFov,innerWidth/innerHeight,0.3,3000);  // 3 km : cretes et Convention Center
 
   // sky dome
   skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
@@ -1642,7 +1642,7 @@ function initThree(){
       '  gl_FragColor=vec4(col,1.0);',
       '}'].join('\n')});
   const sky=new THREE.Mesh(new THREE.SphereGeometry(1400,20,12),skyMat);
-  sky.frustumCulled=false;scene.add(sky);
+  sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
   window._sky=sky;
 
   sun=new THREE.DirectionalLight(0xFFD9A6,1.2);
@@ -2071,6 +2071,7 @@ const Birds={
 // Lampadaires + phares : s'allument quand la lumiere tombe.
 function syncLamps(){
   for(const m of streetLamps)m.emissiveIntensity=0.25+lampGlow*2.9;
+  for(const m of kccGlass)m.emissiveIntensity=0.04+lampGlow*1.05;    // dome illumine au crepuscule
   for(const o of carHeadlights){
     const mm=o.material;if(mm&&mm.emissive)mm.emissiveIntensity=1.2+lampGlow*3.4;
   }
@@ -2773,9 +2774,11 @@ function buildWorld(rt){
   buildNatureProps(rnd);                                           // vegetation, rochers, cultures
   buildAnimalsGLB(rnd);                                             // 3) animaux (evitent tout, zone nature)
   if(MODELS.grass)buildGrassGLB(rnd);                               // 4) herbe (hors batiments/route)
+  buildRoadsideTrees(rt);                                           // eucalyptus, acacias, feuillus
   buildStreetlights();
-  buildHills(rnd);
-  buildDome();
+  buildTerrain(rt);                                                 // collines continues (ex-« boules »)
+  buildHillDecor(rt);                                               // bosquets, villages, Kigali au loin
+  buildKCC();                                                       // Kigali Convention Center
   buildBirds(rnd);
   buildStages(rt);
   buildFxPools();
@@ -3384,6 +3387,11 @@ function kitParts(key){                      // geometrie cuite, mise en cache
   parts.forEach(p=>{                         // le kit nature sort en turquoise : on rectifie
     (Array.isArray(p.mat)?p.mat:[p.mat]).forEach(mm=>{
       if(!mm||!mm.color)return;
+      // Le kit nature est exporte en metal pur (metalness 1) : sans reflet
+      // d'environnement, un metal sort NOIR. Arbres, buissons, rochers et
+      // cultures apparaissaient en silhouettes sombres. Ce sont des
+      // surfaces mates.
+      if(mm.metalness>0.5){mm.metalness=0;mm.roughness=Math.max(mm.roughness,0.85);}
       const tint=NATURE_TINT['#'+mm.color.getHexString()];
       if(tint!==undefined)mm.color.setHex(tint);
     });
@@ -3418,7 +3426,7 @@ function buildVillages(rnd){
   const keys=HOUSE_KEYS.filter(k=>MODELS[k]);
   if(!keys.length)return;
   const mat=suburbMaterial();
-  const items={},fences=[];
+  const items={},fences=[],lowFences=[],yard=[];
   const push=(k,it)=>{(items[k]=items[k]||[]).push(it);};
   for(let s=60;s<track.sEnd-70;s+=26+rnd()*30){
     const w=biomeAt(s);
@@ -3443,16 +3451,34 @@ function buildVillages(rnd){
       const yaw=Math.atan2(-side*r.x,-side*r.z)+(rnd()-0.5)*0.3;  // face a la route
       push(key,{x,y:groundY(js),z,yaw,sc});
       occAdd(x,z,rad);
-      // cloture devant la parcelle, cote route
+      // cloture devant la parcelle, cote route (haute ou basse)
       if(MODELS.fence_yard&&rnd()<0.5){
         const fl=side*(halfWidthAt(track,route,js)+2.6);
         const fp=track.point(js,fl,tmpV);
-        fences.push({x:fp.x,y:groundY(js),z:fp.z,yaw,sc:1.6+rnd()*0.4});
+        const low=MODELS.fence_yard_low&&rnd()<0.4;
+        (low?lowFences:fences).push({x:fp.x,y:groundY(js),z:fp.z,yaw,sc:1.6+rnd()*0.4});
+      }
+      // arbre de jardin a cote de la maison
+      if(rnd()<0.6){
+        const tk=rnd()<0.5?'yard_tree_l':'yard_tree_s';
+        if(MODELS[tk]){
+          const off=(rnd()<0.5?-1:1)*(rad+2.5+rnd()*2);
+          const tp=track.point(js+off,side*(halfWidthAt(track,route,js+off)+3.5+rnd()*5),tmpV);
+          if(occFree(tp.x,tp.z,1.2,0.3)){
+            yard.push({k:tk,it:{x:tp.x,y:groundY(js),z:tp.z,yaw:rnd()*6.28,sc:3+rnd()*1.4}});
+            occAdd(tp.x,tp.z,1.2);
+          }
+        }
       }
     }
   }
   Object.keys(items).forEach(k=>placeKit(k,items[k],mat));
   if(fences.length)placeKit('fence_yard',fences,mat);
+  if(lowFences.length)placeKit('fence_yard_low',lowFences,mat);
+  ['yard_tree_l','yard_tree_s'].forEach(k=>{
+    const l=yard.filter(y=>y.k===k).map(y=>y.it);
+    if(l.length)placeKit(k,l,mat);
+  });
 }
 /** Vegetation, rochers et cultures propres a chaque region. */
 function buildNatureProps(rnd){
@@ -3471,7 +3497,11 @@ function buildNatureProps(rnd){
     // choix pondere par la region dominante
     if(roll<0.30*w.country){                          // champs cultives
       const k=rnd()<0.5?'nt_corn':'nt_wheat';
-      if(occFree(pt.x,pt.z,0.6,0.1)){add(k,{x:pt.x,y,z:pt.z,yaw,sc:1.5+rnd()*0.8});}
+      if(occFree(pt.x,pt.z,0.6,0.1)){add(k,{x:pt.x,y,z:pt.z,yaw,sc:1.5+rnd()*0.8});
+        // cloture de bois cote route, parallele a la chaussee
+        if(rnd()<0.3){const fl=side*(Math.abs(lat)-2.2);const fp=track.point(s,fl,tmpV2);
+          const rr=track.right(s,tmpV3);
+          add('nt_fence',{x:fp.x,y,z:fp.z,yaw:Math.atan2(rr.x,rr.z)+Math.PI/2,sc:2.2});}}
     }else if(roll<0.34*(w.hills+w.savanna)+0.30*w.country){  // rochers
       const k=['nt_rock_l','nt_rock_s','nt_rock_tall','nt_stone'][Math.floor(rnd()*4)];
       const sc=1.4+rnd()*1.6;
@@ -3819,66 +3849,531 @@ function buildBuildings(rnd){
     }
   }
 }
-function buildHills(rnd){
-  const geo=new THREE.SphereGeometry(1,10,7,0,Math.PI*2,0,Math.PI/2);
-  for(let i=0;i<34;i++){
-    const s=rnd()*track.sEnd*1.2-60;
-    const side=rnd()<0.5?-1:1;
-    const rad=50+rnd()*130,h=14+rnd()*44;
-    const dist=rad+55+rnd()*240;
-    const p=track.point(Math.max(0,s),side*dist,tmpV).clone();
-    const t=clamp((dist-60)/300,0,1);
-    const mat=new THREE.MeshStandardMaterial({roughness:1,
-      color:_c1.set(COL.hills).lerp(_c2.set(COL.kivu),t*0.6).clone().offsetHSL(0,rnd()*0.06-0.03,rnd()*0.05)});
-    const m=new THREE.Mesh(geo,mat);
-    m.scale.set(rad,h,rad*(0.7+rnd()*0.5));
-    m.position.set(p.x,-2,p.z);
-    m.rotation.y=rnd()*6.28;
+/* ========================= PAYSAGE LOINTAIN =============================
+   Le pays des mille collines. Remplace les anciennes collines, des
+   demi-spheres posees au loin qui se lisaient comme des « boules » sur les
+   cotes. Le relief est maintenant un terrain continu qui prolonge l'herbe :
+   plat le long de la route (routes laterales, rond-point, ilots y tiennent),
+   puis des collines cultivees en parcelles, et des cretes bleutees a
+   l'horizon. On y seme bosquets, eucalyptus, villages perches et, au bout
+   du parcours, le Kigali Convention Center au-dessus de la ville.
+   Tout est deterministe : meme graine de route = meme paysage.           */
+
+/** Bruit de valeur 2D lisse (fbm), deterministe. */
+function makeNoise2(seed){
+  const rnd=mulberry32(seed);
+  const perm=[];for(let i=0;i<256;i++)perm.push(i);
+  for(let i=255;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=perm[i];perm[i]=perm[j];perm[j]=t;}
+  const P=new Uint16Array(512);for(let i=0;i<512;i++)P[i]=perm[i&255];
+  const V=new Float32Array(256);for(let i=0;i<256;i++)V[i]=rnd();
+  const n=(x,z)=>{
+    const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi;
+    const X0=xi&255,X1=(xi+1)&255,Z0=zi&255,Z1=(zi+1)&255;
+    const a=V[P[X0+P[Z0]]],b=V[P[X1+P[Z0]]],c=V[P[X0+P[Z1]]],d=V[P[X1+P[Z1]]];
+    const u=xf*xf*(3-2*xf),v=zf*zf*(3-2*zf);
+    return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+  };
+  return (x,z,oct)=>{
+    let s=0,amp=0.5,fr=1,norm=0;
+    for(let o=0;o<(oct||4);o++){s+=amp*n(x*fr+o*17.3,z*fr-o*9.1);norm+=amp;amp*=0.5;fr*=2.03;}
+    return s/norm;
+  };
+}
+
+/** Attenue le brouillard d'un materiau (k<1 = porte plus loin). Sert a la
+    perspective atmospherique : les cretes et le Convention Center restent
+    lisibles, voiles de bleu, bien au-dela de la portee du brouillard normal. */
+function fogScale(mat,k){
+  const kk=k.toFixed(3);
+  mat.onBeforeCompile=sh=>{
+    sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>',
+      THREE.ShaderChunk.fog_fragment.replace('fogDensity * fogDensity',
+        '( fogDensity * '+kk+' ) * ( fogDensity * '+kk+' )'));
+  };
+  mat.customProgramCacheKey=()=>'fogk'+kk;
+  return mat;
+}
+
+/* Emplacement du Convention Center : au-dela de l'arrivee, sur une colline
+   a gauche — la destination que l'on voit grandir pendant tout le trajet. */
+function kccSite(){return {s:track.sEnd+360,lat:-170};}
+
+let terrainH=null;           // (s,lat) -> hauteur au-dessus de groundY(s)
+const _tp=new THREE.Vector3();
+function makeTerrainHeight(rt){
+  const N=makeNoise2(rt.seed*7+3);
+  const site=kccSite();
+  const kp=track.point(site.s,site.lat,new THREE.Vector3()).clone();
+  const sMax=track.sEnd;
+  return (s,lat)=>{
+    const a=Math.abs(lat);
+    // couloir plat : chaussee + herbe (hw+36) + marge pour routes laterales
+    const edge=halfWidthAt(track,route,clamp(s,0,sMax))+40;
+    const p=track.point(s,lat,_tp);
+    const x=p.x,z=p.z;
+    // collines rondes et serrees, typiques du Rwanda
+    const hill=Math.pow(N(x/260,z/260,4),1.35);
+    let h=smoothstep(edge,edge+95,a)*(6+92*hill)*(0.55+0.45*smoothstep(edge,edge+380,a));
+    // cretes lointaines : plus hautes, plus larges
+    h+=smoothstep(460,1050,a)*(50+150*N(x/620+40,z/620-11,3));
+    // la colline du Convention Center : un replat qui domine la ville
+    const dx=x-kp.x,dz=z-kp.z,d=Math.sqrt(dx*dx+dz*dz);
+    if(d<230)h=Math.max(h*smoothstep(40,230,d),26*(1-smoothstep(55,230,d)));
+    // derriere le depart, des collines ferment la vue du menu
+    h+=smoothstep(-120,-520,s)*60*N(x/300,z/300,3);
+    return h;
+  };
+}
+
+/** Texture de parcelles : champs, rangs de the, bananeraies, haies. */
+let _fieldTex=null;
+function fieldTexture(){
+  if(_fieldTex)return _fieldTex;
+  const S=512,c=document.createElement('canvas');c.width=c.height=S;
+  const g=c.getContext('2d');
+  const r=mulberry32(4242);
+  g.fillStyle='#5B8C47';g.fillRect(0,0,S,S);
+  const cols=['#5F9A43','#4E7F3A','#6FA64B','#3F6B33','#7FA855','#8C9B4E','#6E8F3D',
+              '#9A6A45','#58933F','#4A7536','#A3A75A','#3C6630'];
+  // parcelles en lanieres, a la maniere des collines cultivees
+  for(let i=0;i<140;i++){
+    const w=30+r()*110,h=14+r()*46,x=r()*S,y=r()*S,ang=(r()-0.5)*1.2;
+    g.save();g.translate(x,y);g.rotate(ang);
+    const col=cols[Math.floor(r()*cols.length)];
+    for(const ox of[-S,0,S])for(const oy of[-S,0,S]){   // raccord sans couture
+      g.save();g.translate(ox,oy);
+      g.fillStyle=col;g.fillRect(-w/2,-h/2,w,h);
+      if(r()<0.35){                                       // rangs de the
+        g.strokeStyle='rgba(20,40,10,0.22)';g.lineWidth=1.4;
+        for(let k=-h/2+3;k<h/2;k+=4){g.beginPath();g.moveTo(-w/2,k);g.lineTo(w/2,k);g.stroke();}
+      }
+      g.strokeStyle='rgba(30,45,20,0.35)';g.lineWidth=2;g.strokeRect(-w/2,-h/2,w,h);  // haie
+      g.restore();
+    }
+    g.restore();
+  }
+  // bosquets sombres disperses
+  for(let i=0;i<260;i++){
+    g.fillStyle='rgba(28,52,24,'+(0.25+r()*0.35)+')';
+    const x=r()*S,y=r()*S,rr=2+r()*6;
+    g.beginPath();g.arc(x,y,rr,0,7);g.fill();
+  }
+  _fieldTex=new THREE.CanvasTexture(c);
+  _fieldTex.wrapS=_fieldTex.wrapT=THREE.RepeatWrapping;
+  _fieldTex.encoding=THREE.sRGBEncoding;_fieldTex.anisotropy=4;
+  _fieldTex.userData={keep:true};
+  return _fieldTex;
+}
+let _terrainMat=null;
+function terrainMaterial(){
+  if(_terrainMat)return _terrainMat;
+  _terrainMat=fogScale(new THREE.MeshStandardMaterial({map:fieldTexture(),vertexColors:true,
+    roughness:1,metalness:0}),0.62);
+  _terrainMat.userData.keep=true;
+  return _terrainMat;
+}
+// colonnes laterales : fines pres de la route, larges vers l'horizon
+const TERRAIN_LATS=(()=>{
+  const L=[0,12,24,34];
+  for(let a=42;a<150;a+=12)L.push(a);
+  for(let a=150;a<420;a+=18)L.push(a);
+  for(let a=420;a<820;a+=40)L.push(a);
+  for(let a=820;a<=1300;a+=80)L.push(a);
+  const out=[];
+  for(let i=L.length-1;i>0;i--)out.push(-L[i]);
+  return out.concat(L);
+})();
+function buildTerrain(rt){
+  terrainH=makeTerrainHeight(rt);
+  const N=makeNoise2(rt.seed*13+5);
+  const mat=terrainMaterial();
+  const s0=-560,s1=track.sEnd+1000,STEP=20,CHUNK=400;
+  const cA=new THREE.Color(),cB=new THREE.Color();
+  for(let c0=s0;c0<s1;c0+=CHUNK){
+    const pos=[],col=[],uv=[],idx=[];
+    let rows=0;
+    const c1=Math.min(c0+CHUNK,s1);
+    for(let s=c0;s<=c1+0.01;s+=STEP){
+      const w=biomeAt(clamp(s,0,track.sEnd));
+      for(const lat of TERRAIN_LATS){
+        const a=Math.abs(lat);
+        const edge=halfWidthAt(track,route,clamp(s,0,track.sEnd))+36;
+        const h=terrainH(s,lat);
+        // Sous l'herbe dans le couloir (pas de z-fighting) ; juste au-dessus
+        // au-dela : le terrain emerge de l'herbe avant la fin du ruban, ce qui
+        // efface la couture.
+        const base=a<edge-3?-0.6:0.06;
+        const p=track.point(s,lat,_tp);
+        pos.push(p.x,groundY(s)+base+h,p.z);
+        uv.push(p.x/150,p.z/150);
+        // teinte : savane plus seche, sommets plus sombres, lointain bleute
+        const dry=w.savanna*0.8;
+        const n=N(p.x/140,p.z/140,3);
+        cA.setRGB(0.93+0.1*n,1.0,0.86+0.1*n);
+        cB.setRGB(1.18,1.08,0.66);
+        cA.lerp(cB,dry*(0.6+0.4*n));
+        const t=clamp(h/140,0,1);
+        cA.multiplyScalar(1-0.18*t);
+        const far=smoothstep(380,1100,a);
+        cA.lerp(cB.setRGB(0.62,0.74,0.92),far*0.55);
+        col.push(cA.r,cA.g,cA.b);
+      }
+      if(rows>0){
+        const n=TERRAIN_LATS.length,b=rows*n,a0=(rows-1)*n;
+        for(let i=0;i<n-1;i++){
+          idx.push(a0+i,a0+i+1,b+i, a0+i+1,b+i+1,b+i);
+        }
+      }
+      rows++;
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(idx);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat);
+    m.receiveShadow=true;
+    const mid=track.point((c0+c1)/2,0,_tp);
+    registerChunk(m,mid.x,mid.z,CHUNK*0.5+1300,2600,NO_SHADOW);
     worldGroup.add(m);
   }
 }
-function buildDome(){
-  // Convention-centre dome at the finale overlook
+/** Altitude du terrain sous un point (s,lat). */
+function terrainY(s,lat){return groundY(s)+(terrainH?terrainH(s,lat):0);}
+
+/* ------------------------ decor des collines -------------------------- */
+function kitHeight(key){
+  const parts=kitParts(key);if(!parts.length)return 1;
+  let h=0;parts.forEach(p=>{p.geo.computeBoundingBox();h=Math.max(h,p.geo.boundingBox.max.y);});
+  return h||1;
+}
+/** Pose des instances regroupees par troncon de route (visibilite geree). */
+function placeKitChunked(key,items,mat,view,shadowR,chunkLen){
+  const parts=kitParts(key);
+  if(!parts.length||!items.length)return;
+  const groups={},L=chunkLen||300;            // troncons longs au loin : moins d'appels de dessin
+  items.forEach(it=>{const id=Math.floor(it.s/L);(groups[id]=groups[id]||[]).push(it);});
+  Object.keys(groups).forEach(id=>{
+    const list=groups[id];
+    let cx=0,cz=0;list.forEach(it=>{cx+=it.x;cz+=it.z;});cx/=list.length;cz/=list.length;
+    let rad=0;list.forEach(it=>{rad=Math.max(rad,Math.hypot(it.x-cx,it.z-cz));});
+    parts.forEach(p=>{
+      const m=mat||p.mat;
+      const im=new THREE.InstancedMesh(p.geo,m,list.length);
+      list.forEach((it,i)=>{
+        tmpM.compose(tmpV2.set(it.x,it.y,it.z),
+          tmpQ.setFromEuler(new THREE.Euler(it.tilt||0,it.yaw,0)),tmpV3.set(it.sc,it.sc*(it.sy||1),it.sc));
+        im.setMatrixAt(i,tmpM);
+      });
+      im.instanceMatrix.needsUpdate=true;
+      im.userData.tag='bord:'+key;
+      registerChunk(im,cx,cz,rad+20,view,shadowR||NO_SHADOW);
+      worldGroup.add(im);
+    });
+  });
+}
+const NEAR_GANTRY=(s)=>track.gantryS.some(g=>Math.abs(s-g)<70);
+const NO_SHADOW=-1e6;            // seuil d'ombre de registerChunk : jamais d'ombre portee
+
+/** Bosquets, eucalyptus et villages sur les collines, de la route a l'horizon.
+    Au-dela de ~60 m, le detail d'un modele du kit est invisible mais coute
+    cher (une maison du kit : ~1 200 triangles). On pose donc ici des formes
+    tres simples, facettees comme le reste du decor, en InstancedMesh uniques :
+    7 appels de dessin pour des milliers d'elements.                        */
+let _hillGeo=null;
+function hillGeometries(){
+  if(_hillGeo)return _hillGeo;
+  const keep=g=>{g.userData.keep=true;return g;};
+  _hillGeo={
+    trunk:keep(new THREE.CylinderGeometry(0.1,0.16,1,5,1,true).translate(0,0.5,0)),
+    crown:keep(new THREE.IcosahedronGeometry(1,0)),                  // houppe facettee
+    flat:keep(new THREE.CylinderGeometry(1,0.55,1,7).translate(0,0.5,0)),  // acacia en parasol
+    wall:keep(new THREE.BoxGeometry(1,1,1).translate(0,0.5,0)),
+    roof:keep(new THREE.ConeGeometry(0.75,1,4).rotateY(Math.PI/4).translate(0,0.5,0)),
+  };
+  return _hillGeo;
+}
+let _hillMat=null;
+function hillMaterial(){
+  if(_hillMat)return _hillMat;
+  _hillMat=fogScale(new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,metalness:0,
+    flatShading:true}),0.62);
+  _hillMat.userData.keep=true;
+  return _hillMat;
+}
+function buildHillDecor(rt){
+  const rnd=mulberry32(rt.seed*977+13);
+  const N=makeNoise2(rt.seed*31+9);
+  const D=PERF.decor;
+  const sA=-300,sB=track.sEnd+900;
+  const trunks=[],crowns=[],flats=[],walls=[],roofs=[];
+  const M=(x,y,z,sx,sy,sz,yaw,tilt)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt||0,yaw||0,(tilt||0)*0.7)),new THREE.Vector3(sx,sy,sz));
+  const C=(h,var_)=>new THREE.Color(h).offsetHSL((rnd()-0.5)*0.03,(rnd()-0.5)*0.1,(rnd()-0.5)*(var_||0.08));
+  const site=kccSite();
+  const kp=track.point(site.s,site.lat,new THREE.Vector3()).clone();
+  const nearKcc=(x,z)=>Math.hypot(x-kp.x,z-kp.z)<120;
+
+  // 1) arbres : bosquets denses (bruit), arbres epars ailleurs
+  const nTrees=Math.round(2000*D);
+  for(let i=0;i<nTrees;i++){
+    const s=sA+rnd()*(sB-sA);
+    const side=rnd()<0.5?-1:1;
+    const edge=halfWidthAt(track,route,clamp(s,0,track.sEnd))+36;
+    const a=edge+8+Math.pow(rnd(),1.5)*620;
+    const lat=side*a;
+    const p=track.point(s,lat,tmpV);
+    const forest=N(p.x/170,p.z/170,3);
+    if(forest<0.52&&rnd()<0.8)continue;               // hors bosquet : clairseme
+    if(nearKcc(p.x,p.z))continue;
+    const y=terrainY(s,lat)-0.3;
+    const w=biomeAt(clamp(s,0,track.sEnd));
+    const yaw=rnd()*6.28,tilt=(rnd()-0.5)*0.1;
+    if(w.savanna>0.5&&rnd()<0.75){                      // acacia : tronc fin, parasol plat
+      const h=5+rnd()*3,r=3+rnd()*2;
+      trunks.push([M(p.x,y,p.z,1.6,h,1.6,yaw),C(0x5B4632)]);
+      flats.push([M(p.x,y+h,p.z,r,0.9+rnd()*0.5,r*(0.8+rnd()*0.3),yaw),C(0x6E8A3A,0.06)]);
+    }else if(forest>0.6&&rnd()<0.6){                    // eucalyptus : haut, houppe etiree
+      const h=8+rnd()*6,r=1.8+rnd()*1.2;
+      trunks.push([M(p.x,y,p.z,1.4,h,1.4,yaw),C(0xB9B2A2)]);
+      crowns.push([M(p.x,y+h+r*0.9,p.z,r,r*2.4,r,yaw,tilt),C(0x557A55,0.07)]);
+    }else{                                              // feuillu, avocatier, manguier
+      const h=2.5+rnd()*2.5,r=2.6+rnd()*2.4;
+      trunks.push([M(p.x,y,p.z,1.9,h,1.9,yaw),C(0x5E4530)]);
+      crowns.push([M(p.x,y+h+r*0.6,p.z,r,r*(0.75+rnd()*0.3),r,yaw,tilt),C(0x3F7334,0.09)]);
+    }
+  }
+  // 2) villages perches et fermes isolees : murs clairs, toles colorees
+  const ROOFS=[0x8E3B2A,0xA0522D,0x9AA3A8,0x7C8A92,0x2F6E8E,0xB4462E];
+  const WALLS=[0xEDE6D6,0xE8DCC2,0xD9C7A6,0xF2EFE6,0xC9A27A];
+  const nV=Math.round(26*D);
+  for(let v=0;v<nV+Math.round(60*D);v++){
+    const isolee=v>=nV;
+    const s=sA+150+rnd()*(sB-sA-150);
+    const side=rnd()<0.5?-1:1;
+    const edge=halfWidthAt(track,route,clamp(s,0,track.sEnd))+36;
+    const a=edge+45+rnd()*420;
+    const nH=isolee?1:5+Math.floor(rnd()*10);
+    const yaw0=rnd()*6.28;
+    for(let h=0;h<nH;h++){
+      const ss=s+(isolee?0:(rnd()-0.5)*90),aa=a+(isolee?0:(rnd()-0.5)*80);
+      if(aa<edge+30)continue;
+      const lat=side*aa;
+      const p=track.point(ss,lat,tmpV);
+      if(nearKcc(p.x,p.z))continue;
+      const y=terrainY(ss,lat)-0.4;
+      const wd=5+rnd()*4,dp=4+rnd()*3,ht=2.6+rnd()*0.9;
+      const yaw=yaw0+(rnd()<0.5?0:Math.PI/2)+(rnd()-0.5)*0.4;
+      walls.push([M(p.x,y,p.z,wd,ht+0.4,dp,yaw),new THREE.Color(WALLS[Math.floor(rnd()*WALLS.length)])]);
+      roofs.push([M(p.x,y+ht+0.4,p.z,wd*1.12,1.3+rnd()*0.6,dp*1.12,yaw),
+        new THREE.Color(ROOFS[Math.floor(rnd()*ROOFS.length)]).offsetHSL(0,0,(rnd()-0.5)*0.08)]);
+    }
+  }
+  const g=hillGeometries(),mat=hillMaterial();
+  const make=(geo,list)=>{
+    if(!list.length)return;
+    const im=new THREE.InstancedMesh(geo,mat,list.length);
+    list.forEach(([m,c],i)=>{im.setMatrixAt(i,m);im.setColorAt(i,c);});
+    im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;
+    im.frustumCulled=false;                    // couvre tout le parcours : un seul appel
+    worldGroup.add(im);
+  };
+  make(g.trunk,trunks);make(g.crown,crowns);make(g.flat,flats);
+  make(g.wall,walls);make(g.roof,roofs);
+  buildKigaliSkyline(rt,rnd);
+}
+
+/** Silhouette de Kigali autour du Convention Center : tours et immeubles. */
+function buildKigaliSkyline(rt,rnd){
+  const avail=CITY_MODELS.filter(k=>MODELS[k]);
+  if(!avail.length)return;
+  const site=kccSite();
+  const towers=avail.filter(k=>k.indexOf('tower')>=0),low=avail.filter(k=>k.indexOf('tower')<0);
+  const mat=farCityMaterial();
+  const place={};
+  const n=Math.round(22*PERF.decor);
+  const kp=track.point(site.s,site.lat,new THREE.Vector3()).clone();
+  for(let i=0;i<n;i++){
+    // la ville s'etale derriere et autour du dome, jamais devant : depuis
+    // l'arrivee, rien ne doit masquer le Convention Center
+    const s=site.s-40+rnd()*320,lat=site.lat+(rnd()-0.5)*560;
+    if(Math.abs(lat)<halfWidthAt(track,route,clamp(s,0,track.sEnd))+70)continue;
+    const q=track.point(s,lat,tmpV);
+    if(Math.hypot(q.x-kp.x,q.z-kp.z)<92)continue;
+    const tall=rnd()<0.45&&towers.length;
+    const key=tall?towers[Math.floor(rnd()*towers.length)]:low[Math.floor(rnd()*low.length)];
+    const p=track.point(s,lat,tmpV);
+    const m=new THREE.Matrix4().compose(new THREE.Vector3(p.x,terrainY(s,lat)-0.5,p.z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(0,rnd()*6.28,0)),
+      new THREE.Vector3(CITY_SCALE,CITY_SCALE*(tall?1+rnd()*0.4:1),CITY_SCALE));
+    (place[key]=place[key]||[]).push(m);
+  }
+  Object.keys(place).forEach(key=>{
+    const geo=cityGeometry(key);if(!geo)return;
+    const im=new THREE.InstancedMesh(geo,mat,place[key].length);
+    place[key].forEach((m,i)=>im.setMatrixAt(i,m));
+    im.instanceMatrix.needsUpdate=true;
+    const c=track.point(site.s,site.lat,tmpV);
+    registerChunk(im,c.x,c.z,420,2600,NO_SHADOW);
+    worldGroup.add(im);
+  });
+}
+let _farCityMat=null;
+function farCityMaterial(){
+  if(_farCityMat)return _farCityMat;
+  _farCityMat=fogScale(cityMaterial().clone(),0.4);
+  _farCityMat.userData.keep=true;
+  return _farCityMat;
+}
+
+/* --------------------- KIGALI CONVENTION CENTER ------------------------
+   Le dome est une pile d'anneaux : chaque etage est une bande de verre en
+   retrait, coiffee d'une corniche blanche en saillie. A la nuit tombante,
+   le verre s'allume par bandes (vert, bleu, or) comme le vrai batiment.   */
+let kccGlass=[];
+let _kccProto=null;
+function latheMerged(profiles,seg){
+  // fusionne plusieurs profils de revolution en une seule geometrie
+  const pos=[],nor=[];
+  profiles.forEach(pts=>{
+    const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg).toNonIndexed();
+    g.computeVertexNormals();
+    pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);
+    g.dispose();
+  });
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.userData.keep=true;
+  return g;
+}
+function kccModel(){
+  if(_kccProto)return _kccProto;
+  const R=56,H=50,TIERS=9,SEG=56,FOG=0.3;
+  const rOf=y=>R*Math.pow(Math.max(0,1-Math.pow(y/H,2.3)),0.5);
+  const finP=[],glassP=[[],[],[]];
+  const th=H/TIERS;
+  for(let i=0;i<TIERS;i++){
+    const y0=i*th,y1=Math.min((i+1)*th,H*0.965);
+    const r0=rOf(y0),r1=rOf(y1);
+    // verre : incline vers l'interieur, en retrait sous la corniche
+    // (profil parcouru du haut vers le bas pour une normale exterieure)
+    glassP[Math.min(2,Math.floor(i/3))].push([[Math.max(0.5,r1-1.3),y1-0.7],[Math.max(0.5,r0-0.9),y0+0.15]]);
+    // corniche : lame blanche en saillie
+    finP.push([[Math.max(0.5,r1-1.6),y1+0.35],[r1+1.5,y1+0.1],[r1+1.7,y1-0.35],[r1+0.2,y1-0.85]]);
+  }
   const grp=new THREE.Group();
-  const sD=track.sEnd+120;
-  const p=track.point(sD,-64,tmpV).clone();
-  const c=document.createElement('canvas');c.width=256;c.height=128;
-  const g=c.getContext('2d');
-  g.fillStyle='#E9E2D0';g.fillRect(0,0,256,128);          // woven cream base
-  const bands=['#2E6E8E','#8FBF3F','#F2A93B'];
-  g.globalAlpha=0.32;
-  for(let i=0;i<9;i++){g.strokeStyle=bands[i%3];g.lineWidth=4;
-    g.beginPath();g.moveTo(0,116-i*12);
-    g.bezierCurveTo(85,108-i*12,170,124-i*12,256,112-i*12);g.stroke();}
-  g.globalAlpha=0.14;g.strokeStyle='#8A7B5E';g.lineWidth=1.5;
-  for(let x=0;x<256;x+=10){g.beginPath();g.moveTo(x,0);g.lineTo(x,128);g.stroke();}
-  g.globalAlpha=1;
-  const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(26,24,12,0,Math.PI*2,0,Math.PI/2),
-    new THREE.MeshStandardMaterial({map:tex,roughness:0.55,emissive:0x223344,emissiveIntensity:0.25}));
-  dome.position.set(p.x,p.y-2,p.z);
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(27,29,9,24),
-    new THREE.MeshStandardMaterial({color:COL.cream,roughness:0.8}));
-  base.position.set(p.x,p.y-5,p.z);
-  grp.add(base,dome);
-  // towers beside
-  const tw=new THREE.Mesh(new THREE.BoxGeometry(10,26,10),
-    new THREE.MeshStandardMaterial({color:0xDFE6EA,roughness:0.6}));
-  tw.position.set(p.x+34,p.y+8,p.z+12);grp.add(tw);
-  worldGroup.add(grp);
-  // far impostor for the first-crest reveal
-  const ic=document.createElement('canvas');ic.width=256;ic.height=128;
-  const ig=ic.getContext('2d');
-  ig.fillStyle='rgba(70,90,110,0.85)';
-  ig.beginPath();ig.arc(128,128,84,Math.PI,0);ig.closePath();ig.fill();
-  ig.fillRect(20,124,216,4);
-  const itex=new THREE.CanvasTexture(ic);
-  const im=new THREE.SpriteMaterial({map:itex,fog:false,transparent:true,opacity:0.55,depthWrite:false});
-  farDome=new THREE.Sprite(im);
-  const fp=track.point(680,-150,tmpV).clone();
-  farDome.position.set(fp.x,fp.y+26,fp.z);
-  farDome.scale.set(150,75,1);
-  worldGroup.add(farDome);
+  const finMat=fogScale(new THREE.MeshStandardMaterial({color:0xF1F2EE,roughness:0.42,metalness:0.15}),FOG);
+  finMat.side=THREE.DoubleSide;
+  grp.add(new THREE.Mesh(latheMerged(finP,SEG),finMat));
+  const glow=[0x34C46A,0x3A8FE0,0xF5C43C];          // vert, bleu, or
+  kccGlass=[];
+  glassP.forEach((profiles,k)=>{
+    if(!profiles.length)return;
+    const m=fogScale(new THREE.MeshStandardMaterial({color:0x5E7686,roughness:0.18,metalness:0.55,
+      emissive:glow[k],emissiveIntensity:0.04}),FOG);
+    m.side=THREE.DoubleSide;
+    kccGlass.push(m);
+    grp.add(new THREE.Mesh(latheMerged(profiles,SEG),m));
+  });
+  // sommet : petite coupole et lanterne
+  const top=new THREE.Mesh(new THREE.SphereGeometry(rOf(H*0.965)+1.2,24,8,0,Math.PI*2,0,Math.PI/2),finMat);
+  top.scale.y=0.35;top.position.y=H*0.965;grp.add(top);
+  // socle vitre
+  const podMat=fogScale(new THREE.MeshStandardMaterial({color:0xD9DDDA,roughness:0.6}),FOG);
+  const pod=new THREE.Mesh(new THREE.CylinderGeometry(R+5,R+7,6,SEG),podMat);
+  pod.position.y=-2.2;grp.add(pod);
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(R+5.2,R+5.2,2.2,SEG,1,true),kccGlass[0]||podMat);
+  band.position.y=-0.6;grp.add(band);
+  // hotel courbe qui enlace le dome (Radisson Blu), facades vitrees
+  const facTex=facadeTexture(true);facTex.wrapS=THREE.RepeatWrapping;facTex.repeat.set(14,2);
+  const hotMat=fogScale(new THREE.MeshStandardMaterial({map:facTex,color:0xDDE3E6,roughness:0.5}),FOG);
+  hotMat.side=THREE.DoubleSide;podMat.side=THREE.DoubleSide;
+  // L'hotel est un arc bas DERRIERE le dome (cote oppose a la route) :
+  // centre de l'arc = angle 0 local, buildKCC oriente ce cote loin du joueur.
+  const AL=Math.PI*0.62,A0=-AL/2,HH=17,R1=R*1.32,R2=R*1.62;
+  for(const rr of[R2,R1]){
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,HH,36,1,true,A0,AL),hotMat);
+    w.position.y=HH/2-2;grp.add(w);
+  }
+  // CylinderGeometry pose (r.sin t, r.cos t) ; RingGeometry pose (r.cos t, r.sin t) :
+  // apres rotation +90 deg en X, l'arc [A0,A0+AL] correspond a [pi/2-A0-AL, pi/2-A0].
+  const roof=new THREE.Mesh(new THREE.RingGeometry(R1,R2,36,1,Math.PI/2-A0-AL,AL),podMat);
+  roof.rotation.x=Math.PI/2;roof.position.y=HH-2;grp.add(roof);
+  // pignons qui ferment l'arc
+  for(const t of[A0,A0+AL]){
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(R2-R1,HH,0.6),podMat);
+    const rm=(R1+R2)/2;cap.position.set(rm*Math.sin(t),HH/2-2,rm*Math.cos(t));
+    cap.rotation.y=t+Math.PI/2;grp.add(cap);
+  }
+  grp.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;
+    if(o.geometry)o.geometry.userData.keep=true;
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(mm=>{mm.userData.keep=true;});}});
+  _kccProto=grp;
+  return grp;
+}
+function buildKCC(){
+  const site=kccSite();
+  const p=track.point(site.s,site.lat,new THREE.Vector3()).clone();
+  const kcc=kccModel();
+  if(kcc.parent)kcc.parent.remove(kcc);
+  kcc.position.set(p.x,terrainY(site.s,site.lat)+0.5,p.z);
+  // l'hotel (angle local 0) part a l'oppose du joueur : vu de la route, le
+  // dome se detache entier, l'hotel derriere lui
+  const v=track.point(track.sEnd-300,0,tmpV);
+  kcc.rotation.y=Math.atan2(p.x-v.x,p.z-v.z);
+  worldGroup.add(kcc);
+  syncLamps();
+}
+
+/* ---------------------- arbres du bord de route -------------------------
+   Ce qui borde vraiment les routes rwandaises : des alignements
+   d'eucalyptus en campagne et dans les collines, des acacias en savane,
+   des feuillus isoles autour des fermes. Jamais pres d'un portique (les
+   panneaux et la question restent degages), jamais en ville dense.      */
+function buildRoadsideTrees(rt){
+  const rnd=mulberry32(rt.seed*523+29);
+  const N=makeNoise2(rt.seed*61+17);
+  const bag={};
+  const add=(k,it)=>{if(MODELS[k])(bag[k]=bag[k]||[]).push(it);};
+  const tryTree=(k,s,lat,h)=>{
+    if(!MODELS[k])return;
+    const pt=track.point(s,lat,tmpV);
+    const sc=h/kitHeight(k);
+    const r=kitRadius(k,sc)*0.45;
+    if(!occFree(pt.x,pt.z,r,0.4))return;
+    add(k,{s,x:pt.x,y:groundY(s)-0.1,z:pt.z,yaw:rnd()*6.28,sc});
+    occAdd(pt.x,pt.z,r);
+  };
+  // 1) alignements d'eucalyptus : par troncons, d'un cote ou des deux
+  for(let s=40;s<track.sEnd-30;s+=9){
+    const w=biomeAt(s);
+    if(w.city>0.3||NEAR_GANTRY(s))continue;
+    const p=track.point(s,0,tmpV);
+    const row=N(p.x/220,p.z/220,2);
+    if(row<0.56||(w.country+w.hills)<0.4)continue;
+    for(const side of[-1,1]){
+      if(N(p.z/90+side*7,3.3,1)<0.42)continue;               // un cote parfois seulement
+      const lat=side*(halfWidthAt(track,route,s)+6.2+rnd()*1.2);
+      tryTree(rnd()<0.7?'nt_tree_tall':'nt_tree_thin',s+(rnd()-0.5)*2,lat,13+rnd()*6);
+    }
+  }
+  // 2) arbres epars selon la region
+  const n=Math.round(track.sEnd/9*PERF.decor);
+  for(let i=0;i<n;i++){
+    const s=30+rnd()*(track.sEnd-60);
+    const w=biomeAt(s);
+    if(w.city>0.4||NEAR_GANTRY(s))continue;
+    if(rnd()>0.25+0.6*(w.savanna+w.country+w.hills*0.8))continue;
+    const side=rnd()<0.5?-1:1;
+    const lat=side*(halfWidthAt(track,route,s)+7+rnd()*(GRASS_MAX-12));
+    const r=rnd();
+    if(w.savanna>0.45)tryTree(r<0.75?'nt_tree_plateau':'nt_palm',s,lat,r<0.75?6+rnd()*3:7+rnd()*3);
+    else if(w.hills>0.45)tryTree(r<0.5?'nt_tree_def':(r<0.8?'nt_tree_fat':'nt_tree_oak'),s,lat,7+rnd()*4);
+    else tryTree(r<0.4?'nt_tree_oak':(r<0.75?'nt_tree_def':'nt_tree_fat'),s,lat,7+rnd()*5);
+  }
+  // modeles legers (70-220 triangles) : troncons longs = peu d'appels de dessin
+  Object.keys(bag).forEach(k=>placeKitChunked(k,bag[k],null,TREE_VIEW+150,TREE_SHADOW,900));
 }
 /* --- stage props & actors --- */
 function personMesh(shirt,scale=1){
@@ -4646,8 +5141,6 @@ function frame(tms){
     Planes.update(sdt);
     Birds.update(sdt,time);
 
-    // far dome fade
-    if(farDome){farDome.material.opacity=0.55*(1-smoothstep(300,430,G.s))*smoothstep(60,140,G.s);}
 
     // engine
     // moteur dynamique : accelerateur, frein et vitesse pilotent le regime

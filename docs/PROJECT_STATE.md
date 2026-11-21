@@ -84,7 +84,7 @@ délibérément pas été retouché** — il demande un relecteur natif.
 
 | Type | Quantité / poids |
 |---|---|
-| Modèles 3D chargés au runtime | **94 sur 94**, vérifié en conditions réelles |
+| Modèles 3D chargés au runtime | **77 sur 77** (94 avant le nettoyage du 21/11/2026, voir section 18) |
 | Format de stockage | gzip + base64 dans `frontend/generated/assets_b64.js` (3,2 Mo) |
 | Images de questions | 124, WebP 160 px base64 (444 Ko) |
 | Musique | AAC 64 kbps mono, 274 s |
@@ -354,3 +354,57 @@ build web. **À régénérer par précaution** — action utilisateur.
 - **CSP avec `'unsafe-inline'`** : inhérent au fichier unique inline.
 - **`dist/TUGENDE.html` sans CSP** : pas d'en-têtes en `file://`.
 - **Build web** : `python3` par défaut sur cette machine est 3.14 sans Pillow ; le build web a été lancé avec `python3.9`.
+
+---
+
+## 18. Décor et paysage — 21 novembre 2026
+
+### Ce qui a changé
+
+| Élément | Avant | Après |
+|---|---|---|
+| Collines au loin | 34 demi-sphères posées à l'horizon, lues comme des « boules » | Relief continu (`buildTerrain`) : couloir plat le long de la route, puis collines cultivées en parcelles (texture générée) et crêtes bleutées jusqu'à ~1,3 km |
+| Convention Center | Dôme lisse + sprite plat qui apparaissait/disparaissait | Modèle fidèle (`kccModel`) : 9 anneaux de verre en retrait sous des corniches blanches, coupole, socle, hôtel courbe derrière le dôme. Posé sur une colline après l'arrivée, visible de loin (brouillard atténué) ; illuminé en bandes vert/bleu/or au crépuscule (`syncLamps`) |
+| Kigali au loin | — | Tours et immeubles du kit autour du Convention Center |
+| Collines habitées | — | Bosquets, eucalyptus, acacias, villages et fermes isolées en formes légères instanciées (5 appels de dessin) |
+| Bord de route | Palmiers / arbres ronds / buissons | + alignements d'eucalyptus, acacias en savane, feuillus ; arbres de jardin et clôtures basses aux maisons ; clôtures de bois le long des cultures. Jamais à moins de 70 m d'un portique |
+| Kit nature | Arbres, buissons, rochers, cultures rendus **noirs** (matériaux exportés en `metalness = 1`) | Corrigé dans `kitParts` : surfaces mates |
+| Portée caméra | 1 600 m | 3 000 m (le ciel est dessiné en premier, `renderOrder = -1`) |
+
+Le gameplay, les questions, les portiques et les sons ne sont pas touchés.
+
+### Assets retirés
+
+Du build (`tools/pack_assets.py`) : `berline`, `sports_car`, `racing`, `suv`
+(anciennes voitures remplacées par le kit Kenney), les 8 pièces `road_*`,
+les 3 lampadaires `lamp_*`, `car_wheel`, `driveway`, et l'atlas `road_atlas`.
+94 → **77 modèles** ; `assets_b64.js` 3 302 → 3 058 Ko ;
+`dist/TUGENDE.html` 8 022 → 7 801 Ko ; `dist/web/index.html` 5 136 → 4 915 Ko.
+
+Du disque (récupérables dans l'historique Git) : `assets/models/vehicles/`,
+`assets/models/buildings/`, `assets/models/kenney_roads/`, les versions `opt/`
+correspondantes, `driveway-short.glb`, `wheel-default.glb`.
+`tools/import_kits.py` listerait encore ces fichiers si on le relançait — sans
+effet sur le build.
+
+Conservés volontairement : `assets/models/animals/` et `assets/models/decor/`
+(sources des versions `opt/`), `assets/audio/voice/` (sons — règle 4),
+les 20 images `_optA..D` (questions à réponses illustrées).
+
+### Vérifications
+
+Chrome headless piloté par DevTools, route 3 (10 questions) :
+
+| Mesure (passe d'ombre comprise) | Avant | Après |
+|---|---|---|
+| Triangles par image | 324 k – 428 k | 424 k – 490 k |
+| Appels de dessin | 282 – 365 | 347 – 448 |
+
+Soit environ +20 à 30 %. Aucune erreur console. Captures vérifiées : départ,
+milieu, approche de l'arrivée, vue aérienne, Convention Center de jour et au
+crépuscule, menu.
+
+**Non vérifié** : fluidité réelle sur téléphone (le rendu headless est
+logiciel, ses images sont traversées de grands triangles parasites qui
+existent aussi avec la version d'origine — artefact du moteur SwiftShader,
+pas du jeu).

@@ -6,22 +6,20 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MOD  = ROOT / "assets/models"
 OPT  = MOD / "opt"
 CITY = MOD / "kenney_city"
-ROADS= MOD / "kenney_roads"
 CARS = MOD / "kenney_cars"
 SUB  = MOD / "kenney_suburban"
 NAT  = MOD / "kenney_nature"
 OUT  = ROOT / "frontend/generated/assets_b64.js"
 
+# Seuls les modeles reellement affiches par le jeu sont embarques. Les
+# anciennes voitures (berline, sports_car, racing, suv) ont ete remplacees par
+# le kit Kenney : elles ne servaient plus qu'a alourdir la page.
 FILES = {
-    "berline":    "berline.glb",
-    "sports_car": "sports_car.glb",
     "tree_pine":  "tree_pine.glb",
     "tree_round": "tree_round.glb",
     "tree_palm":  "tree_palm.glb",
     "grass":      "grass.glb",
     "cow":        "cow.glb",
-    "suv":        "suv.glb",
-    "racing":     "racing.glb",
     "zebra":      "zebra.glb",
     "sheep":      "sheep.glb",
 }
@@ -51,24 +49,11 @@ for key, fn in FILES.items():
 for key, fn in CITY_FILES.items():
     emit(key, (CITY / fn).read_bytes())
 
-# Kit routes : pieces modulaires 1x1 (rond-point 3x3) + lampadaires.
-ROAD_FILES = {
-    "road_straight":  "road-straight.glb",   "road_bend":     "road-bend.glb",
-    "road_tee":       "road-intersection.glb","road_cross":   "road-crossroad.glb",
-    "road_crossing":  "road-crossing.glb",   "road_roundabout":"road-roundabout.glb",
-    "road_side":      "road-side.glb",       "road_bend_side":"road-bend-sidewalk.glb",
-    "lamp_square":    "light-square.glb",    "lamp_curved":   "light-curved.glb",
-    "lamp_double":    "light-curved-double.glb",
-}
-for key, fn in ROAD_FILES.items():
-    emit(key, (ROADS / fn).read_bytes())
-
-# Kit voitures : EXACTEMENT les 4 categories autorisees + la roue commune.
+# Kit voitures : EXACTEMENT les categories autorisees (roues incluses dans chaque modele).
 CAR_FILES = {
     "car_sedan": "sedan.glb", "car_sport": "sedan-sports.glb",
     "car_suv":   "suv.glb",   "car_van":   "van.glb",
     "car_race":  "race.glb",  "car_racefut": "race-future.glb",
-    "car_wheel": "wheel-default.glb",
 }
 # Decor de garage : cones, caisses et pieces detachees du meme kit (meme atlas).
 PROP_FILES = {
@@ -91,7 +76,7 @@ SUB_FILES = {
     "house_j":"building-type-j.glb","house_l":"building-type-l.glb",
     "house_n":"building-type-n.glb","house_q":"building-type-q.glb",
     "house_s":"building-type-s.glb","fence_yard":"fence.glb",
-    "fence_yard_low":"fence-low.glb","driveway":"driveway-short.glb",
+    "fence_yard_low":"fence-low.glb",
     "yard_tree_l":"tree-large.glb","yard_tree_s":"tree-small.glb",
 }
 # Kit nature : campagne, savane, collines. Materiaux colores, sans atlas.
@@ -122,9 +107,8 @@ OUT.write_text("/* assets .glb : gzip + base64 (decompresses au runtime) */\n"
                "/* atlas des kits Kenney (PNG bruts en base64) */\n"
                "const ASSETS_TEX={\n"
                '  city_atlas:"data:image/png;base64,%s",\n'
-               '  road_atlas:"data:image/png;base64,%s",\n'
                '  car_atlas:"data:image/png;base64,%s",\n'
                '  suburb_atlas:"data:image/png;base64,%s"\n};\n'
-               % (atlas(CITY), atlas(ROADS), atlas(CARS), atlas(SUB)),
+               % (atlas(CITY), atlas(CARS), atlas(SUB)),
                encoding="utf-8")
 print("assets_b64.js : %d KB" % (OUT.stat().st_size // 1024))
