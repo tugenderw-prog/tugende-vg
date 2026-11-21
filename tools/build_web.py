@@ -135,19 +135,117 @@ def main():
     out = out.replace("</head>", tete + "</head>", 1)
 
     # --- enregistrement du service worker ---
-    version = hashlib.sha1(out.encode("utf-8")).hexdigest()[:10]
-    reg = (
-        "<script>\n"
-        "/* Service worker : la page et ses fichiers sont mis en cache a la\n"
-        "   premiere visite, le jeu s'ouvre ensuite sans reseau. */\n"
-        "if('serviceWorker' in navigator){\n"
-        "  addEventListener('load',()=>navigator.serviceWorker.register('sw.js')\n"
-        "    .catch(e=>console.warn('[TUGENDE] service worker refuse :',e)));\n"
-        "}\n"
-        "</script>\n"
-    )
+    # Bloc injecte UNIQUEMENT dans la version web : service worker, banniere de
+    # mise a jour, et le style de cette banniere. Rien de tout ceci n'existe
+    # dans dist/TUGENDE.html, qui n'a ni reseau ni service worker.
+    reg = """<style>
+/* Banniere « nouvelle version ». HAUT-centre, et jamais pendant une partie
+   (voir le garde plus bas) : c'est la seule zone qui ne recouvre aucun
+   controle. En bas elle masquait la rangee Garage/Routes/Compte/Reglages et
+   interceptait leurs clics ; en haut pendant une partie elle masquerait le
+   ruban de question — d'ou les deux precautions ensemble.
+   Le « [hidden] » explicite est indispensable : sans lui le display:flex
+   ci-dessous l'emporterait et la banniere resterait visible en permanence. */
+#majbandeau{position:fixed;left:50%;transform:translateX(-50%);
+  top:calc(env(safe-area-inset-top,0px) + 16px);z-index:60;
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px 9px 16px;border-radius:var(--r-pill,999px);
+  background:var(--paper,#FAF7EF);color:var(--ink,#22303A);
+  border:1px solid rgba(34,48,58,.14);
+  box-shadow:0 8px 28px rgba(16,10,2,.32);
+  font:600 14px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  max-width:calc(100vw - 32px)}
+#majbandeau[hidden]{display:none}
+#majbtn{border:0;cursor:pointer;border-radius:var(--r-pill,999px);
+  padding:8px 14px;background:var(--green,#3A7D44);color:var(--paper,#FAF7EF);
+  font:700 14px/1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  white-space:nowrap}
+#majbtn:hover{background:var(--green-hi,#4C9A58)}
+#majtard{border:0;background:none;cursor:pointer;color:var(--muted,#8B7A5E);
+  font-size:20px;line-height:1;padding:4px 9px}
+</style>
+<div id="majbandeau" hidden role="status">
+  <span id="majtexte"></span>
+  <button type="button" id="majbtn"></button>
+  <button type="button" id="majtard" aria-label="">&times;</button>
+</div>
+<script>
+/* Service worker : la page et ses fichiers sont mis en cache a la premiere
+   visite, le jeu s'ouvre ensuite sans reseau.
+
+   Mise a jour : le nouveau worker s'installe en attente et NE prend PAS la
+   main tout seul. On previent le joueur, il choisit le moment. C'est ce qui
+   evite qu'une publication remplace le jeu au milieu d'une partie — et ce
+   qui evite aussi qu'il reste bloque deux visites sur l'ancienne version. */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  var LIB={
+    fr:['Nouvelle version disponible','Mettre a jour','Plus tard'],
+    en:['New version available','Update','Later'],
+    rw:['Hari verisiyo nshya','Kuvugurura','Nyuma']
+  };
+  // localStorage peut lever une exception (cookies bloques, mode prive) :
+  // la banniere ne doit jamais empecher l'enregistrement du service worker.
+  var lang=null;try{lang=localStorage.getItem('tugende_lang');}catch(e){}
+  var t=(Object.prototype.hasOwnProperty.call(LIB,lang)&&LIB[lang])||LIB.en;
+  var demande=false, recharge=false;
+
+  var enAttente=null;
+  function montrer(worker){ enAttente=worker; essayer(); }
+  function essayer(){
+    var worker=enAttente;
+    if(!worker)return;
+    // Jamais pendant une partie : la banniere se poserait sur le ruban de
+    // question. On repasse plus tard, le retour au menu finit toujours par
+    // arriver. Lecture seule de l'etat du jeu, rien n'est modifie.
+    if(typeof G!=='undefined'&&G.state==='drive'){setTimeout(essayer,2000);return;}
+    var b=document.getElementById('majbandeau');
+    if(!b||!b.hidden)return;
+    document.getElementById('majtexte').textContent=t[0];
+    document.getElementById('majbtn').textContent=t[1];
+    var tard=document.getElementById('majtard');
+    tard.setAttribute('aria-label',t[2]);
+    tard.onclick=function(){b.hidden=true;};
+    document.getElementById('majbtn').onclick=function(){
+      demande=true;b.hidden=true;worker.postMessage({type:'SKIP_WAITING'});
+    };
+    b.hidden=false;
+  }
+
+  // controllerchange se declenche AUSSI a la toute premiere installation
+  // (clients.claim). Sans le drapeau « demande », la premiere visite se
+  // rechargerait toute seule sous les yeux du joueur.
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!demande||recharge)return;
+    recharge=true;location.reload();
+  });
+
+  addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      if(reg.waiting&&navigator.serviceWorker.controller)montrer(reg.waiting);
+      reg.addEventListener('updatefound',function(){
+        var w=reg.installing;
+        if(!w)return;
+        w.addEventListener('statechange',function(){
+          if(w.state==='installed'&&navigator.serviceWorker.controller)montrer(w);
+        });
+      });
+    }).catch(function(e){
+      console.warn('[TUGENDE] service worker refuse :',e);
+    });
+  });
+})();
+</script>
+"""
     out = out.replace("</body>", reg + "</body>", 1)
     (OUT / "index.html").write_text(out, encoding="utf-8")
+
+    # Empreinte calculee sur la page FINALE, bloc de mise a jour compris.
+    # La calculer plus tot serait un piege : une correction portant seulement
+    # sur le service worker ou sur la banniere laisserait la version
+    # inchangee, donc un sw.js identique au precedent — et les installations
+    # existantes ne verraient jamais la mise a jour.
+    version = hashlib.sha1(out.encode("utf-8")).hexdigest()[:10]
 
     # --- service worker ---
     sw = f"""/* TUGENDE! — cache hors ligne
@@ -162,7 +260,15 @@ const FICHIERS=['./','./index.html','./manifest.webmanifest',
   './icons/icon-maskable-512.png','./icons/apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHIERS)).then(()=>self.skipWaiting()));
+  // Pas de skipWaiting automatique : la nouvelle version s'installe « en
+  // attente » et c'est le joueur qui declenche la bascule via la banniere.
+  // Sans cela on remplacerait le worker au milieu d'une partie.
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHIERS)));
+}});
+
+// La page demande la bascule quand le joueur accepte la mise a jour.
+self.addEventListener('message',e=>{{
+  if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting();
 }});
 
 self.addEventListener('activate',e=>{{
@@ -181,7 +287,11 @@ self.addEventListener('fetch',e=>{{
         caches.open(CACHE).then(c=>c.put(e.request,copie));
       }}
       return res;
-    }}).catch(()=>caches.match('./index.html')))
+    }}).catch(()=>
+      // Repli reserve aux NAVIGATIONS. Autrement une requete ratee vers un
+      // media ou une image recevrait la page HTML en reponse : le decodeur
+      // audio se retrouverait a analyser du markup.
+      e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))
   );
 }});
 """

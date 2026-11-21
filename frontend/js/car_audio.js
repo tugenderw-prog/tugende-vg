@@ -50,10 +50,31 @@ const CarAudio=(()=>{
       missing.add(name);            // fichier absent : cette voix est simplement desactivee
     }
   }
+  /** true si le build a embarque au moins un son moteur en base64. */
+  function sonsEmbarques(){
+    return typeof CAR_AUDIO!=='undefined'&&Object.keys(CAR_AUDIO).length>0;
+  }
   async function load(){
     if(loadStarted||!ctx)return;
     loadStarted=true;
-    await Promise.all(FILES.map(decode));
+    // Quand rien n'est embarque, les neuf sons sont cherches a cote de la page.
+    // Le cas normal est qu'aucun n'existe (workflow documente : import_car_audio.py
+    // puis build.py, qui les embarque en base64). Inutile de lancer neuf requetes
+    // pour decouvrir cela : on en sonde UNE, et son echec suffit a conclure.
+    // Si les fichiers sont bien servis, la sonde reussit et les huit autres
+    // partent normalement — le chemin de developpement reste intact.
+    if(!sonsEmbarques()){
+      await decode(FILES[0]);
+      if(missing.has(FILES[0])){
+        FILES.slice(1).forEach(n=>missing.add(n));
+        loaded=true;
+        console.info('[TUGENDE] audio moteur : aucun fichier embarque ni servi — '
+          +'moteur de synthese utilise. Voir assets/audio/car/LISEZMOI.txt');
+        if(running)startVoices();
+        return;
+      }
+    }
+    await Promise.all(FILES.filter(n=>!buffers[n]).map(decode));
     loaded=true;
     if(missing.size)
       console.info('[TUGENDE] audio moteur : %d/%d fichier(s) absent(s) (%s) — '

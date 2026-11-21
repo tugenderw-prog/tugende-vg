@@ -398,7 +398,13 @@ function sha256(str){
 }
 // etirement : rend une attaque par dictionnaire hors ligne nettement plus lente
 function hashPw(pw,salt){let h=salt+'|'+pw;for(let i=0;i<2000;i++)h=sha256(h+'|'+i);return h;}
-function newSalt(){return Math.random().toString(36).slice(2)+Date.now().toString(36);}
+// Sel aleatoire : crypto.getRandomValues est disponible meme en file://
+// (contrairement a crypto.subtle). Math.random, previsible, ne sert qu'en repli.
+function newSalt(){
+  try{const a=new Uint8Array(16);crypto.getRandomValues(a);
+    return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');}
+  catch(e){return Math.random().toString(36).slice(2)+Date.now().toString(36);}
+}
 
 /* ====================== COMPTES (table « users ») =======================
    Le jeu ne parle a aucun serveur : tout vit dans le localStorage du
@@ -1230,6 +1236,16 @@ function loadCarConfig(){
   // garage du precedent deteindrait sur le nouveau.
   carConfig=Object.assign({},CAR_DEFAULTS);
   try{const s=JSON.parse(PStore.get('tugende_car'));if(s)carConfig=Object.assign(carConfig,s);}catch(e){}
+  // Une sauvegarde abimee ou modifiee a la main (index hors bornes, texte...)
+  // faisait planter le jeu au demarrage : CAROPTS.paint[99][1] -> TypeError.
+  // Chaque champ invalide reprend simplement sa valeur par defaut.
+  const borne=(k,n)=>{const v=carConfig[k];
+    if(!Number.isInteger(v)||v<0||v>=n)carConfig[k]=CAR_DEFAULTS[k];};
+  borne('paint',CAROPTS.paint.length);borne('wheel',CAROPTS.wheel.length);
+  borne('plate',CAROPTS.plate.length);borne('horn',CAROPTS.horn.length);
+  borne('charm',CAROPTS.charm.length);
+  if(!Number.isInteger(carConfig.vehicle)||carConfig.vehicle<0)carConfig.vehicle=CAR_DEFAULTS.vehicle;
+  carConfig.badge=!!carConfig.badge;
 }
 function saveCarConfig(){PStore.set('tugende_car',JSON.stringify(carConfig));}
 function drawPlate(stripHex){
@@ -4870,7 +4886,7 @@ function openRoutePick(){
     const name=routeNameFor(n);
     cell.innerHTML='<span class="rpn">'+n+(pr.done?' <i>&#10003;</i>':'')+'</span>'+
       '<span class="rpmeta">'+name+'</span>'+
-      '<span class="rpmeta">'+(pr.best?T('bestLbl')+' '+pr.best:'—')+'</span>';
+      '<span class="rpmeta">'+(pr.best?T('bestLbl')+' '+esc(pr.best):'—')+'</span>';
     cell.addEventListener('click',()=>{
       $('routepick').classList.remove('show');
       $('menu').classList.remove('show');
@@ -5374,9 +5390,9 @@ function buildGarageUI(){
   const styleScore=carConfig.paint+carConfig.wheel+carConfig.plate+(carConfig.badge?1:0);
   const stylePct=Math.round(clamp(styleScore/18,0,1)*100);
   $('g_stats').innerHTML=
-    `<div class="gstat"><span class="gsv">${st.best}</span><span class="gsl">${T('bestScore')}</span></div>`+
-    `<div class="gstat"><span class="gsv">${st.routes}</span><span class="gsl">${T('routesDone')}</span></div>`+
-    `<div class="gstat"><span class="gsv">${st.lastAcc==null?'—':st.lastAcc+'%'}</span><span class="gsl">${T('accuracy')}</span></div>`+
+    `<div class="gstat"><span class="gsv">${esc(st.best)}</span><span class="gsl">${T('bestScore')}</span></div>`+
+    `<div class="gstat"><span class="gsv">${esc(st.routes)}</span><span class="gsl">${T('routesDone')}</span></div>`+
+    `<div class="gstat"><span class="gsv">${st.lastAcc==null?'—':esc(st.lastAcc)+'%'}</span><span class="gsl">${T('accuracy')}</span></div>`+
     `<div class="gstyle"><span class="gsl">${T('gStyle')}</span><div class="gbar"><div style="width:${stylePct}%"></div></div></div>`;
   // customization rows
   const cats=$('g_cats');cats.innerHTML='';
@@ -5436,7 +5452,7 @@ function buildGarageUI(){
 const SVG_LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>';
 const SVG_CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const SVG_WARN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6v5.2M12 16.2v.01"/></svg>';
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ======================= ECRANS DE COMPTE ==============================
    Trois etats : pas de session (invite), formulaire, session ouverte.
@@ -5491,17 +5507,17 @@ function renderAccount(){
         '<span class="acc-plaque"><i>RW</i><b>'+esc(u.username)+'</b></span>'+
         '<span class="acc-id">'+
           '<span class="acc-mail">'+esc(u.email||T('accNoMail'))+'</span>'+
-          '<span class="acc-niv"><b>'+T('accLevel')+' '+nv+'</b>'+
-            '<small>'+pr.xp+' XP · '+Math.max(0,haut-pr.xp)+' '+T('accToNext')+'</small></span>'+
-          '<span class="acc-jauge"><div style="width:'+pct+'%"></div></span>'+
+          '<span class="acc-niv"><b>'+T('accLevel')+' '+esc(nv)+'</b>'+
+            '<small>'+esc(pr.xp)+' XP · '+esc(Math.max(0,haut-pr.xp))+' '+T('accToNext')+'</small></span>'+
+          '<span class="acc-jauge"><div style="width:'+(pct||0)+'%"></div></span>'+
         '</span>'+
       '</div>'+
       '<div class="acc-grille">'+
-        '<div class="acc-case"><b>'+pr.games_played+'</b><span>'+esc(T('accGames'))+'</span></div>'+
-        '<div class="acc-case"><b>'+Math.max(pr.best_score,st.best||0)+'</b><span>'+esc(T('bestScore'))+'</span></div>'+
-        '<div class="acc-case ok"><b>'+pr.correct_answers+'</b><span>'+esc(T('accRight'))+'</span></div>'+
-        '<div class="acc-case ko"><b>'+pr.wrong_answers+'</b><span>'+esc(T('accWrong'))+'</span></div>'+
-        '<div class="acc-case"><b>'+st.routes+'</b><span>'+esc(T('routesDone'))+'</span></div>'+
+        '<div class="acc-case"><b>'+esc(pr.games_played)+'</b><span>'+esc(T('accGames'))+'</span></div>'+
+        '<div class="acc-case"><b>'+esc(Math.max(pr.best_score,st.best||0))+'</b><span>'+esc(T('bestScore'))+'</span></div>'+
+        '<div class="acc-case ok"><b>'+esc(pr.correct_answers)+'</b><span>'+esc(T('accRight'))+'</span></div>'+
+        '<div class="acc-case ko"><b>'+esc(pr.wrong_answers)+'</b><span>'+esc(T('accWrong'))+'</span></div>'+
+        '<div class="acc-case"><b>'+esc(st.routes)+'</b><span>'+esc(T('routesDone'))+'</span></div>'+
         '<div class="acc-case"><b>'+ErrorBook.count()+'</b><span>'+esc(T('accToFix'))+'</span></div>'+
       '</div>'+
       '<div class="acc-sect">'+esc(T('accExams'))+'</div>'+
@@ -5512,7 +5528,7 @@ function renderAccount(){
           '<div class="acc-ligne '+(e.passed?'reussi':'rate')+'">'+
             (e.passed?SVG_CHECK:'')+
             '<span class="date">'+dateCourte(e.taken_at)+'</span>'+
-            '<span class="note">'+e.score+'/'+e.total+'</span></div>').join('')+'</div>';
+            '<span class="note">'+esc(e.score)+'/'+esc(e.total)+'</span></div>').join('')+'</div>';
       })();
     const deco=document.createElement('button');
     deco.className='btn abtn ghost';deco.id='acc_logout';deco.textContent=T('accLogout');
@@ -5539,7 +5555,7 @@ function renderAccount(){
           '<span class="pav" aria-hidden="true">'+esc((p.username.trim()[0]||'?').toUpperCase())+'</span>'+
           '<span class="pinfo"><span class="pnm">'+esc(p.username)+
             (p.password_hash?SVG_LOCK:'')+'</span>'+
-          '<span class="pmt">'+T('accLevel')+' '+pr.level+' · '+pr.xp+' XP</span></span>';
+          '<span class="pmt">'+T('accLevel')+' '+esc(pr.level)+' · '+esc(pr.xp)+' XP</span></span>';
         b.addEventListener('click',()=>{
           if(p.password_hash)openAuth('login',p); else useProfile(p.id);
         });
@@ -5549,7 +5565,7 @@ function renderAccount(){
     }
     if(st.routes)
       corps.insertAdjacentHTML('beforeend',
-        '<p class="phint">'+esc(T('accGuestHas'))+' '+st.routes+' '+esc(T('routesDone'))+'.</p>');
+        '<p class="phint">'+esc(T('accGuestHas'))+' '+esc(st.routes)+' '+esc(T('routesDone'))+'.</p>');
     const creer=document.createElement('button');
     creer.className='btn abtn primary';creer.textContent=T('accSignup');
     creer.addEventListener('click',()=>openAuth('signup'));
