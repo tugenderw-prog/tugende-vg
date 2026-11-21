@@ -27,3 +27,7 @@ venv/
 # ====================== Outils locaux ============================
 # Permissions locales de Claude Code : propres a cette machine.
 .claude/settings.local.json
+
+# ====================== Serveur MCP Godot =========================
+# Dependances reinstallables : cd tools/mcp/godot-mcp && npm ci --ignore-scripts --omit=dev
+tools/mcp/godot-mcp/node_modules/
