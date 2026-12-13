@@ -108,11 +108,11 @@ const CarAudio=(()=>{
     if(!ctx)return false;
     const out=AudioSys.bus?AudioSys.bus():ctx.destination;
     engineBus=ctx.createGain(); engineBus.gain.value=0; engineBus.connect(out);
-    fxBus=ctx.createGain();     fxBus.gain.value=AudioMix.get('effects'); fxBus.connect(out);
+    fxBus=ctx.createGain();     fxBus.gain.value=AudioMix.gain('effects'); fxBus.connect(out);
     load();
     return true;
   }
-  function engineVolume(){return AudioMix.get('engine');}
+  function engineVolume(){return AudioMix.gain('engine');}   // courbe perceptive
 
   function startVoices(){
     if(!ctx||voices.length||!haveEngineSamples())return;

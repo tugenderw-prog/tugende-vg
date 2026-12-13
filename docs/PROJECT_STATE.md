@@ -1276,3 +1276,42 @@ tactile. Corrige en repassant par l'id.
 
 A 1024 x 768 les quatre modes tiennent sur une seule ligne du controle
 segmente ; en dessous de 620 px ils passent a deux colonnes.
+
+---
+
+## 31. Menu « la scene respire » et volume reel — 13 decembre 2026
+
+### Menu
+
+La console sombre de la section 30 bouchait la vue. Retour demande : un menu
+transparent, ou l'on voit le paysage et la voiture.
+
+- **Aucun panneau.** Lisibilite par un voile degrade (du bas en portrait, de
+  la droite en paysage), un contour fin par commande et des ombres portees.
+  Ni flou ni fond sombre (le « verre » a ete retire a la demande).
+- **Portrait : la voiture est encadree.** Le choix du mode monte sous le logo,
+  l'action reste en bas ; la voiture roule dans la bande libre entre les deux.
+- **Paysage : la voiture a gauche, les commandes en colonne a droite.**
+  Corrige aussi le bug ou le haut du menu etait rogne et inatteignable.
+- La position de la voiture a l'ecran est MESUREE (boite englobante projetee
+  par la camera), pas estimee.
+
+| Ecran | Voiture | Tient | Hors ecran | Chevauchements |
+|---|---|---|---|---|
+| 360x640, 375x667, 393x852, 430x932 | degagee | oui | 0 | 0 |
+| 820x1180 (tablette) | degagee | oui | 0 | 0 |
+| 740x360, 852x393 (paysage) | degagee | oui | 0 | 0 |
+| 1280x800 (PC) | couverte a 27 % | oui | 0 | 0 |
+
+### Volume
+
+Quatre causes cumulees au « ca ne baisse pas vraiment » :
+
+1. gain lineaire (50 % = -6 dB, a peine audible) -> gain = carre du curseur ;
+2. curseur Moteur ignore par le moteur de synthese -> branche ;
+3. curseur Effets sans effet sur les sons de reponse -> vrai bus « effets » ;
+4. Safari iOS ignore `audio.volume` -> musique passee par un GainNode Web Audio.
+
+Mesure en sortie (RMS) : musique 100 % 0,0903 / 50 % 0,0237 (-12 dB) /
+20 % 0,0039 (-27 dB) / 0 % silence. Reglages existants convertis une fois
+(marqueur `courbe`) pour qu'aucun joueur n'entende de saut de volume.

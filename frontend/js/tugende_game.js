@@ -1051,28 +1051,48 @@ function keepRightCanvas(){
 
 /* ================================ AUDIO ================================= */
 /* Volumes generaux, memorises entre les sessions. */
+/* Le curseur est une POSITION, pas un gain. L'oreille percoit le volume de
+   facon logarithmique : avec un gain proportionnel au curseur, 50 % ne
+   baissait que de 6 dB — a peine audible, d'ou « ca ne baisse pas
+   vraiment ». Le gain suit desormais le carre de la position : 50 % donne
+   -12 dB, 20 % donne -28 dB, et le curseur se comporte comme on l'attend.
+   Les valeurs par defaut sont les racines des anciennes : meme volume de
+   depart qu'avant. Les reglages deja enregistres sont convertis une fois
+   (marqueur « courbe »), pour ne pas faire sauter le volume a la mise a
+   jour. */
 const AudioMix={
-  _v:{master:0.9,engine:0.8,effects:0.9,music:0.35},
-  load(){try{Object.assign(this._v,JSON.parse(localStorage.getItem('tugende_volumes'))||{});}catch(e){}},
-  save(){localStorage.setItem('tugende_volumes',JSON.stringify(this._v));},
+  _v:{master:0.95,engine:0.89,effects:0.95,music:0.59},
+  load(){try{
+    const s=JSON.parse(localStorage.getItem('tugende_volumes'))||{};
+    if(!s.courbe){for(const k of ['master','engine','effects','music'])
+      if(typeof s[k]==='number')s[k]=Math.sqrt(Math.max(0,Math.min(1,s[k])));}
+    delete s.courbe;Object.assign(this._v,s);}catch(e){}},
+  save(){localStorage.setItem('tugende_volumes',JSON.stringify(Object.assign({courbe:2},this._v)));},
   get(k){const v=this._v[k];return v===undefined?1:v;},
+  gain(k){const v=this.get(k);return v*v;},
   set(k,v){this._v[k]=Math.max(0,Math.min(1,+v||0));this.save();this.apply();},
   apply(){
-    if(typeof AudioSys!=='undefined')AudioSys.setMaster(this._v.master);
-    if(typeof CarAudio!=='undefined')CarAudio.setEffectsVolume(this._v.effects*this._v.master);
+    if(typeof AudioSys!=='undefined'){AudioSys.setMaster(this._v.master);AudioSys.setEffects(this._v.effects);}
+    // Plus de « x master » : le bus des effets du vehicule passe deja par le
+    // master, il etait attenue deux fois.
+    if(typeof CarAudio!=='undefined')CarAudio.setEffectsVolume(this.gain('effects'));
     if(typeof Music!=='undefined')Music.applyVolume();
   },
 };
 AudioMix.load();
 
 const AudioSys=(()=>{
-  let ctx=null,master=null,engineOsc=null,engineGain=null,engineLp=null,started=false;
+  let ctx=null,master=null,fx=null,engineOsc=null,engineGain=null,engineLp=null,started=false;
   let enabled=(localStorage.getItem('tugende_sound')??'1')==='1';
   const PENTA=[392,466.2,523.25,587.33,698.46,783.99];
   function ensure(){
     if(ctx||!enabled)return;
     ctx=new (window.AudioContext||window.webkitAudioContext)();
-    master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
+    master=ctx.createGain();master.gain.value=AudioMix.gain('master');master.connect(ctx.destination);
+    // Bus des effets (sons de reponse, horloge, klaxon) : le curseur
+    // « Effets » ne reglait jusqu'ici que les echantillons du vehicule,
+    // absents du build web — il ne faisait donc rien d'audible.
+    fx=ctx.createGain();fx.gain.value=AudioMix.gain('effects');fx.connect(master);
   }
   function pluck(freq,t0,vol=0.22,dur=0.9){
     if(!ctx)return;
@@ -1082,7 +1102,7 @@ const AudioSys=(()=>{
     lp.type='lowpass';lp.frequency.setValueAtTime(freq*5,t0);lp.frequency.exponentialRampToValueAtTime(freq*1.3,t0+dur);
     gn.gain.setValueAtTime(0.0001,t0);gn.gain.exponentialRampToValueAtTime(vol,t0+0.012);
     gn.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-    o.connect(lp);o2.connect(lp);lp.connect(gn);gn.connect(master);
+    o.connect(lp);o2.connect(lp);lp.connect(gn);gn.connect(fx);
     o.start(t0);o2.start(t0);o.stop(t0+dur+0.05);o2.stop(t0+dur+0.05);
   }
   return {
@@ -1091,7 +1111,8 @@ const AudioSys=(()=>{
     unlock(){ensure();if(ctx&&ctx.state==='suspended')ctx.resume();},
     ctx(){ensure();return ctx;},                 // contexte partage : un seul pour tout le jeu
     bus(){ensure();return master;},
-    setMaster(v){ensure();if(master)master.gain.value=Math.max(0,Math.min(1,v));},
+    setMaster(v){ensure();if(master)master.gain.value=AudioMix.gain('master');},
+    setEffects(v){ensure();if(fx)fx.gain.value=AudioMix.gain('effects');},
     chord(){ensure();if(!ctx)return;const t=ctx.currentTime+0.02;[392,493.88,587.33].forEach((f,i)=>pluck(f,t+i*0.03,0.16,1.6));},
     arpeggio(streak){ensure();if(!ctx)return;const t=ctx.currentTime+0.01;
       const n=Math.min(3+Math.min(streak,4),6);
@@ -1102,22 +1123,22 @@ const AudioSys=(()=>{
       const src=ctx.createBufferSource();src.buffer=buf;
       const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(260,t);lp.frequency.exponentialRampToValueAtTime(70,t+0.32);
       const gn=ctx.createGain();gn.gain.setValueAtTime(0.5,t);gn.gain.exponentialRampToValueAtTime(0.001,t+0.34);
-      src.connect(lp);lp.connect(gn);gn.connect(master);src.start(t);
+      src.connect(lp);lp.connect(gn);gn.connect(fx);src.start(t);
       const w=ctx.createOscillator(),wg=ctx.createGain();w.type='sine';
       w.frequency.setValueAtTime(2100,t+0.05);w.frequency.linearRampToValueAtTime(2600,t+0.12);
       w.frequency.linearRampToValueAtTime(2200,t+0.2);w.frequency.linearRampToValueAtTime(2650,t+0.27);
       wg.gain.setValueAtTime(0.0001,t+0.05);wg.gain.exponentialRampToValueAtTime(0.12,t+0.08);
       wg.gain.exponentialRampToValueAtTime(0.0001,t+0.33);
-      w.connect(wg);wg.connect(master);w.start(t+0.05);w.stop(t+0.36);},
+      w.connect(wg);wg.connect(fx);w.start(t+0.05);w.stop(t+0.36);},
     drum(){ensure();if(!ctx)return;const t=ctx.currentTime+0.01;
       const o=ctx.createOscillator(),gn=ctx.createGain();o.type='sine';
       o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(52,t+0.18);
       gn.gain.setValueAtTime(0.65,t);gn.gain.exponentialRampToValueAtTime(0.001,t+0.32);
-      o.connect(gn);gn.connect(master);o.start(t);o.stop(t+0.35);},
+      o.connect(gn);gn.connect(fx);o.start(t);o.stop(t+0.35);},
     tick(){ensure();if(!ctx)return;const t=ctx.currentTime;
       const o=ctx.createOscillator(),gn=ctx.createGain();o.type='square';o.frequency.value=1250;
       gn.gain.setValueAtTime(0.05,t);gn.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
-      o.connect(gn);gn.connect(master);o.start(t);o.stop(t+0.06);},
+      o.connect(gn);gn.connect(fx);o.start(t);o.stop(t+0.06);},
     /* Tic-tac d'horloge du contre la montre : un clic bref passe en bande
        etroite, pas un bip. Deux hauteurs alternees (tic / tac) et un timbre
        plus haut et plus sec sous les 10 secondes. */
@@ -1130,7 +1151,7 @@ const AudioSys=(()=>{
       bp.type='bandpass';bp.frequency.value=f;bp.Q.value=7;
       gn.gain.setValueAtTime(vol,t);
       gn.gain.exponentialRampToValueAtTime(0.0001,t+(urgent?0.075:0.05));
-      o.connect(bp);bp.connect(gn);gn.connect(master);
+      o.connect(bp);bp.connect(gn);gn.connect(fx);
       o.start(t);o.stop(t+0.1);},
     horn(kind){ensure();if(!ctx)return;const t=ctx.currentTime+0.01;
       const spec={soft:{f:300,type:'sine',dur:0.5,vol:0.18},standard:{f:415,type:'sawtooth',dur:0.55,vol:0.15},
@@ -1140,7 +1161,7 @@ const AudioSys=(()=>{
       lp.type='lowpass';lp.frequency.value=spec.f*4;
       gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(spec.vol,t+0.02);
       gn.gain.setValueAtTime(spec.vol,t+spec.dur-0.06);gn.gain.exponentialRampToValueAtTime(0.0001,t+spec.dur);
-      o.connect(lp);o2.connect(lp);lp.connect(gn);gn.connect(master);
+      o.connect(lp);o2.connect(lp);lp.connect(gn);gn.connect(fx);
       o.start(t);o2.start(t);o.stop(t+spec.dur+0.02);o2.stop(t+spec.dur+0.02);},
     startEngine(){ensure();if(!ctx||started||!enabled)return;started=true;
       engineOsc=ctx.createOscillator();engineOsc.type='sawtooth';engineOsc.frequency.value=58;
@@ -1153,7 +1174,7 @@ const AudioSys=(()=>{
       engineOsc.frequency.value=58*(0.55+0.6*speedRatio);
       this._o2.frequency.value=29*(0.55+0.6*speedRatio);
       engineLp.frequency.value=200+180*speedRatio;
-      engineGain.gain.value=0.05*vol;},
+      engineGain.gain.value=0.05*vol*AudioMix.gain('engine');},   // le curseur Moteur etait ignore ici
   };
 })();
 
@@ -1163,12 +1184,29 @@ const AudioSys=(()=>{
 // avant un geste de l'utilisateur : on tente donc la lecture au premier clic.
 const Music={
   el:null, enabled:(localStorage.getItem('tugende_music')??'1')==='1',
-  get base(){return AudioMix.get('music')*AudioMix.get('master');}, ducked:false,
+  // Branchee dans le graphe, la musique passe par le master : son gain
+  // propre n'a pas a le multiplier. Hors graphe (son coupe, contexte
+  // indisponible), l'element porte les deux.
+  get base(){return this.g?AudioMix.gain('music'):AudioMix.gain('music')*AudioMix.gain('master');}, ducked:false,
+  g:null,
   ensure(){
     if(this.el||typeof MUSIC_SRC==='undefined')return;
     const a=new Audio(MUSIC_SRC);
     a.loop=true;a.preload='auto';a.volume=0;
     this.el=a;
+    // Safari iOS ignore element.volume (lecture seule, toujours 1) : le
+    // curseur Musique n'avait AUCUN effet sur iPhone. Seul un GainNode
+    // Web Audio regle le volume partout. Repli sur l'element si le
+    // contexte n'existe pas.
+    try{
+      const ctx=AudioSys.ctx(),bus=AudioSys.bus();
+      if(ctx&&bus){
+        const src=ctx.createMediaElementSource(a);
+        this.g=ctx.createGain();this.g.gain.value=0;
+        src.connect(this.g);this.g.connect(bus);
+        a.volume=1;
+      }
+    }catch(e){this.g=null;}
   },
   start(){
     this.ensure();
@@ -1190,6 +1228,8 @@ const Music={
   fadeTo(target){
     const a=this.el;if(!a)return;
     clearInterval(this._f);
+    if(this.g){const c=AudioSys.ctx();
+      this.g.gain.setTargetAtTime(Math.max(0,Math.min(1,target)),c.currentTime,0.12);return;}
     this._f=setInterval(()=>{
       const d=target-a.volume;
       if(Math.abs(d)<0.02){a.volume=Math.max(0,Math.min(1,target));clearInterval(this._f);return;}

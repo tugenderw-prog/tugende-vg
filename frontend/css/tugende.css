@@ -1091,100 +1091,117 @@ input[type=range]{touch-action:manipulation}
   .safetyline{margin-top:4px}
 }
 
-/* ===================== DIRECTION ARTISTIQUE DU MENU ====================
-   Le menu empilait onze surfaces de verre independantes — pastilles de mode,
-   bouton de depart, deux cartes d'examen, pastille de profil — chacune avec sa
-   bordure, son flou et son opacite, posees sur une scene 3D dont la luminosite
-   change du ciel a la route. Rien ne regroupait, rien ne hierarchisait, et la
-   lisibilite du texte dependait de ce qu'il y avait derriere.
+/* ================= DIRECTION ARTISTIQUE DU MENU =======================
+   LA SCENE RESPIRE.
 
-   Une seule idee, appliquee partout : UNE CONSOLE SOMBRE porte tout ce sur
-   quoi on agit. Le monde reste visible autour — c'est l'identite du jeu — mais
-   les commandes se posent sur une surface commune. La hierarchie passe alors
-   par la SATURATION, plus par la taille : un seul element est vert vif, le
-   bouton de depart. Tout le reste est neutre.                             */
+   La version precedente posait une console sombre opaque sur toute la
+   hauteur. Lisible, mais elle bouchait la vue : sur un jeu dont le decor
+   et la voiture sont l'argument principal, c'est une erreur de fond.
 
+   Nouveau parti : AUCUN PANNEAU. Les commandes se posent directement sur
+   le monde. La lisibilite ne vient plus d'un rectangle mais de trois
+   choses qui, elles, ne cachent rien :
+
+     1. un VOILE DEGRADE qui monte du bas de l'ecran, sans bord franc —
+        le paysage s'y fond au lieu d'etre recouvert ;
+     2. un VERRE PROPRE a chaque commande, assez leger pour laisser
+        deviner ce qu'il y a derriere ;
+     3. le RETOUR DES OMBRES PORTEES sur le texte libre, qui redeviennent
+        necessaires des lors que le fond est imprevisible.
+
+   Et surtout : LE TIERS CENTRAL RESTE VIDE. C'est la que roule la
+   voiture, c'est ce qu'on est venu voir.                              */
+
+/* ---- la console n'est plus une surface, juste une colonne ---- */
 .console{
-  width:100%;max-width:min(520px,calc(100vw - 32px));margin:0 auto;
-  padding:var(--s4) var(--s4) var(--s4);
-  background:linear-gradient(180deg,rgba(18,14,8,.72),rgba(12,9,5,.80));
-  border:1px solid rgba(255,243,219,.13);border-radius:var(--r-lg);
-  backdrop-filter:blur(18px) saturate(1.08);
-  -webkit-backdrop-filter:blur(18px) saturate(1.08);
-  box-shadow:0 18px 50px rgba(6,4,1,.5),inset 0 1px 0 rgba(255,243,219,.07);
+  position:relative;z-index:1;
+  width:100%;max-width:min(520px,calc(100vw - 32px));
+  margin:auto auto 0;              /* pousse les commandes vers le bas  */
+  padding:0;background:none;border:0;border-radius:0;
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;
   display:flex;flex-direction:column;align-items:stretch}
 
-/* Les ombres portees du texte compensaient un fond imprevisible. Sur une
-   surface opaque elles ne font plus qu'empater les lettres. */
+/* Le logo reste en haut, les commandes en bas, le vide au milieu.
+   flex-start (et non flex-end) corrige aussi le bug du mode paysage :
+   avec flex-end, un contenu plus haut que l'ecran etait rogne PAR LE
+   HAUT et devenait inatteignable au defilement. */
+#menu{justify-content:flex-start}
+#menu .logo,#menu .tag,#menu .stubs{position:relative;z-index:1}
+
+/* ---- le voile : du noir en bas, rien en haut ---- */
+#menu::before{
+  content:'';position:fixed;left:0;right:0;bottom:0;height:68%;
+  background:linear-gradient(to top,
+    rgba(7,5,2,.94) 0%, rgba(7,5,2,.86) 24%,
+    rgba(7,5,2,.58) 52%, rgba(7,5,2,.22) 78%, transparent 100%);
+  pointer-events:none;z-index:0}
+
+/* Le fond redevient imprevisible : les ombres reprennent leur role. */
 .console .modelbl,.console .modedesc,.console .studylbl,.console .safetyline{
-  text-shadow:none}
+  text-shadow:0 1px 10px rgba(8,5,0,.85),0 0 3px rgba(8,5,0,.6)}
 
-/* ---- modes : un controle segmente, pas quatre boutons ----
-   Quatre pastilles autonomes pesaient autant que l'action principale. Groupees
-   dans un meme puits, elles redeviennent ce qu'elles sont : un reglage. */
-.console .modelbl{font-size:10.5px;letter-spacing:.2em;opacity:.55;
+/* ---- modes : un verre leger, pas un puits noir ---- */
+.console .modelbl{font-size:10.5px;letter-spacing:.2em;opacity:.7;
   color:#EADFC8;font-weight:700;margin-bottom:var(--s2);text-align:center}
-.console .modes{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;
-  background:rgba(0,0,0,.26);border:1px solid rgba(255,243,219,.08);
-  border-radius:14px;padding:3px}
+.console .modes{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;
+  background:rgba(14,10,5,.42);border:1px solid rgba(255,243,219,.14);
+  border-radius:15px;padding:4px;
+  backdrop-filter:blur(14px) saturate(1.1);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1)}
 .console .modebtn{background:transparent;border:0;border-radius:11px;
-  padding:11px 8px;min-height:44px;font-size:12px;letter-spacing:.07em;
-  color:#CFC2A8;backdrop-filter:none;-webkit-backdrop-filter:none;
-  box-shadow:none;transition:background var(--dur) var(--ease),color var(--dur)}
-.console .modebtn:hover{background:rgba(255,243,219,.07);transform:none;
-  border-color:transparent;color:#F7EBD6}
-.console .modebtn.on{background:rgba(255,243,219,.12);color:#FFF6E6;
-  box-shadow:inset 0 0 0 1px rgba(255,243,219,.18)}
-.console .modedesc{min-height:2.2em;font-size:12px;opacity:.62;
-  margin-top:var(--s2);color:#E9DCC4}
+  text-shadow:0 1px 4px rgba(8,5,0,.5)}
+.console .modebtn:hover{background:rgba(255,243,219,.10);transform:none}
+.console .modebtn.on{background:rgba(255,243,219,.17);color:#FFF6E6;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13);text-shadow:none}
+.console .modedesc{min-height:2.2em;font-size:12px;opacity:.78;
+  text-align:center}
 
-/* ---- l'action principale : le seul element sature de l'ecran ---- */
-.console .bigbtn{margin-top:var(--s3);width:100%}
-.console .safetyline{margin-top:10px;font-size:11.5px;opacity:.5;
-  color:#D8CCB4;max-width:100%}
+/* ---- l'action principale : le seul aplat sature de l'ecran ---- */
+.console .bigbtn{margin-top:var(--s3);width:100%;
+  box-shadow:0 10px 34px rgba(0,0,0,.46),0 2px 0 rgba(255,255,255,.10) inset}
+.console .safetyline{margin-top:10px;font-size:11.5px;opacity:.72;
+  text-align:center;line-height:1.4}
 
-/* ---- preparation de l'examen : un cran plus bas ----
-   Deux cartes bordees d'or rivalisaient avec le depart. Elles deviennent deux
-   lignes sur la meme surface, separees par un filet. */
+/* ---- preparation a l'examen : un filet, pas une boite ---- */
 .console .study{margin-top:var(--s4);padding-top:var(--s3);
-  border-top:1px solid rgba(255,243,219,.09)}
-.console .studylbl{font-size:10.5px;letter-spacing:.2em;opacity:.55;
-  color:#EADFC8;margin-bottom:10px}
+  border-top:1px solid rgba(255,243,219,.14)}
+.console .studylbl{font-size:10.5px;letter-spacing:.2em;opacity:.7;
+  margin-bottom:var(--s2)}
 .console .studyrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
-.console .studybtn{background:rgba(255,243,219,.05);border:1px solid rgba(255,243,219,.10);
-  border-radius:var(--r-sm);min-height:52px;padding:10px 12px;
-  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
-.console .studybtn:hover{background:rgba(255,243,219,.10);
-  border-color:rgba(242,169,59,.38);transform:none}
-.console .studybtn svg{opacity:.8}
+.console .studybtn{background:rgba(14,10,5,.40);
+  border:1px solid rgba(255,243,219,.13);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.console .studybtn:hover{background:rgba(26,19,9,.58);
+  border-color:rgba(242,169,59,.5)}
+.console .studybtn svg{opacity:.9}
 .console .studybtn b{font-size:11.5px;letter-spacing:.08em}
-.console .studybtn small{font-size:10.5px;opacity:.6}
+.console .studybtn small{font-size:10.5px;opacity:.72}
 
-/* ---- la pastille de profil adopte la meme matiere ---- */
-#playerchip{background:linear-gradient(180deg,rgba(18,14,8,.68),rgba(12,9,5,.76));
-  border-color:rgba(255,243,219,.13);
-  box-shadow:0 10px 28px rgba(6,4,1,.4),inset 0 1px 0 rgba(255,243,219,.07)}
+/* ---- navigation et profil : meme verre, hors du flux principal ---- */
+#menu .stubs .btn{background:rgba(14,10,5,.42);
+  border:1px solid rgba(255,243,219,.14);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#playerchip{background:rgba(14,10,5,.42);
+  border:1px solid rgba(255,243,219,.14);
+  backdrop-filter:blur(14px) saturate(1.1);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1)}
 
-/* ---- telephone : la console prend la largeur, les segments restent a deux ---- */
-@media (max-width:560px){
-  .console{padding:var(--s3);max-width:calc(100vw - 24px);border-radius:var(--r-md)}
+/* ======================= ADAPTATIONS D'ECRAN ======================= */
+
+@media (max-width:620px){
+  .console{max-width:calc(100vw - 24px)}
   .console .studyrow{grid-template-columns:1fr;gap:8px}
   .console .studybtn{min-height:48px}
 }
-/* ---- au-dela : les quatre modes tiennent sur une ligne ---- */
-@media (min-width:620px){
+@media (min-width:621px){
   .console .modes{grid-template-columns:repeat(4,1fr)}
 }
 
-/* ---- telephone : la console est une feuille basse, pas un mur ----
-   A pleine hauteur elle recouvrait le logo et la scene 3D, c'est-a-dire
-   exactement l'immersion qui fait l'identite du jeu. On resserre le rythme
-   vertical — jamais les cibles tactiles — pour rendre le haut de l'ecran au
-   monde. */
+/* Telephone en portrait : on serre, et on garde la vue degagee en haut. */
 @media (max-width:560px){
-  .console{padding:12px var(--s3) 14px}
+  #menu::before{height:74%}
   .console .modelbl{margin-bottom:6px}
-  .console .modes{gap:2px;padding:2px}
+  .console .modes{gap:3px;padding:3px}
   .console .modebtn{min-height:44px;padding:11px 6px;font-size:11.5px}
   .console .modedesc{min-height:1.5em;margin-top:7px;font-size:11.5px}
   .console .bigbtn{margin-top:12px;min-height:50px;font-size:24px}
@@ -1193,54 +1210,254 @@ input[type=range]{touch-action:manipulation}
   .console .studylbl{margin-bottom:7px}
   .console .studyrow{gap:7px}
   .console .studybtn{min-height:46px;padding:8px 12px}
-
-  /* La pastille de profil passait sous la console. Sur un telephone, ses
-     trois lignes de detail ne valent pas la place qu'elles prennent : on
-     garde le nom et le meilleur score, le reste vit dans l'ecran Compte. */
-  #playerchip{padding:8px 12px;min-width:0;max-width:62vw;border-radius:var(--r-sm)}
+  #playerchip{padding:8px 12px;min-width:0;max-width:62vw;
+    border-radius:var(--r-sm)}
   #playerchip .pcbar,#playerchip .pcmeta{display:none}
   #playerchip .pcval{font-size:15px}
   #playerchip .pcrow{margin:0}
   #playerchip .pcrow:nth-of-type(3){display:none}
 }
 
-/* Specificite : `#menu .modebtn` (un id) battait `.console .modebtn` (deux
-   classes) quel que soit l'ordre, et les segments restaient a 42 px — sous le
-   minimum tactile de 44. On repasse par l'id pour gagner. */
+/* `#menu .modebtn` (un id) bat `.console .modebtn` (deux classes) quel que
+   soit l'ordre : il faut repasser par l'id pour tenir les 44 px tactiles. */
 @media (max-width:560px){
   #menu .console .modebtn{min-height:44px}
-
-  /* La pastille de profil, carte flottante en coin, recouvrait le logo et
-     mordait sur la console. Elle devient une seule ligne : le nom et le
-     meilleur score, cote a cote. Le detail vit dans l'ecran Compte. */
-  #playerchip{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;
-    padding:6px 12px;max-width:calc(100vw - 32px)}
-  #playerchip .pcrow{margin:0;gap:6px;flex:none}
-  #playerchip .pcname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    max-width:34vw}
 }
 
-/* ---- telephone : le profil devient une barre d'etat, pas une vignette ----
-   Flottante en coin, elle recouvrait le logo : a 360 px, une carte de 212 px
-   et un titre centre ne peuvent pas tenir sur la meme ligne. Remise dans le
-   flux, en tete de colonne, elle occupe la place que la hierarchie demandee
-   lui donne — profil et statistiques en haut — sans rien recouvrir. */
-@media (max-width:560px){
-  #playerchip{position:static;align-self:stretch;width:100%;max-width:100%;
-    margin:0 0 10px;padding:7px 12px;border-radius:var(--r-sm);
-    justify-content:flex-start;gap:14px}
-  #playerchip .pcname{max-width:40vw}
-  /* On recupere la hauteur prise par la barre sur le rythme de la console. */
-  .console{padding:10px var(--s3) 12px}
+/* Tres petits ecrans : la vignette de profil passe en barre d'etat, elle
+   recouvrait le logo (une carte de 212 px et un titre centre ne tiennent
+   pas sur une ligne de 360 px). */
+@media (max-width:420px){
+  #playerchip{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;
+    position:static;align-self:stretch;width:100%;max-width:100%;
+    margin-bottom:8px;padding:7px 12px}
+  #playerchip .pcrow{margin:0;gap:6px;flex:none}
+  #playerchip .pcname{white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;max-width:40vw}
   .console .study{margin-top:12px;padding-top:10px}
   .console .studybtn{min-height:44px;padding:7px 12px}
   .console .bigbtn{margin-top:10px}
   #menu .tag{margin:2px 0 10px}
 }
 
-/* Les derniers pixels : la barre de navigation depassait de 6 px, donc le haut
-   de la colonne se resserre d'autant. Rien n'est pris sur les cibles tactiles. */
-@media (max-width:560px) and (max-height:700px){
-  #playerchip{margin-bottom:6px;padding:6px 12px}
-  #menu .tag{margin:2px 0 6px}
+/* ---- PAYSAGE : la voiture a gauche, les commandes a droite ----
+   Premier essai (deux colonnes centrees, examen en pleine largeur) : le
+   bug du rognage etait corrige, mais la rangee d'examen barrait toute la
+   largeur et masquait la voiture. Mesure a 852 x 393 : la voiture occupe
+   x = 206 a 370 (24 a 43 % de la largeur), dans la moitie basse.
+
+   On libere donc TOUTE la moitie gauche : logo en haut a gauche sur le
+   ciel, commandes en une colonne a droite, sur un voile qui vient de la
+   droite. La route et la voiture restent entierement visibles. */
+@media (orientation:landscape) and (max-height:500px){
+  #menu{display:grid;
+    grid-template-columns:1fr min(400px,47vw);
+    grid-template-rows:auto auto 1fr auto;
+    column-gap:20px;row-gap:0;align-items:start;justify-items:stretch;
+    padding:calc(10px + var(--safe-t)) calc(16px + var(--safe-r))
+            calc(10px + var(--safe-b)) calc(18px + var(--safe-l));
+    background:none}
+  #menu::before{top:0;height:100%;
+    background:linear-gradient(to left,
+      rgba(7,5,2,.92) 0%, rgba(7,5,2,.80) 36%,
+      rgba(7,5,2,.34) 54%, transparent 70%)}
+  #playerchip{display:none}
+
+  #menu .logo{grid-column:1;grid-row:1;justify-self:start;text-align:left;
+    font-size:clamp(28px,5vw,44px);margin:0}
+  #menu .tag{grid-column:1;grid-row:2;justify-self:start;
+    margin:2px 0 0;font-size:10.5px}
+
+  .console{grid-column:2;grid-row:1 / 4;max-width:none;margin:0;
+    display:flex;flex-direction:column;align-items:stretch}
+  .console .modelbl,.console .studylbl{display:none}
+  .console .modes{grid-template-columns:1fr 1fr;gap:3px;padding:3px}
+  #menu .console .modebtn{min-height:44px;padding:8px 6px;font-size:11.5px;
+    white-space:nowrap}
+  .console .modedesc{min-height:1.2em;margin-top:5px;font-size:11px}
+  .console .bigbtn{margin-top:8px;min-height:50px;font-size:24px}
+  .console .safetyline{margin-top:6px;font-size:10.5px;line-height:1.3}
+  .console .study{margin-top:8px;padding-top:8px}
+  .console .studyrow{grid-template-columns:1fr 1fr;gap:7px}
+  .console .studybtn{min-height:44px;padding:6px 10px}
+  .console .studybtn small{display:none}
+
+  #menu .stubs{grid-column:2;grid-row:4;margin-top:8px;width:100%;
+    flex-wrap:nowrap;gap:6px}
+  #menu .stubs .btn{flex:1 1 0;min-width:0;min-height:44px;
+    padding:6px 4px;font-size:10.5px}
+}
+
+/* ---- Portrait : degager la voiture ----
+   Premier essai mesure a 393 x 852 : la grille de modes 2 x 2 tombait
+   exactement sur la voiture. Les commandes doivent commencer SOUS elle.
+   On gagne la hauteur necessaire sans rien retirer :
+     - modes sur une seule ligne de quatre (-50 px) ;
+     - cartes d'examen cote a cote des 360 px (-50 px). */
+@media (max-width:620px) and (min-width:340px) and (orientation:portrait){
+  .console .modes{grid-template-columns:repeat(4,1fr);gap:2px;padding:3px}
+  #menu .console .modebtn{min-height:44px;padding:10px 2px;
+    font-size:10.5px;letter-spacing:.04em}
+  .console .modelbl{margin-bottom:5px}
+  .console .studyrow{grid-template-columns:1fr 1fr;gap:7px}
+  .console .studybtn{padding:8px 10px;gap:8px}
+  .console .studybtn span{min-width:0}
+  .console .studybtn b,.console .studybtn small{
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .console .studybtn svg{width:18px;height:18px}
+}
+
+/* Mesure a 393 x 852 apres compactage : la voiture occupe y = 326 a 482,
+   les commandes commencent a y = 419 — 63 px sur 156 encore couverts
+   (roues et pare-chocs). Les deux intitules de section sont ce qu'on peut
+   retirer sans perte : quatre segments se lisent d'eux-memes comme des
+   modes, et le filet suffit a grouper les deux cartes d'examen. Ils
+   restent sur grand ecran, ou la hauteur ne manque pas. */
+@media (max-width:620px) and (orientation:portrait){
+  .console .modelbl,.console .studylbl{display:none}
+  .console .modedesc{margin-top:6px}
+  .console .bigbtn{margin-top:10px}
+  .console .study{margin-top:10px;padding-top:10px}
+}
+
+/* ---- Portrait : ENCADRER la voiture plutot que l'empiler dessous ----
+   Mesure a 360 x 640 (16:9, la majorite des Android d'entree de gamme) :
+   meme compactees, les commandes demandent ~325 px et la voiture est
+   centree vers y = 307 — 54 px sur 123 restaient couverts, plaques
+   comprises. Compacter encore aurait coute la consigne de securite ou les
+   44 px tactiles.
+
+   On redistribue donc : le CHOIX (le mode) monte sous le logo, l'ACTION
+   reste en bas, et la voiture roule dans la bande libre entre les deux.
+   C'est aussi l'ordre de lecture : je choisis, je regarde, je pars.
+
+   display:contents fait des enfants de la console des elements directs du
+   menu, sans toucher au HTML ; margin-top:auto sur le bouton de depart
+   ouvre le vide juste au-dessus de lui. */
+@media (max-width:620px) and (orientation:portrait){
+  #menu .console{display:contents}
+  #menu .console .modepick,
+  #menu .console .bigbtn,
+  #menu .console .safetyline,
+  #menu .console .study{
+    width:100%;max-width:520px;align-self:center;
+    position:relative;z-index:1}
+  #menu .console .modepick{margin-top:4px}
+  #menu .console .bigbtn{margin-top:auto}
+
+  /* Les modes passent sur le ciel : un voile leger en haut, symetrique de
+     celui du bas, pour que la description reste lisible sur fond clair. */
+  #menu{background:linear-gradient(to bottom,
+    rgba(7,5,2,.50) 0%, rgba(7,5,2,.24) 22%, transparent 36%)}
+}
+
+/* Mesure a 360 px : la carte « Mock exam » allait de -10 a 214 px, hors
+   ecran par la gauche. Une cellule de grille a par defaut min-width:auto,
+   c'est-a-dire la largeur de son contenu — et un texte en nowrap l'elargit
+   sans limite. min-width:0 rend la cellule a sa fraction 1fr. */
+.console .studybtn{min-width:0}
+
+/* Vignette de profil sur telephone en portrait : barre d'etat en tete de
+   colonne, A TOUTES LES LARGEURS de telephone et non plus seulement sous
+   420 px. Mesure a 430 x 932 : en position absolue, la vignette recouvrait
+   le logo. Une seule regle pour tous les telephones, plutot qu'un seuil
+   ou elle change de nature. */
+@media (max-width:620px) and (orientation:portrait){
+  #playerchip{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;
+    position:static;align-self:stretch;width:100%;max-width:100%;
+    margin-bottom:8px;padding:7px 12px;border-radius:var(--r-sm)}
+  #playerchip .pcrow{margin:0;gap:6px;flex:none}
+  #playerchip .pcname{white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;max-width:40vw}
+  #playerchip .pcbar,#playerchip .pcmeta{display:none}
+  #playerchip .pcrow:nth-of-type(3){display:none}
+}
+
+/* La barre des modes se retrecissait a son contenu des que la place le
+   permettait (430 px : 283 px de large contre 396 pour le bouton de depart,
+   juste en dessous). Bords alignes sur l'action principale. */
+.console .modes{width:100%;box-sizing:border-box}
+
+/* ---- Sans effet verre (demande du 13 decembre) ----
+   Le flou d'arriere-plan et les fonds sombres donnaient des « cases qui
+   ressortent ». On garde seulement un contour fin et un fond a peine
+   teinte : le decor passe a travers, net. La lisibilite repose sur le
+   voile degrade et sur les ombres portees du texte. */
+.console .modes,.console .studybtn,#menu .stubs .btn,#playerchip{
+  background:rgba(10,7,3,.16);
+  border:1px solid rgba(255,243,219,.30);
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+.console .modebtn,.console .studybtn,#menu .stubs .btn,#playerchip{
+  text-shadow:0 1px 6px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.7)}
+.console .modebtn.on{background:rgba(255,246,228,.88);color:#1E1A12;
+  text-shadow:none;box-shadow:none}
+.console .modebtn:hover:not(.on){background:rgba(255,243,219,.10)}
+.console .studybtn:hover,#menu .stubs .btn:hover{
+  background:rgba(10,7,3,.30);border-color:rgba(242,169,59,.7)}
+
+/* Tablettes en portrait (et fenetres plus hautes que larges) : meme
+   encadrement que sur telephone. Mesure dans une fenetre de 800 x 886 :
+   la grille de modes, empilee au-dessus du bouton de depart, tombait sur
+   la voiture. La vignette de profil garde ici sa place en coin. */
+@media (min-width:621px) and (orientation:portrait){
+  #menu .console{display:contents}
+  #menu .console .modepick,
+  #menu .console .bigbtn,
+  #menu .console .safetyline,
+  #menu .console .study{
+    width:100%;max-width:520px;align-self:center;position:relative;z-index:1}
+  #menu .console .modepick{margin-top:10px}
+  #menu .console .bigbtn{margin-top:auto}
+  #menu{background:linear-gradient(to bottom,
+    rgba(7,5,2,.42) 0%, rgba(7,5,2,.18) 20%, transparent 32%)}
+}
+
+/* Tablette en portrait, mesure a 820 x 1180 : la vignette de profil en
+   coin touchait la barre des modes, remontee sous le logo. Meme barre
+   d'etat que sur telephone, bornee a la largeur de la colonne. */
+@media (min-width:621px) and (orientation:portrait){
+  #playerchip{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;
+    position:static;align-self:center;width:100%;max-width:520px;
+    margin-bottom:8px;padding:8px 14px;border-radius:var(--r-sm)}
+  #playerchip .pcrow{margin:0;gap:6px;flex:none}
+  #playerchip .pcbar,#playerchip .pcmeta{display:none}
+}
+
+/* Sur ecran tactile, quelle que soit sa taille : 44 px minimum. La barre
+   de navigation faisait 42 px sur tablette (regle pensee pour la souris). */
+:root.tactile #menu .stubs .btn,
+:root.tactile #menu .console .modebtn,
+:root.tactile #menu .console .studybtn{min-height:44px}
+
+/* Paysage, correctif : en grille, la console enjambait trois rangees dont
+   une flexible ; quand la hauteur manquait (740 x 360), la grille la
+   laissait deborder sur la rangee de navigation — examen et navigation se
+   superposaient. Une simple colonne flexible a droite, ou la navigation
+   SUIT les commandes, ne peut pas produire ce recouvrement. Le logo sort
+   du flux et se pose en haut a gauche, sur le ciel. Marges auto (et non
+   justify-content:center) : si le contenu depasse, il defile au lieu
+   d'etre rogne par le haut. */
+@media (orientation:landscape) and (max-height:500px){
+  #menu{display:flex;flex-direction:column;align-items:flex-end;
+    justify-content:flex-start}
+  #menu .logo{position:absolute;z-index:1;line-height:1;
+    top:calc(12px + var(--safe-t));left:calc(18px + var(--safe-l))}
+  #menu .tag{position:absolute;z-index:1;margin:0;
+    top:calc(16px + var(--safe-t) + clamp(28px,5vw,44px));
+    left:calc(20px + var(--safe-l))}
+  .console{width:min(400px,47vw);margin:auto 0 0}
+  #menu .stubs{width:min(400px,47vw);margin:8px 0 auto}
+}
+
+/* Paysage tres bas (740 x 360, Android 16:9 couche) : la navigation
+   passait sous le bord. Modes sur une seule ligne de quatre — une rangee
+   de 47 px gagnee — et espacements resserres. */
+@media (orientation:landscape) and (max-height:380px){
+  .console .modes{grid-template-columns:repeat(4,1fr)}
+  #menu .console .modebtn{padding:8px 2px;font-size:10.5px;letter-spacing:.03em}
+  .console .modedesc{margin-top:4px}
+  .console .bigbtn{margin-top:6px;min-height:48px}
+  .console .safetyline{margin-top:4px}
+  .console .study{margin-top:6px;padding-top:6px}
+  #menu .stubs{margin-top:6px}
 }
