@@ -218,7 +218,7 @@ demande. Cloudflare Pages doit donc lancer la construction lui-même.
 
 | Réglage | Valeur |
 |---|---|
-| Commande de construction | `pip install -r requirements.txt && python3 tools/build_web.py` |
+| Commande de construction | `python3 -m pip install -r requirements.txt && python3 tools/build_web.py` |
 | Dossier de sortie | `dist/web` |
 | Dossier racine | *(vide — la racine du dépôt)* |
 | Variable d'environnement | `PYTHON_VERSION` = `3.11` |
