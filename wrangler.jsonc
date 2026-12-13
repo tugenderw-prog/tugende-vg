@@ -1,0 +1,24 @@
+{
+  // Configuration de deploiement Cloudflare Workers (static assets).
+  //
+  // Cloudflare lance d'abord la commande de construction configuree dans
+  // son interface :
+  //
+  //     python3 tools/build_web.py
+  //
+  // qui produit dist/web/. Ce fichier dit ensuite a wrangler quoi publier.
+  //
+  // dist/ est volontairement absent du depot (12 Mo reconstruits a chaque
+  // build) : le dossier n'existe donc QUE pendant la construction, entre
+  // la commande ci-dessus et le « wrangler deploy » qui suit.
+
+  "name": "tugende",
+  "compatibility_date": "2026-12-13",
+
+  "assets": {
+    // Produit par tools/build_web.py. Contient index.html, le service
+    // worker, le manifeste, les icones, la musique, et les fichiers
+    // _headers / _redirects que Cloudflare applique automatiquement.
+    "directory": "./dist/web"
+  }
+}
