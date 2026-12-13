@@ -18,6 +18,13 @@ dist/
 .LSOverride
 Icon?
 
+# ========================== Node / npm ===========================
+# Le projet n'utilise aucune dependance npm — Three.js est vendorise dans
+# frontend/vendor/. Cette regle est une precaution si un outil en ajoute
+# un jour : un node_modules pousse sur GitHub est toujours une erreur.
+node_modules/
+package-lock.json
+
 # ============================ Python =============================
 __pycache__/
 *.py[cod]
