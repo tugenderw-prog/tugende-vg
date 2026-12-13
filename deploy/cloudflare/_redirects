@@ -10,11 +10,11 @@
 #      /*   /index.html   200
 #
 #  TUGENDE est une page unique, sans routage cote client : cette regle
-#  ne servirait a rien et ferait des degats. Une requete vers un fichier
-#  absent — par exemple assets/audio/car/engine_idle.mp3, que le jeu
-#  demande encore aujourd'hui — recevrait les 5 Mo de index.html avec un
-#  code 200 au lieu d'un 404 franc, et le decodeur audio se retrouverait
-#  a analyser du HTML.
+#  ne servirait a rien et ferait des degats : une requete vers un fichier
+#  absent recevrait les 5 Mo de index.html avec un code 200 au lieu d'un
+#  404 franc, et un decodeur audio ou d'image se retrouverait a analyser
+#  du HTML. Le jeu ne demande plus aucun fichier absent depuis le
+#  27 novembre 2026, mais la regle resterait un piege pour tout ajout futur.
 #
 #  Laisser Cloudflare repondre 404 est le comportement correct ici.
 #

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Genere TUGENDE_src/assets_b64.js : les .glb optimises, gzippes puis en base64."""
-import gzip, base64, pathlib, json
+import gzip, base64, pathlib, json, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from quantize_glb import quantifier_octets
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MOD  = ROOT / "assets/models"
@@ -14,11 +17,14 @@ OUT  = ROOT / "frontend/generated/assets_b64.js"
 # Seuls les modeles reellement affiches par le jeu sont embarques. Les
 # anciennes voitures (berline, sports_car, racing, suv) ont ete remplacees par
 # le kit Kenney : elles ne servaient plus qu'a alourdir la page.
+# Les arbres et l'herbe viennent TOUS du kit nature Kenney (prefixe nt_).
+# Les anciens tree_pine / tree_round / tree_palm / grass ont ete retires le
+# 28 novembre 2026 : chacun portait sa propre texture, si bien qu'ils ne
+# s'accordaient ni entre eux ni avec le reste du decor, et tree_round pesait
+# a lui seul 562 Ko compresses — dix fois tout le kit nature.
+# Les fichiers sources restent dans assets/models/opt/ : seule leur inclusion
+# dans le jeu est supprimee.
 FILES = {
-    "tree_pine":  "tree_pine.glb",
-    "tree_round": "tree_round.glb",
-    "tree_palm":  "tree_palm.glb",
-    "grass":      "grass.glb",
     "cow":        "cow.glb",
     "zebra":      "zebra.glb",
     "sheep":      "sheep.glb",
@@ -33,15 +39,26 @@ CITY_FILES.update({("city_tower_" + c): f"building-skyscraper-{c}.glb"
 parts, total = [], 0
 
 
+ignores = []
+
+
 def emit(key, raw):
     global total
+    # Quantification des sommets AVANT compression : float32 -> entiers.
+    # Les fichiers sources ne sont pas touches, la conversion vit ici. Un
+    # modele articule ou anime revient inchange (voir quantize_glb.py).
+    avant = len(raw)
+    raw, note = quantifier_octets(raw)
+    if note and note.startswith("non quantifiable"):
+        ignores.append(key)
     # mtime=0 : sans cela gzip inscrit l'heure courante dans son en-tete et
     # deux builds du meme code produisent des fichiers differents.
     gz  = gzip.compress(raw, 9, mtime=0)
     b64 = base64.b64encode(gz).decode("ascii")
     total += len(b64)
     parts.append('%s:"%s"' % (key, b64))
-    print("  %-16s %6d KB -> b64 %6d KB" % (key, len(raw)//1024, len(b64)//1024))
+    gain = "" if avant == len(raw) else "  -%d%%" % round((1 - len(raw) / avant) * 100)
+    print("  %-16s %6d KB -> b64 %6d KB%s" % (key, avant // 1024, len(b64) // 1024, gain))
 
 
 for key, fn in FILES.items():
@@ -112,3 +129,15 @@ OUT.write_text("/* assets .glb : gzip + base64 (decompresses au runtime) */\n"
                % (atlas(CITY), atlas(CARS), atlas(SUB)),
                encoding="utf-8")
 print("assets_b64.js : %d KB" % (OUT.stat().st_size // 1024))
+if ignores:
+    print("  non quantifies (articules ou animes) : " + ", ".join(ignores))
+
+# La verification tourne ICI et pas a cote : un modele mal quantifie reste un
+# fichier lisible, mais son chargement echoue en silence dans le navigateur et
+# le jeu affiche des gabarits gris. Mieux vaut l'apprendre avant le build.
+import subprocess
+code = subprocess.call([sys.executable,
+    str(pathlib.Path(__file__).resolve().parent / "verifier_quantification.py")])
+if code != 0:
+    print("  ATTENTION : la verification a signale des anomalies (voir ci-dessus).")
+    raise SystemExit(code)

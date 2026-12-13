@@ -56,7 +56,13 @@
   Cache-Control: no-cache
 
 #  Le manifeste change des que le nom ou les icones changent.
+#
+#  Content-Type EXPLICITE : Cloudflare ne connait pas l'extension
+#  .webmanifest et sert le fichier en application/octet-stream. Chrome
+#  tolere, Safari non — et c'est Safari qui decide si « Ajouter a l'ecran
+#  d'accueil » installe une vraie application ou un simple marque-page.
 /manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
   Cache-Control: no-cache
 
 

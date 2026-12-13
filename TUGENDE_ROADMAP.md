@@ -164,29 +164,41 @@
 ---
 
 ## PHASE 11 — Sécurité
-**STATUS: TODO**
+**STATUS: IN PROGRESS**
 
-- [ ] Audit secrets
+- [x] Audit secrets
 - [ ] Audit RLS
 - [ ] Audit API
-- [ ] Audit CORS
+- [x] Audit CORS
 - [ ] Audit paiements
 - [ ] Audit authentification
-- [ ] Audit frontend
-- [ ] Audit headers
-- [ ] Audit dépendances
+- [x] Audit frontend
+- [x] Audit headers
+- [x] Audit dépendances
+
+> Audit du 7 décembre 2026, voir `docs/PROJECT_STATE.md` section 23.
+>
+> Les quatre cases non cochées portent sur une base de données, une API, des
+> paiements et une authentification **qui n'existent pas encore** : il n'y a
+> rien à auditer tant que les phases 3 à 9 ne sont pas faites.
 
 ---
 
 ## PHASE 12 — Tests
-**STATUS: TODO**
+**STATUS: IN PROGRESS**
 
 - [ ] iPhone
 - [ ] Android
-- [ ] ordinateur
+- [x] ordinateur
 - [ ] navigateur mobile
-- [ ] navigateur desktop
+- [x] navigateur desktop
 - [ ] connexion lente
+
+> « iPhone », « Android » et « navigateur mobile » restent décochés
+> volontairement. Les mises en page portrait (375 px) et paysage (667 px) ont
+> été corrigées et vérifiées en émulation le 7 décembre 2026, ce qui a révélé
+> deux vrais défauts — mais une émulation n'est pas un appareil : elle ne dit
+> rien de la fluidité réelle, de la chauffe ni du toucher.
 - [ ] compte nouveau
 - [ ] compte existant
 - [ ] mot de passe oublié
@@ -194,19 +206,25 @@
 - [ ] paiement annulé
 - [ ] paiement échoué
 - [ ] accès Premium
-- [ ] service worker
-- [ ] mode offline
+- [x] service worker
+- [x] mode offline
 
 ---
 
 ## PHASE 13 — Lancement
-**STATUS: TODO**
+**STATUS: IN PROGRESS**
 
 - [ ] Version finale
 - [ ] Vérification légale des images/questions
-- [ ] Privacy Policy
-- [ ] Terms
-- [ ] Credits
+- [x] Privacy Policy
+- [x] Terms
+- [x] Credits
+
+> Textes longs dans `CREDITS.md`, `docs/CONFIDENTIALITE.md` et
+> `docs/CONDITIONS.md`. Une version condensee est **embarquee dans le jeu**,
+> accessible par Reglages > Mentions legales (7 decembre 2026). Le
+> kinyarwanda manque volontairement : il retombe sur l'anglais, en attendant
+> le meme relecteur natif que les questions.
 - [ ] Monitoring
 - [ ] Analytics si nécessaire
 - [ ] Dernier audit

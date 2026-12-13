@@ -26,13 +26,13 @@ TUGENDE/
 ├── serveur-dev.command    ← double-clic : serveur local pour développer
 │
 ├── dist/                  ← LE LIVRABLE
-│   └── TUGENDE.html          fichier unique, autonome (~4 Mo)
+│   └── TUGENDE.html          fichier unique, autonome (~5,9 Mo)
 │
 ├── frontend/              ← LES SOURCES DU JEU
 │   ├── shell.html            gabarit HTML + interface
 │   ├── css/tugende.css       styles, HUD, menus, garage
-│   ├── js/tugende_game.js    le cœur du jeu (~3 800 lignes)
-│   ├── data/questions_db.js  274 questions FR / EN / RW
+│   ├── js/tugende_game.js    le cœur du jeu (~6 900 lignes)
+│   ├── data/questions_db.js  395 questions FR / EN / RW
 │   ├── vendor/               three.min.js, GLTFLoader.js
 │   └── generated/            assets_b64.js — NE PAS ÉDITER À LA MAIN
 │
@@ -42,12 +42,17 @@ TUGENDE/
 ├── assets/models/         ← LES MODÈLES 3D SOURCES
 │   ├── kenney_cars/          véhicules + décor de garage
 │   ├── kenney_city/          immeubles et tours
-│   ├── kenney_roads/         pièces de route, lampadaires
-│   └── opt/                  arbres, animaux, herbe (optimisés)
+│   ├── kenney_suburban/      pavillons, clôtures
+│   ├── kenney_nature/        arbres, rochers, herbe
+│   ├── animals/              vaches, moutons, zèbres
+│   ├── decor/                cônes, débris, accessoires
+│   └── opt/                  variantes allégées (optimisées)
 │
 └── tools/                 ← CHAÎNE DE FABRICATION
     ├── build.py              assemble dist/TUGENDE.html
     ├── pack_assets.py        modèles 3D → generated/assets_b64.js
+    ├── quantize_glb.py       allège les sommets (appelé par pack_assets.py)
+    ├── verifier_quantification.py  contrôle les modèles avant le build
     ├── import_kits.py        importe un kit Kenney depuis un .zip
     └── optimize_glb.py       allège un .glb
 ```
@@ -118,7 +123,7 @@ Avec **F5**, les points d'arrêt posés dans `frontend/js/tugende_game.js`
 fonctionnent directement, et `console.log` s'affiche dans le panneau *Debug
 Console* de VS Code.
 
-> `dist/TUGENDE.html` fait 4 Mo sur peu de lignes : ne l'ouvrez pas dans
+> `dist/TUGENDE.html` fait 5,9 Mo sur peu de lignes : ne l'ouvrez pas dans
 > l'éditeur, il fige VS Code. Il est déjà exclu de la recherche par
 > `.vscode/settings.json`. Travaillez toujours dans `frontend/`.
 
@@ -148,16 +153,24 @@ par double-clic.
 
 ## Contenu du jeu
 
+- **395 questions** FR / EN / RW, dont 124 illustrées
 - **4 modes** : Voyage (3 vies) · Contre la montre (chrono) · Survie (1 vie) ·
-  Entraînement (sans échec)
-- **28 routes** — 1 scénarisée + 27 générées depuis la banque de questions,
+  Entraînement (sans échec) — plus **examen blanc** et **révision des erreurs**,
+  qui ont leurs propres boutons
+- **40 routes** — 1 scénarisée + 39 générées depuis la banque de questions,
   chacune avec un contenu stable et sans question partagée
 - **6 véhicules** : Berline, Sport, SUV, Van, Course, Concept — chacun avec ses
   propres valeurs de conduite, peinture personnalisable, roues qui tournent et
   braquent
 - **Garage** : plateau tournant, peinture, plaque, badge L, klaxon, breloque
 - **Cycle jour → crépuscule** : chaque route avance dans la journée
-- **3 langues** : français, anglais, kinyarwanda
+- **5 paysages**, un par route : campagne, savane, forêt, montagnes, ville —
+  la route 1 est une campagne, la 2 une savane, et ainsi de suite en boucle
+- **3 langues** : français, anglais, kinyarwanda. En kinyarwanda, **l'interface
+  est en anglais** et seuls les énoncés, les réponses, les leçons et le slogan
+  restent en kinyarwanda — choix de l'utilisateur, l'interface traduite étant
+  difficile à suivre. Les 187 traductions sont conservées : voir `RW_GARDE` et
+  `langueUI()` dans `frontend/js/tugende_game.js`
 
 ---
 
@@ -169,3 +182,62 @@ par double-clic.
 | `build interrompu : sources manquantes` | Un fichier de `frontend/` a été déplacé ou renommé |
 | Le jeu ne démarre pas après ajout d'un modèle | Lancer `pack_assets.py` avant `build.py` |
 | Modèles 3D invisibles | Vérifier la console (F12) : un `.glb` absent est signalé par un avertissement |
+
+---
+
+## Licences et mentions légales
+
+- **`CREDITS.md`** — three.js (MIT, notice obligatoire), kits Kenney (CC0 1.0),
+  et les deux points à trancher avant diffusion : les images du livre officiel
+  et la provenance de la musique.
+- **`docs/CONFIDENTIALITE.md`** et **`docs/CONDITIONS.md`** — versions longues.
+  Une version condensée est embarquée dans le jeu, sous *Réglages → Mentions
+  légales*.
+
+## Diagnostic
+
+Un téléphone n'a pas de console. Le jeu garde donc les **20 dernières erreurs**
+dans le stockage local, avec la taille d'écran et l'appareil, et les signale à
+l'écran au moment où elles surviennent.
+
+```js
+TUGENDE_DIAG()        // le journal, en JSON
+TUGENDE_DIAG_RESET()  // le vider
+```
+
+Rien n'est envoyé nulle part : le journal reste sur l'appareil.
+
+---
+
+## Publier sur GitHub et Cloudflare Pages
+
+### Ce que Cloudflare doit faire
+
+Le dépôt ne contient **pas** `dist/` : les livrables sont reconstruits à la
+demande. Cloudflare Pages doit donc lancer la construction lui-même.
+
+| Réglage | Valeur |
+|---|---|
+| Commande de construction | `pip install -r requirements.txt && python3 tools/build_web.py` |
+| Dossier de sortie | `dist/web` |
+| Dossier racine | *(vide — la racine du dépôt)* |
+| Variable d'environnement | `PYTHON_VERSION` = `3.11` |
+
+Aucune variable secrète n'est nécessaire : le jeu ne se connecte à aucun
+service. `.env` n'existe que pour les outils d'import locaux, et il est ignoré
+par Git.
+
+### Vérifié
+
+Une copie du projet **sans `.env` et sans `dist/`** produit un `index.html`
+identique octet pour octet à celui de la machine de développement. La
+construction est donc reproductible sur un serveur vierge.
+
+### Ce qui n'est jamais versionné
+
+| | Pourquoi |
+|---|---|
+| `.env` | clés d'API. Le modèle vide `.env.example` est versionné |
+| `dist/` | 12 Mo reconstruits à chaque build |
+| `.claude/settings.local.json` | permissions propres à une machine |
+| `__pycache__/`, `.DS_Store` | caches et fichiers système |

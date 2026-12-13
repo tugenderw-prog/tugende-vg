@@ -39,6 +39,7 @@
   </div>
   <div class="logo">TUGE<b>NDE!</b></div>
   <div class="tag" id="menutag">Drive. Decide. Pass.</div>
+  <div class="console">
   <div class="modepick">
     <div class="modelbl" id="mode_lbl">Mode de jeu</div>
     <div class="modes" id="modes">
@@ -50,6 +51,7 @@
     <div class="modedesc" id="mode_desc"></div>
   </div>
   <button class="btn bigbtn" id="btn_play">TUGENDE!</button>
+  <p class="safetyline" id="menu_safety"></p>
   <!-- preparation de l'examen : distincte du jeu libre -->
   <div class="study">
     <div class="studylbl" id="study_lbl">Préparer l’examen</div>
@@ -64,6 +66,7 @@
       </button>
     </div>
   </div>
+  </div><!-- /console -->
   <div class="stubs">
     <button class="btn stub" id="stub_garage">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 3A1 1 0 0 0 2 11.4V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
@@ -175,7 +178,8 @@
 </div>
 
 <!-- resume countdown -->
-<div id="countdown" class="overlay"><span id="cdnum">3</span></div>
+<div id="countdown" class="overlay"><span id="cdnum">3</span>
+  <p id="cdsafety"></p></div>
 
 <!-- garage -->
 <div id="garageui" class="overlay">
@@ -199,6 +203,7 @@
 <div id="lesson">
   <img id="lessonimg" alt="">
   <div class="txt" id="lessontxt"></div>
+  <button type="button" id="lessonskip">Skip</button>
   <div class="bar" id="lessonbar"></div>
 </div>
 
@@ -237,6 +242,21 @@
 </div>
 
 <!-- settings -->
+<!-- Mentions legales. Les textes sont EMBARQUES et non lies : le livrable est
+     un fichier unique qui doit s'ouvrir hors ligne, ou un lien vers un
+     document du projet ne menerait nulle part. -->
+<div id="legal" class="overlay">
+  <div class="card legalcard">
+    <h2 id="lg_title">Legal notice</h2>
+    <div class="legalbody">
+      <h3 id="lg_h1"></h3><p id="lg_p1"></p>
+      <h3 id="lg_h2"></h3><p id="lg_p2"></p>
+      <h3 id="lg_h3"></h3><p id="lg_p3"></p>
+    </div>
+    <button class="btn bigbtn closebtn" id="lg_close" style="font-size:17px;font-style:normal;padding:.5em 1.8em">Close</button>
+  </div>
+</div>
+
 <div id="settings" class="overlay">
   <div class="card">
     <h2 id="set_title">Settings</h2>
@@ -265,6 +285,7 @@
       <div class="opts"><button class="chip" id="chip_cinema">On</button></div>
     </div>
     <button class="btn pbtn replay" id="set_tutreplay" style="width:100%;margin:var(--s3) 0 0">Replay tutorial</button>
+    <button type="button" class="setlink" id="set_legal">Legal notice</button>
     <button class="btn bigbtn closebtn" id="set_close" style="font-size:17px;font-style:normal;padding:.5em 1.8em">Close</button>
   </div>
 </div>

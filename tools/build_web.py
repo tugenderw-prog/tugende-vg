@@ -254,7 +254,11 @@ def main():
    suivante. Le nom du cache porte l'empreinte du build : publier une nouvelle
    version purge automatiquement l'ancienne. */
 const CACHE='tugende-{version}';
-const FICHIERS=['./','./index.html','./manifest.webmanifest',
+// './index.html' n'est PAS liste : il designe le meme document que './', et le
+// cache en gardait donc deux copies — 3,1 Mo de place perdue sur l'appareil de
+// chaque joueur. Une navigation directe vers /index.html hors ligne retombe sur
+// le repli ci-dessous, qui sert './'.
+const FICHIERS=['./','./manifest.webmanifest',
   './assets/music.{ext}',
   './icons/icon-192.png','./icons/icon-512.png',
   './icons/icon-maskable-512.png','./icons/apple-touch-icon.png'];
@@ -291,7 +295,7 @@ self.addEventListener('fetch',e=>{{
       // Repli reserve aux NAVIGATIONS. Autrement une requete ratee vers un
       // media ou une image recevrait la page HTML en reponse : le decodeur
       // audio se retrouverait a analyser du markup.
-      e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))
+      e.request.mode==='navigate'?caches.match('./'):Response.error()))
   );
 }});
 """

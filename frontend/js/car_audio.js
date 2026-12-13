@@ -54,10 +54,30 @@ const CarAudio=(()=>{
   function sonsEmbarques(){
     return typeof CAR_AUDIO!=='undefined'&&Object.keys(CAR_AUDIO).length>0;
   }
+  // Le build DECLARE toujours CAR_AUDIO, meme vide : un objet vide est donc
+  // l'affirmation explicite qu'il n'y a aucun son a embarquer, et non une
+  // absence d'information. Inutile d'aller le verifier sur le reseau.
+  // CAR_AUDIO absent = on tourne sur les sources via le serveur de dev, seul
+  // cas ou les fichiers peuvent exister a cote de la page.
+  function buildSansSons(){
+    return typeof CAR_AUDIO!=='undefined'&&Object.keys(CAR_AUDIO).length===0;
+  }
+  function renoncer(motif){
+    FILES.forEach(n=>missing.add(n));
+    loaded=true;
+    console.info('[TUGENDE] audio moteur : '+motif+' — moteur de synthese '
+      +'utilise. Voir assets/audio/car/LISEZMOI.txt');
+    if(running)startVoices();
+  }
   async function load(){
     if(loadStarted||!ctx)return;
     loadStarted=true;
-    // Quand rien n'est embarque, les neuf sons sont cherches a cote de la page.
+    // Cas du livrable : le build a tranche, aucune requete n'est lancee.
+    if(buildSansSons()){
+      renoncer('aucun son embarque par le build');
+      return;
+    }
+    // Cas des sources servies : les neuf sons sont cherches a cote de la page.
     // Le cas normal est qu'aucun n'existe (workflow documente : import_car_audio.py
     // puis build.py, qui les embarque en base64). Inutile de lancer neuf requetes
     // pour decouvrir cela : on en sonde UNE, et son echec suffit a conclure.
@@ -66,11 +86,7 @@ const CarAudio=(()=>{
     if(!sonsEmbarques()){
       await decode(FILES[0]);
       if(missing.has(FILES[0])){
-        FILES.slice(1).forEach(n=>missing.add(n));
-        loaded=true;
-        console.info('[TUGENDE] audio moteur : aucun fichier embarque ni servi — '
-          +'moteur de synthese utilise. Voir assets/audio/car/LISEZMOI.txt');
-        if(running)startVoices();
+        renoncer('aucun fichier embarque ni servi');
         return;
       }
     }

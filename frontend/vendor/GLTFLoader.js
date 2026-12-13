@@ -1,3 +1,13 @@
+/**
+ * @license
+ * Copyright 2010-2021 Three.js Authors
+ * SPDX-License-Identifier: MIT
+ *
+ * GLTFLoader fait partie de three.js et releve de la meme licence MIT.
+ * Le fichier distribue n'en portait aucune trace : la notice est obligatoire
+ * dans toute redistribution, et elle doit donc voyager jusqu'au livrable.
+ * Texte complet dans CREDITS.md a la racine du projet.
+ */
 ( function () {
 
 	class GLTFLoader extends THREE.Loader {

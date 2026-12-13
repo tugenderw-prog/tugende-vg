@@ -37,6 +37,10 @@ const SPD_MIN = CFG.speed.minKph / 3.6;
 const SPD_NORMAL = CFG.speed.normalKph / 3.6;
 const SPD_MAX = CFG.speed.maxKph / 3.6;
 const SPD_RAMP = CFG.speed.rampKph / 3.6;
+/* Marche arriere : au pas, et pas plus. Elle sert a revenir sur un panneau
+   mal vu, pas a refaire le parcours a l'envers. */
+const SPD_REVERSE = 18 / 3.6;          // 18 km/h
+const S_MIN = 8;                       // on ne recule pas avant la ligne de depart
 const COL = {
   hills:0x3A7D44, tea:0x8FBF3F, laterite:0xA6402D, cream:0xF2E9DC,
   terra:0xC1633C, jacaranda:0x8E7CC3, kivu:0x2E6E8E, asphalt:0x34343A,
@@ -66,6 +70,37 @@ const I18N = {
   garage:{en:'Garage',fr:'Garage',rw:'Garaje'},
   journey:{en:'Routes',fr:'Routes',rw:'Imihanda'},
   settings:{en:'Settings',fr:'Réglages',rw:'Igenamiterere'},
+  skipLesson:{en:'Skip',fr:'Passer',rw:'Simbuka'},
+  /* Consigne de securite, montree au depart de chaque parcours. Elle vit dans
+     le decompte : le joueur la lit pendant les trois secondes ou il attend de
+     toute facon, sans qu'elle prenne de place une fois la partie lancee. */
+  safety:{en:'Avoid hitting other vehicles. Drive carefully and respect the highway code.',
+    fr:'Évite de percuter les autres véhicules. Conduis prudemment et respecte le Code de la route.',
+    rw:'Irinde gukubita ibindi binyabiziga. Twara witonze kandi wubahirize amategeko y’umuhanda.'},
+  /* --- mentions legales ---------------------------------------------------
+     Embarquees dans le jeu plutot que liees : le livrable est un fichier
+     unique qui doit s'ouvrir hors ligne. Les versions longues vivent dans
+     CREDITS.md, docs/CONFIDENTIALITE.md et docs/CONDITIONS.md.
+
+     >>> Le kinyarwanda est ecrit dans le registre simple du reste du jeu, et
+     NON en langue juridique : il dit la meme chose que le francais et
+     l'anglais, en phrases courtes. Il doit passer par le MEME relecteur natif
+     que les questions avant toute diffusion publique. */
+  legal:{en:'Legal notice',fr:'Mentions légales',rw:'Ibisobanuro by’amategeko'},
+  lgWarnH:{en:'Not an official document',fr:'Ce jeu n’est pas un document officiel',
+    rw:'Uyu mukino si inyandiko yemewe'},
+  lgWarnP:{en:'TUGENDE is a training game. It does not come from the Rwanda National Police or any public authority, and is not approved by them. Passing here does not mean passing the real exam: the questions come from the official book but the rewriting is human, and the Kinyarwanda has not yet been checked by a native speaker. Where the game and the official book disagree, the book is right. On the road, only the highway code applies.',
+    fr:'TUGENDE est un jeu d’entraînement. Il n’émane ni de la Police nationale rwandaise ni d’aucune autorité publique, et n’est pas approuvé par elles. Réussir ici ne garantit pas de réussir l’examen réel : les questions viennent du livre officiel mais leur reprise est humaine, et le kinyarwanda n’a pas encore été relu par un locuteur natif. En cas de divergence, le livre officiel fait foi, pas le jeu. Sur la route, seul le code s’applique.',
+    rw:'TUGENDE ni umukino wo kwitoza. Ntiwakozwe na Polisi y’u Rwanda cyangwa urundi rwego rwa Leta, kandi nta rwego rwawemeje. Gutsinda hano ntibivuga ko uzatsinda ikizamini nyacyo: ibibazo bikomoka ku gitabo cyemewe, ariko byanditswe n’abantu, kandi ikinyarwanda ntikirasuzumwa n’umunyarwanda w’umwimerere. Iyo umukino n’igitabo cyemewe bidahuje, igitabo ni cyo gukurikiza. Ku muhanda, amategeko y’umuhanda ni yo akurikizwa.'},
+  lgPrivH:{en:'Your data stays on your device',fr:'Vos données restent sur votre appareil',
+    rw:'Amakuru yawe asigara kuri iyi mashini'},
+  lgPrivP:{en:'The game collects nothing and sends nothing. No account, no cookie, no tracker, no advertising. Your progress, your profiles and your settings are stored in this browser only, and reach no one — not us, not anyone else. The flip side: clearing this site’s data erases everything, and nobody can restore it.',
+    fr:'Le jeu ne collecte rien et n’envoie rien. Aucun compte, aucun cookie, aucun traceur, aucune publicité. Votre progression, vos profils et vos réglages sont enregistrés dans ce navigateur uniquement, et ne parviennent à personne — ni à nous, ni à un tiers. Revers de la médaille : effacer les données du site supprime tout, et personne ne peut le restaurer.',
+    rw:'Umukino ntacyo ukusanya kandi ntacyo wohereza. Nta konti ku rubuga, nta cookie, nta gikurikirana, nta kwamamaza. Iterambere ryawe, konti zawe n’igenamiterere byawe bibikwa muri iyi mushakisha gusa, kandi nta muntu bigeraho — twe cyangwa undi wese. Icyakora: usibye amakuru y’uru rubuga, byose birasibwa, kandi nta we ushobora kubigarura.'},
+  lgCredH:{en:'Credits',fr:'Crédits',rw:'Ibyakoreshejwe'},
+  lgCredP:{en:'3D engine: three.js, © 2010-2021 three.js authors, MIT licence. 3D models: Kenney (kenney.nl), CC0 1.0 — Nature, City Commercial, City Suburban and Car kits. Fonts come from your device. Question content is derived from the official Rwandan highway code book.',
+    fr:'Moteur 3D : three.js, © 2010-2021 three.js authors, licence MIT. Modèles 3D : Kenney (kenney.nl), CC0 1.0 — kits Nature, City Commercial, City Suburban et Car. Les polices viennent de votre appareil. Le contenu des questions est dérivé du livre officiel du code de la route rwandais.',
+    rw:'Moteri ya 3D: three.js, © 2010-2021 three.js authors, uruhushya MIT. Ibishushanyo bya 3D: Kenney (kenney.nl), CC0 1.0 — Nature, City Commercial, City Suburban na Car. Inyuguti zikomoka kuri iyi mashini. Ibibazo bikomoka ku gitabo cyemewe cy’amategeko y’umuhanda mu Rwanda.'},
   cinema:{en:'Cinematic FX',fr:'Effets cinéma',rw:'Ibyerekana sinema'},
   /* --- modes de jeu --- */
   modeLbl:{en:'Game mode',fr:'Mode de jeu',rw:'Uburyo bwo gukina'},
@@ -113,16 +148,11 @@ const I18N = {
   soon:{en:'Coming soon',fr:'Bientôt disponible',rw:'Birategerejwe'},
   chooseLang:{en:'Choose your language',fr:'Choisissez votre langue',rw:'Hitamo ururimi'},
   question:{en:'Question',fr:'Question',rw:'Ikibazo'},
-  kazeIntro:{en:"Let's go — stay in your lane, I'll tell you when it matters.",
-             fr:'Allez, on y va — reste dans ta voie, je te dirai quand ça compte.',
-             rw:'Tugende — guma mu murongo wawe, nzakubwira igihe bikenewe.'},
-  kazeEnd:{en:'There is the dome! You drove beautifully.',
-           fr:'Voilà le dôme ! Tu as très bien conduit.',
-           rw:'Dore dome! Watwaye neza cyane.'},
-  kazeLane:{en:'The lane ends ahead — slide left.',
+
+  laneEnds:{en:'The lane ends ahead — slide left.',
             fr:'La voie se termine — glisse à gauche.',
             rw:'Umurongo urarangira — imukira ibumoso.'},
-  barks:['Byiza!','Ni byo!','Komeza neza!','Urashoboye!'],
+
   correctIs:{en:'Correct answer:',fr:'Bonne réponse :',rw:'Igisubizo cyiza:'},
   routeName1:{en:'Umuseke Boulevard',fr:'Boulevard Umuseke',rw:'Umuhanda w’Umuseke'},
   routeNameN:{en:'Kigali Route',fr:'Route de Kigali',rw:'Inzira ya Kigali'},
@@ -338,7 +368,72 @@ const I18N = {
               rw:'Ijambobanga siryo — ongera ugerageze.'},
 };
 let LANG = localStorage.getItem('tugende_lang') || null;
-const T = k => { const e=I18N[k]; return e ? (e[LANG]||e.en) : k; };
+/* ================= LANGUE DE L’INTERFACE =============================
+   Decision de l’utilisateur (7 decembre 2026) : le kinyarwanda de
+   l’interface etait difficile a suivre. Les ENONCES, les reponses et les
+   lecons restent en kinyarwanda — c’est la que la langue sert a comprendre
+   la question — mais les menus, boutons, reglages et panneaux repassent en
+   anglais.
+
+   Rien n’est supprime : les 187 traductions restent dans I18N. Retirer la
+   ligne `LANG===’rw’` ci-dessous rendrait l’interface entierement
+   kinyarwanda, et ajouter une cle a RW_GARDE la reactive au cas par cas. */
+
+/** Cles qui gardent le kinyarwanda meme quand l’interface est en anglais :
+    le slogan, et le panneau de bord de route — qui n’est pas de
+    l’interface mais du decor. */
+const RW_GARDE = new Set(['playTag', 'keepRight']);
+
+/** Langue des textes d’INTERFACE. Le contenu des questions ne passe pas
+    par ici : il lit LANG directement. */
+const langueUI = () => (LANG === 'rw' ? 'en' : LANG);
+
+const T = k => {
+  const e = I18N[k];
+  if (!e) return k;
+  const L = RW_GARDE.has(k) ? LANG : langueUI();
+  return e[L] || e.en;
+};
+
+/* ===================== JOURNAL DE DIAGNOSTIC ============================
+   Sur un telephone il n'y a pas de console. Une erreur se traduit par « le
+   jeu ne marche pas », sans rien a rapporter : ni message, ni ligne, ni
+   appareil. On garde donc les vingt dernieres dans localStorage, et on les
+   signale a l'ecran pour que le testeur sache qu'il s'est passe quelque
+   chose au lieu de croire a un simple ralentissement.
+
+   Rien n'est envoye nulle part : le journal reste sur l'appareil, comme le
+   reste. Il se lit avec TUGENDE_DIAG() depuis une console de bureau, ou se
+   recopie depuis la capture d'ecran du message.                            */
+(function(){
+  const CLE='tug_diag';
+  let derniere='';
+  function noter(type,msg,ou){
+    const texte=String(msg==null?'?':(msg.message||msg)).slice(0,300);
+    try{
+      const j=JSON.parse(localStorage.getItem(CLE)||'[]');
+      j.push({t:new Date().toISOString(),type,msg:texte,ou:String(ou||'').slice(0,140),
+              ecran:innerWidth+'x'+innerHeight,ua:navigator.userAgent.slice(0,120)});
+      localStorage.setItem(CLE,JSON.stringify(j.slice(-20)));   // plafonne : pas de stockage qui enfle
+    }catch(e){}
+    // Une erreur dans la boucle de rendu se repete soixante fois par seconde.
+    // Sans ce garde, l'ecran se couvrirait de messages identiques.
+    if(texte===derniere)return;
+    derniere=texte;
+    try{ if(typeof toast==='function')toast('⚠ '+texte.slice(0,90)); }catch(e){}
+  }
+  addEventListener('error',e=>noter('erreur',e.error||e.message,
+    (e.filename||'').split('/').pop()+':'+(e.lineno||'')));
+  addEventListener('unhandledrejection',e=>noter('promesse',e.reason,''));
+  /** Journal complet, en texte. A appeler depuis la console. */
+  window.TUGENDE_DIAG=function(){
+    try{ return localStorage.getItem(CLE)||'[]'; }catch(e){ return '[]'; }
+  };
+  /** Vide le journal. */
+  window.TUGENDE_DIAG_RESET=function(){
+    try{ localStorage.removeItem(CLE); derniere=''; return 'journal vide'; }catch(e){ return 'echec'; }
+  };
+})();
 
 /* ====================== PROFILS LOCAUX (COMPTES) ========================
    Plusieurs joueurs sur le meme appareil, chacun avec sa progression.
@@ -728,8 +823,8 @@ const ROUTE_PLACES=[
 function routeNameFor(n){
   if(n===1)return T('routeName1');
   const [place,type]=ROUTE_PLACES[(n-2)%ROUTE_PLACES.length];
-  let pattern=(ROAD_TYPES[type]||ROAD_TYPES.rd)[LANG]||(ROAD_TYPES[type]||ROAD_TYPES.rd).en;
-  if(LANG==='fr'&&/^[AEIOUYaeiouy]/.test(place))pattern=pattern.replace(/ de %s/,' d\u2019%s');
+  let pattern=(ROAD_TYPES[type]||ROAD_TYPES.rd)[langueUI()]||(ROAD_TYPES[type]||ROAD_TYPES.rd).en;
+  if(langueUI()==='fr'&&/^[AEIOUYaeiouy]/.test(place))pattern=pattern.replace(/ de %s/,' d\u2019%s');
   return pattern.replace('%s',place);
 }
 /* Identite stable d'une question. On ne peut pas se fier a l'index dans la
@@ -780,7 +875,7 @@ function makeDbRoute(n){
   const qs=[];
   for(let k=0;k<Q_PER_ROUTE;k++)
     qs.push(dbQuestion(QUESTIONS_DB[order[slot*Q_PER_ROUTE+k]],LANES_PATTERN[k]));
-  return {name:routeNameFor(n),questions:qs,seed:1000+n*17};
+  return {name:routeNameFor(n),questions:qs,seed:1000+n*17,n:n};
 }
 
 /* ===================== EXAMEN BLANC & CARNET D'ERREURS ==================
@@ -795,7 +890,9 @@ function makeExamRoute(){
   const n=Math.min(EXAM.questions,order.length);
   const qs=[];
   for(let k=0;k<n;k++)qs.push(dbQuestion(QUESTIONS_DB[order[k]],LANES_PATTERN[k%LANES_PATTERN.length]));
-  return {name:T('examTitle'),questions:qs,seed:4242};
+  // n:1 -> campagne. Un examen ne doit pas se jouer dans un paysage different
+  // de ceux que le joueur connait : on prend le plus neutre des cinq.
+  return {name:T('examTitle'),questions:qs,seed:4242,n:1};
 }
 /* Route de revision : uniquement des questions deja ratees, les plus manquees
    d'abord. Le trajet est plus court s'il reste peu d'erreurs — c'est voulu,
@@ -1060,52 +1157,10 @@ const AudioSys=(()=>{
   };
 })();
 
-/* voice — Kaze via speechSynthesis (en/fr only) */
-const Voice={
-  /* Le reglage « voix » a ete retire de l'interface (il ne concernait plus que
-     la lecture des questions, heritee de Kaze). On ne relit donc plus la cle
-     tugende_voice : sinon un joueur l'ayant coupe avant cette version resterait
-     muet sans aucun moyen de revenir en arriere.
-     Pour remettre un interrupteur : rebrancher setEnabled sur un bouton. */
-  enabled:true,
-  _el:null,
-  setEnabled(v){this.enabled=v;localStorage.setItem('tugende_voice',v?'1':'0');
-    if(!v){speechSynthesis.cancel();this.stopClip();}},
-  stopClip(){if(this._el){this._el.pause();this._el=null;Music.duck(false);}},
-  /**
-   * Joue une replique enregistree (ElevenLabs). Renvoie false si le clip
-   * n'existe pas : l'appelant peut alors se rabattre sur la synthese.
-   * Les encouragements ("bark_*") sont en kinyarwanda et servent aux 3 langues.
-   */
-  playClip(key){
-    if(!this.enabled||typeof VOICE_CLIPS==='undefined')return false;
-    const src=VOICE_CLIPS[key+'_'+LANG]||VOICE_CLIPS[key];
-    if(!src)return false;
-    speechSynthesis&&speechSynthesis.cancel();
-    this.stopClip();
-    const a=new Audio(src);
-    a.volume=AudioMix.get('effects')*AudioMix.get('master');
-    this._el=a;
-    Music.duck(true);
-    a.onended=a.onerror=()=>{if(this._el===a){this._el=null;Music.duck(false);}};
-    const p=a.play();if(p&&p.catch)p.catch(()=>{this._el=null;Music.duck(false);});
-    return true;
-  },
-  speak(text){
-    if(!this.enabled||LANG==='rw'||!window.speechSynthesis)return;
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang=LANG==='fr'?'fr-FR':'en-US';u.rate=1.02;u.volume=0.9;
-    u.onstart=()=>Music.duck(true);
-    u.onend=u.onerror=()=>Music.duck(false);
-    speechSynthesis.speak(u);
-  }
-};
 
 /* =============================== MUSIQUE ================================ */
 // Nappe d'ambiance en boucle. Les navigateurs interdisent de demarrer un son
 // avant un geste de l'utilisateur : on tente donc la lecture au premier clic.
-// Le volume baisse pendant que Kaze parle, pour ne pas couvrir la voix.
 const Music={
   el:null, enabled:(localStorage.getItem('tugende_music')??'1')==='1',
   get base(){return AudioMix.get('music')*AudioMix.get('master');}, ducked:false,
@@ -1201,7 +1256,11 @@ function laneCountAt(track,route,s){
 function activeQuestionAt(track,s){
   for(let i=0;i<track.gantryS.length;i++){
     const g=track.gantryS[i];
-    if(s>=g-CFG.ribbonDist&&s<=g+40)return i;
+    // Fenetre alignee sur la distance de lecture la PLUS longue possible : si
+    // elle restait a ribbonDist, un enonce long s'afficherait a l'ecran sans
+    // que la question soit encore consideree comme active, et les voies ne
+    // reagiraient pas.
+    if(s>=g-(CFG.qSpacing-15)&&s<=g+40)return i;
   }
   return -1;
 }
@@ -1360,6 +1419,15 @@ const REDUCED_MOTION=matchMedia('(prefers-reduced-motion: reduce)').matches;
    les trois postes qui coutent le plus cher sur GPU mobile.
    ====================================================================== */
 const TOUCH=matchMedia('(hover:none) and (pointer:coarse)').matches||navigator.maxTouchPoints>1;
+/* Le CSS doit suivre EXACTEMENT la meme decision que les commandes tactiles.
+
+   Il s'appuyait jusqu'ici sur sa propre requete media
+   `(hover:none) and (pointer:coarse)`, plus etroite que TOUCH, qui accepte
+   aussi `maxTouchPoints > 1`. Sur un portable a ecran tactile, une tablette
+   avec trackpad ou un Android avec souris, les touches apparaissaient donc
+   SANS que le compteur de vitesse ne libere le coin bas-droit : le frein se
+   posait dessus. Une seule source de verite, et le probleme disparait. */
+document.documentElement.classList.toggle('tactile',TOUCH);
 const PERF=(()=>{
   if(!TOUCH)return {name:'desktop',pixelCap:1.5,shadowMap:2048,softShadow:true, shadowScale:1,   aa:true, decor:1.4};
   const phone=Math.min(innerWidth,innerHeight)<600;
@@ -1751,14 +1819,11 @@ const Weather={
      au paysage au lieu d'etre tire au hasard tout seul. */
   pickForRoute(seed,sEnd){
     const r=mulberry32((seed>>>0)*7919+13);
-    let hum=0,n=0;
-    for(let x=0;x<(sEnd||2000);x+=200){
-      const w=biomeAt(x);
-      hum+=w.city*0.9+w.suburb*0.7+w.hills*1.0+w.country*0.55+w.savanna*0.15;
-      n++;
-    }
-    hum/=Math.max(1,n);                       // 0.15 (savane) a 1 (collines)
-    const p=0.07+0.30*hum;                    // ~11 % en savane, ~37 % en collines
+    // L'humidite vient du paysage de la route. Avant, elle etait moyennee sur
+    // les regions traversees — un calcul qui n'a plus d'objet maintenant qu'une
+    // route a un seul paysage, et qui ignorait la foret.
+    const hum=paysage.humide;                 // 0,15 (savane) a 1 (foret)
+    const p=0.07+0.30*hum;                    // ~11 % en savane, ~37 % en foret
     this.rain=r()<p?(0.45+r()*0.55):0;
     if(scene&&scene.fog)applyMood(mood);        // recalcule depuis MOODS puis repose l'averse
     else this.apply();
@@ -2070,10 +2135,13 @@ const Birds={
 
 // Lampadaires + phares : s'allument quand la lumiere tombe.
 function syncLamps(){
+  if(carBeam)carBeam.material.opacity=lampGlow*0.55;
   for(const m of streetLamps)m.emissiveIntensity=0.25+lampGlow*2.9;
   for(const m of kccGlass)m.emissiveIntensity=0.04+lampGlow*1.05;    // dome illumine au crepuscule
   for(const o of carHeadlights){
-    const mm=o.material;if(mm&&mm.emissive)mm.emissiveIntensity=1.2+lampGlow*3.4;
+    // Base a 0 et non 1,2 : des phares qui brillent en plein midi se lisent
+    // comme un defaut. Ils s'allument avec la tombee du jour et la pluie.
+    const mm=o.material;if(mm&&mm.emissive)mm.emissiveIntensity=lampGlow*4.2;
   }
 }
 
@@ -2141,6 +2209,40 @@ async function gunzipB64(b64){
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return await new Response(stream).arrayBuffer();
 }
+/* Les modeles sont stockes avec des sommets QUANTIFIES (entiers plutot que
+   float32, extension KHR_mesh_quantization) : c'est deux fois moins d'octets a
+   telecharger, pour un ecart geometrique de l'ordre du dixieme de millimetre.
+
+   Mais le jeu CUIT ses geometries : bakedVariantParts() et cityGeometry()
+   appellent applyMatrix4(), qui reecrit les coordonnees transformees DANS le
+   tableau d'attributs. Sur un Int16Array, three.js tronque et deborde a
+   +/-32767 : les immeubles deviennent des dalles geantes. Le gain doit donc
+   rester sur le reseau, pas en memoire — on repasse en float des le chargement,
+   avant toute cuisson.
+
+   Les attributs « normalises » sont ramenes dans [-1,1] ou [0,1] ici meme,
+   puisque c'est le GPU qui s'en chargeait jusque-la. L'index, lui, est entier
+   par nature et n'est pas touche. */
+const DIV_NORM={Int8Array:127,Uint8Array:255,Int16Array:32767,Uint16Array:65535,
+  Int32Array:2147483647,Uint32Array:4294967295};
+function deQuantifierGeometrie(geo){
+  for(const nom in geo.attributes){
+    const a=geo.attributes[nom];
+    if(a.array instanceof Float32Array&&!a.normalized)continue;
+    // getX/getY/getZ/getW, et non a.array : un attribut quantifie est ENTRELACE
+    // (le pas est aligne sur 4 octets, donc un VEC3 de 6 octets porte 2 octets
+    // de remplissage). Lire le tableau brut melangerait les sommets.
+    const div=a.normalized?(DIV_NORM[a.array.constructor.name]||1):1;
+    const n=a.count,k=a.itemSize,out=new Float32Array(n*k);
+    const lire=[a.getX,a.getY,a.getZ,a.getW];
+    for(let i=0;i<n;i++)for(let c=0;c<k;c++){
+      const v=lire[c].call(a,i);
+      // Convention glTF : les types signes normalises saturent a -1.
+      out[i*k+c]=div===1?v:Math.max(-1,v/div);
+    }
+    geo.setAttribute(nom,new THREE.BufferAttribute(out,k,false));
+  }
+}
 async function loadModels(){
   if(typeof ASSETS_GZ==='undefined'||typeof THREE.GLTFLoader==='undefined')return;
   const loader=new THREE.GLTFLoader();
@@ -2156,6 +2258,7 @@ async function loadModels(){
       // geometries/materiaux des modeles : partages (clones/instances) -> jamais
       // les disposer lors du recyclage d'un monde ou d'un vehicule.
       gltf.scene.traverse(o=>{
+        if(o.geometry)deQuantifierGeometrie(o.geometry);
         if(o.geometry)o.geometry.userData.keep=true;
         if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.userData.keep=true);
       });
@@ -2409,14 +2512,139 @@ function buildKitVehicle(spec){
   carBody.traverse(o=>{if(o.isMesh&&!/wheel/i.test(o.name||'')&&
     !/wheel/i.test((o.parent&&o.parent.name)||''))bodyBox.expandByObject(o);});
   if(!bodyBox.isEmpty())attachDecals(bodyBox);
+  // APRES la boite de carrosserie, jamais avant : des feux ajoutes plus tot
+  // gonflaient cette boite et decollaient la plaque et le badge L du vehicule.
+  if(!bodyBox.isEmpty())attachLights(bodyBox);
   finishVehicle(spec.shadow?spec.shadow[0]:1.9,spec.shadow?spec.shadow[1]:3.4);
 }
 
+/* Feux avant et arriere des vehicules du kit.
+
+   Le kit Kenney ne modelise aucun feu : la nuit, la voiture restait noire
+   alors que lampadaires et vitrines s'allumaient. On en pose donc quatre, aux
+   dimensions deduites de la carrosserie plutot qu'ecrites en dur, pour qu'ils
+   tombent juste sur une berline comme sur un van.
+
+   Ils sont volontairement ENFONCES de 3 cm dans la tole : la face avant d'un
+   modele low-poly n'est pas plane, et un feu pose exactement au ras flotterait
+   devant le capot des que la carrosserie s'incurve.                          */
+function attachLights(box){
+  const larg=box.max.x-box.min.x, haut=box.max.y-box.min.y;
+  const yF=box.min.y+haut*0.40;          // hauteur de phare, fraction de la carrosserie
+  const dx=larg*0.31;
+  const ENF=0.03;                        // enfoncement dans la tole
+
+  const matAv=new THREE.MeshStandardMaterial({color:0xFFF6DF,emissive:0xFFE3A8,
+    emissiveIntensity:0,roughness:0.3});
+  const geoAv=new THREE.BoxGeometry(larg*0.17,haut*0.11,0.05);
+  for(const sx of[-1,1]){
+    const f=new THREE.Mesh(geoAv,matAv);
+    f.position.set(sx*dx,yF,box.max.z-ENF);
+    carBody.add(f);
+  }
+  carHeadlights=[{material:matAv}];      // syncLamps() pilote l'intensite
+
+  carTailMat=new THREE.MeshStandardMaterial({color:0x7A1710,emissive:0xFF2A18,
+    emissiveIntensity:0.7,roughness:0.4});
+  const geoAr=new THREE.BoxGeometry(larg*0.15,haut*0.09,0.05);
+  for(const sx of[-1,1]){
+    const f=new THREE.Mesh(geoAr,carTailMat);
+    f.position.set(sx*dx,box.min.y+haut*0.44,box.min.z+ENF);
+    carBody.add(f);
+  }
+}
+
+/* Faisceau des phares : la nappe de lumiere posee sur la chaussee.
+
+   La camera suit la voiture par l'arriere, donc le joueur ne voit JAMAIS les
+   optiques avant. Ce qui dit « phares allumes », c'est la route eclairee
+   devant le capot — c'est donc cela qu'il faut rendre.
+
+   Un simple plan en melange additif, et non une vraie lumiere : un SpotLight
+   recalculerait l'eclairage de toute la scene a chaque image pour un resultat
+   a peine different sur un rendu low-poly.                                    */
+let carBeam=null;
+const BEAM_SEG=14;                      // segments du ruban : assez pour suivre une cote
+const BEAM_PORTEE=30;                   // metres eclaires devant le capot
+
+/** Repose le ruban de lumiere sur la route, devant la voiture. */
+function majFaisceau(s0,lat0){
+  if(!carBeam||!track)return;
+  if(carBeam.material.opacity<=0.001){carBeam.visible=false;return;}
+  carBeam.visible=true;
+  const pos=carBeam.geometry.attributes.position.array;
+  for(let i=0;i<=BEAM_SEG;i++){
+    const t=i/BEAM_SEG;
+    const s=s0+2.0+t*BEAM_PORTEE;
+    const demi=1.15+2.7*t;              // le faisceau s'ouvre avec la distance
+    for(let k=0;k<2;k++){
+      const q=track.point(s,lat0+(k?demi:-demi),tmpV);
+      const o=(i*2+k)*3;
+      pos[o]=q.x;pos[o+1]=q.y+0.06;pos[o+2]=q.z;
+    }
+  }
+  carBeam.geometry.attributes.position.needsUpdate=true;
+}
+function faisceauTexture(){
+  if(_beamTex)return _beamTex;
+  const W=96,H=192;
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  const img=x.createImageData(W,H);
+  // Deux lobes, un par phare, qui s'ecartent et s'elargissent vers l'avant.
+  // La ligne v=0 de la texture tombe du cote du capot : t=0 y vaut donc le
+  // bord proche. La decroissance est lente (puissance 1,6) — en carre, la
+  // nappe s'arretait net a cinq metres et ressemblait a une flaque.
+  for(let j=0;j<H;j++){
+    const t=j/(H-1);                     // 0 = capot, 1 = portee maximale
+    const larg=0.085+0.20*t;             // ouverture du lobe
+    const ecart=0.17+0.09*t;             // ecartement des deux phares
+    const inten=Math.pow(1-t,1.6)*0.92;
+    for(let i=0;i<W;i++){
+      const u=i/(W-1)-0.5;
+      const a=inten*(Math.exp(-Math.pow((u-ecart)/larg,2)*0.9)
+                    +Math.exp(-Math.pow((u+ecart)/larg,2)*0.9));
+      const k=((H-1-j)*W+i)*4;
+      img.data[k]=255;img.data[k+1]=242;img.data[k+2]=208;
+      img.data[k+3]=Math.min(255,Math.round(a*255));
+    }
+  }
+  x.putImageData(img,0,0);
+  _beamTex=new THREE.CanvasTexture(c);
+  return _beamTex;
+}
+let _beamTex=null;
 function finishVehicle(shadowW,shadowL){
   const blob=new THREE.Mesh(new THREE.PlaneGeometry(shadowW||2.4,shadowL||4.3),
     new THREE.MeshBasicMaterial({map:blobTexture(),transparent:true,opacity:0.46,depthWrite:false}));
   blob.rotation.x=-Math.PI/2;blob.position.y=0.02;blob.renderOrder=1;
   carGroup.add(blob);
+  // Le faisceau est un RUBAN qui epouse la chaussee, et non un plan accroche
+  // a la voiture : un plan reste horizontal dans le repere du vehicule alors
+  // que la route monte et descend, si bien qu'il s'enterrait sous le bitume
+  // des la premiere cote. On le reconstruit a chaque image, comme les bandes
+  // de la route — une vingtaine de sommets, le cout est nul.
+  const g=new THREE.BufferGeometry();
+  const pos=new Float32Array((BEAM_SEG+1)*2*3), uv=new Float32Array((BEAM_SEG+1)*2*2);
+  const idx=[];
+  for(let i=0;i<BEAM_SEG;i++){
+    const a=i*2;idx.push(a,a+1,a+2, a+1,a+3,a+2);
+  }
+  for(let i=0;i<=BEAM_SEG;i++){
+    const v=i/BEAM_SEG;
+    uv[(i*2)*2]=0;uv[(i*2)*2+1]=v;
+    uv[(i*2+1)*2]=1;uv[(i*2+1)*2+1]=v;
+  }
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  g.setIndex(idx);
+  carBeam=new THREE.Mesh(g,
+    new THREE.MeshBasicMaterial({map:faisceauTexture(),transparent:true,opacity:0,
+      depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide}));
+  carBeam.frustumCulled=false;          // ses sommets bougent, la boite serait fausse
+  carBeam.renderOrder=2;
+  scene.add(carBeam);                   // en coordonnees MONDE, pas celles de la voiture
+  syncLamps();
   scene.add(carGroup);
   applyCarConfig();
 }
@@ -2756,7 +2984,10 @@ function buildWorld(rt){
   worldGroup=new THREE.Group();scene.add(worldGroup);
   lodChunks=[];                                                     // les troncons de l'ancien monde sont detruits
   route=rt;track=makeTrack(rt.seed,rt.questions.length);
-  _biomeOff=(rt.seed*137)%(SEG_LEN*BIOME_SEQ.length);   // chaque route traverse les regions dans un ordre decale
+  // Le paysage decoule du NUMERO de route, pas de la graine : la progression
+  // reste entierement celle du jeu, on ne fait qu'habiller chaque etape.
+  paysage=paysagePourRoute(rt.n!=null?rt.n:1);
+  _biomeOff=((rt.seed*137)%6283)/1000;                  // phase de la respiration interne
   gantryPanels=[];actors=[];
   const rnd=mulberry32(rt.seed*31+7);
 
@@ -2770,10 +3001,10 @@ function buildWorld(rt){
   reserveStageZones(rt);                                            // 0) reserve jonctions/rond-point/ecole (evite arbres sur la route)
   if(CITY_MODELS.some(k=>MODELS[k]))buildBuildingsGLB(rnd);else buildBuildings(rnd);  // 1) batiments (definissent les zones)
   buildVillages(rnd);                                              // pavillons/fermes selon la region
-  if(MODELS.tree_palm||MODELS.tree_round)buildTreesGLB(rnd);else buildTrees(rnd);  // 2) arbres (evitent batiments/route)
+  if(MODELS.nt_tree_oak||MODELS.nt_palm)buildTreesGLB(rnd);else buildTrees(rnd);  // 2) arbres (evitent batiments/route)
   buildNatureProps(rnd);                                           // vegetation, rochers, cultures
   buildAnimalsGLB(rnd);                                             // 3) animaux (evitent tout, zone nature)
-  if(MODELS.grass)buildGrassGLB(rnd);                               // 4) herbe (hors batiments/route)
+  if(MODELS.nt_grass)buildGrassGLB(rnd);                               // 4) herbe (hors batiments/route)
   buildRoadsideTrees(rt);                                           // eucalyptus, acacias, feuillus
   buildStreetlights();
   buildTerrain(rt);                                                 // collines continues (ex-« boules »)
@@ -2785,7 +3016,15 @@ function buildWorld(rt){
 }
 function buildStreetlights(){
   // slim lamp posts with warm emissive heads, alternating sides
-  const n=Math.ceil(track.sEnd/58);
+  // Le pas est calcule UNE fois et sert a la fois a dimensionner les tampons
+  // d'instances et a parcourir la route. Les deux etaient desynchronises :
+  // l'allocation valait ceil(sEnd/58) alors que la boucle avance de
+  // 58/PERF.decor, soit 1,4x plus souvent sur ordinateur. count depassait donc
+  // l'allocation (70 contre 51 mesure), WebGL lisait hors des bornes et
+  // signalait « Vertex buffer is not big enough » a chaque image.
+  const pas=58/PERF.decor;
+  const s0=60, s1=track.sEnd-20;
+  const n=Math.max(0,Math.ceil((s1-s0)/pas))+1;   // +1 : la borne s0 compte aussi
   const poleGeo=new THREE.CylinderGeometry(0.09,0.11,5.4,6);
   const armGeo=new THREE.BoxGeometry(0.09,0.09,1.5);
   const headGeo=new THREE.BoxGeometry(0.5,0.22,0.34);
@@ -2798,7 +3037,7 @@ function buildStreetlights(){
   const lamps=new THREE.InstancedMesh(new THREE.BoxGeometry(0.44,0.06,0.28),lampMat,n);
   poles.castShadow=true;
   let k=0;
-  for(let s=60;s<track.sEnd-20;s+=58/PERF.decor){
+  for(let s=s0;s<s1;s+=pas){
     const side=(k%2)?1:-1;
     const hw=halfWidthAt(track,route,s);
     const r=track.right(s,tmpV2).clone();
@@ -2902,7 +3141,10 @@ function buildRoadRibbons(){
   tmpM.makeScale(0,0,0);
   for(let i=pn;i<postN;i++){posts.setMatrixAt(i,tmpM);caps.setMatrixAt(i,tmpM);}
   posts.instanceMatrix.needsUpdate=caps.instanceMatrix.needsUpdate=true;
-  const grassTex=noiseTexture('#548846',7,128,16,0.035,7);
+  // L'herbe portait une couleur unique pour tout le jeu. C'est elle qu'on voit
+  // le plus : elle borde la route sur toute sa longueur, donc c'est le levier
+  // le plus efficace pour donner son caractere a un paysage.
+  const grassTex=noiseTexture(paysage.herbe,7,128,16,0.035,7);
   const grassMat=new THREE.MeshStandardMaterial({color:0xffffff,map:grassTex,roughness:1});
   const grassL=new THREE.Mesh(
     ribbonGeometry(-40,sE,8,s=>{const hw=halfWidthAt(track,route,s);return[-hw-36,-hw-1.6,-0.35];}),grassMat);
@@ -3027,7 +3269,7 @@ function buildGantries(rt){
     for(let l=0;l<q.lanes;l++){
       const canvas=makePanelTexture();
       drawPanel(canvas,String.fromCharCode(65+l),q.opts[l][LANG],null);
-      const tex=new THREE.CanvasTexture(canvas);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
+      const tex=new THREE.CanvasTexture(canvas);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=renderer?renderer.capabilities.getMaxAnisotropy():8;
       const m=new THREE.Mesh(new THREE.PlaneGeometry(3.05,1.55),
         new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:0}));
       m.position.copy(base).addScaledVector(r,laneOffset(l,q.lanes));
@@ -3059,7 +3301,7 @@ function buildRoadsideSigns(rt){
 // On s'ecarte des portiques pour ne jamais se confondre avec une question.
 function buildKeepRightSigns(rt){
   const tex=new THREE.CanvasTexture(keepRightCanvas());
-  tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
+  tex.encoding=THREE.sRGBEncoding;tex.anisotropy=renderer?renderer.capabilities.getMaxAnisotropy():8;
   const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide});
   const postMat=new THREE.MeshStandardMaterial({color:0x8A8F94,roughness:0.5,metalness:0.5});
   const postGeo=new THREE.CylinderGeometry(0.055,0.055,2.6,8);
@@ -3081,7 +3323,11 @@ function addSign(key,s,lat){
     new THREE.MeshStandardMaterial({color:0x8A8F94,roughness:0.5,metalness:0.5}));
   const p=track.point(s,lat,tmpV).clone();
   post.position.copy(p);post.position.y+=1.2;post.castShadow=true;
+  // Anisotropie au maximum de la carte : un panneau vu de loin et de biais est
+  // le cas le plus defavorable pour un filtrage lineaire. Elle n'etait pas
+  // reglee ici (donc 1), alors que les portiques l'avaient a 4.
   const tex=new THREE.CanvasTexture(signCanvas(key));tex.encoding=THREE.sRGBEncoding;
+  tex.anisotropy=renderer?renderer.capabilities.getMaxAnisotropy():8;
   const head=new THREE.Mesh(new THREE.PlaneGeometry(0.85,0.85),
     new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
   head.position.copy(p);head.position.y+=2.5;
@@ -3113,33 +3359,85 @@ function occFree(x,z,r,pad){pad=pad||0;
   return true;}
 // urbanisation le long de la route : 0 = campagne/nature, 1 = ville dense.
 /* ------------------------------- BIOMES ---------------------------------
-   Le parcours traverse des regions successives du Rwanda. Chaque segment dure
-   ~400 m et se fond dans le suivant sur ~130 m : on ne passe jamais d'une tour
-   de Kigali a la savane sans transition. Les constructeurs de decor lisent ces
-   poids pour choisir batiments, vegetation, betail et proportion de vide.     */
-const BIOMES=['city','suburb','country','hills','savanna'];
-// Enchainement type : ville -> peripherie -> campagne -> collines -> savane -> ...
-const BIOME_SEQ=['city','suburb','country','hills','country','savanna',
-                 'country','suburb','city','suburb','savanna','hills'];
-const SEG_LEN=400, SEG_FADE=190;   // fondu long : les regions se lient au lieu de se succeder
-let _biomeOff=0;                                   // decale la sequence selon la route
+   UNE ROUTE = UN PAYSAGE. Auparavant chaque parcours traversait les cinq
+   regions a la suite : on quittait Kigali pour la savane puis les collines en
+   trois kilometres, et aucune route n'avait d'identite propre. Desormais
+   chaque route recoit un biome dominant, et c'est lui qu'on reconnait en
+   arrivant.
+
+   Le biome n'est jamais pur pour autant : une seconde region, choisie pour
+   rester credible a cote de la premiere, revient et s'efface lentement le long
+   du parcours. C'est elle qui evite l'uniformite — une campagne sans le
+   moindre hameau, ou une ville sans le moindre arbre, se lit comme une erreur.
+
+   Les poids renvoyes par biomeAt() gardent exactement la meme forme qu'avant :
+   tous les constructeurs de decor continuent de les lire sans rien changer. */
+const BIOMES=['city','suburb','country','hills','savanna','forest'];
+
+/* Les cinq paysages du jeu. `dom` et `sec` sont des POIDS de region, pas des
+   modeles : c'est ainsi que les constructeurs existants savent quoi poser.
+     herbe     couleur du ruban d'herbe le long de la route
+     arbres    nombre d'arbres poses le long de la route
+     especes   ponderation par essence : palm / round / pine
+     relief    amplitude du terrain : 0,58 en ville, 1,95 en montagne
+     humide    0 = sec (savane) .. 1 = humide (foret) ; pilote la pluie      */
+const PAYSAGES=[
+  {id:'countryside', nom:'Campagne',  dom:'country', sec:'suburb',  secW:0.30,
+   herbe:'#5E9449', feuillage:[1.00,1.00,0.98], relief:1.00, arbres:112, especes:{palm:0.5,round:1.0,pine:0.35}, humide:0.55},
+  {id:'savanna',     nom:'Savane',    dom:'savanna', sec:'country', secW:0.14,
+   herbe:'#B5A152', feuillage:[1.14,1.02,0.78], relief:0.72, arbres:62,  especes:{palm:1.0,round:0.5,pine:0.05}, humide:0.15},
+  {id:'forest',      nom:'Foret',     dom:'forest',  sec:'hills',   secW:0.20,
+   herbe:'#3C6B33', feuillage:[0.70,0.92,0.68], relief:1.05, arbres:240, especes:{palm:0.9,round:1.0,pine:0.8},  humide:1.0},
+  {id:'mountains',   nom:'Montagnes', dom:'hills',   sec:'forest',  secW:0.24,
+   herbe:'#4E8450', feuillage:[0.86,0.96,0.90], relief:1.95, arbres:96,  especes:{palm:0.2,round:0.7,pine:1.0},  humide:0.85},
+  {id:'city',        nom:'Ville',     dom:'city',    sec:'suburb',  secW:0.34,
+   herbe:'#6FA355', feuillage:[0.96,1.00,0.94], relief:0.58, arbres:58,  especes:{palm:1.0,round:0.6,pine:0.15}, humide:0.75},
+];
+/* Teinte du relief, DEDUITE de la couleur d'herbe du paysage.
+
+   Les collines et le talus du bord de route se lisaient comme deux decors
+   differents : le talus vert vif, les collines gris-bleu pale, avec une
+   frontiere nette qui ressemblait a un rectangle pose sur le paysage. En
+   derivant la teinte du relief de la meme couleur que l'herbe, les deux
+   appartiennent enfin au meme pays.
+
+   Le rapport est pris par rapport a la campagne, dont le rendu etait deja
+   regle : elle vaut donc exactement 1 et ne bouge pas.                       */
+const SOL_REF=[0x5E/255,0x94/255,0x49/255];
+function teinteSol(p){
+  if(p._teinte)return p._teinte;
+  const c=new THREE.Color(p.herbe);
+  const r=[c.r/SOL_REF[0],c.g/SOL_REF[1],c.b/SOL_REF[2]];
+  // Plafonne : un rapport brut ferait virer la savane au rouge pur.
+  p._teinte=r.map(v=>clamp(v,0.55,1.45));
+  return p._teinte;
+}
+let paysage=PAYSAGES[0];           // paysage de la route en cours
+let _biomeOff=0;                   // phase de la variation interne
+
+/** Paysage d'une route. Les cinq se suivent, puis se repetent avec une
+    variation de phase : la 6e route est une campagne, mais pas LA meme. */
+function paysagePourRoute(n){
+  return PAYSAGES[(((n|0)-1)%PAYSAGES.length+PAYSAGES.length)%PAYSAGES.length];
+}
+
 function biomeAt(s){
-  const w={city:0,suburb:0,country:0,hills:0,savanna:0};
-  const x=(s+_biomeOff)/SEG_LEN;
-  const i=Math.floor(x), f=x-i;
-  const cur=BIOME_SEQ[((i%BIOME_SEQ.length)+BIOME_SEQ.length)%BIOME_SEQ.length];
-  const nxt=BIOME_SEQ[(((i+1)%BIOME_SEQ.length)+BIOME_SEQ.length)%BIOME_SEQ.length];
-  const fade=SEG_FADE/SEG_LEN;
-  const t=f>1-fade?smoothstep(1-fade,1,f):0;       // fondu vers le segment suivant
-  w[cur]+=1-t; w[nxt]+=t;
+  const w={city:0,suburb:0,country:0,hills:0,savanna:0,forest:0};
+  const p=paysage;
+  // Respiration lente : deux sinus de periodes premieres entre elles, pour que
+  // le motif ne se repete pas visiblement sur la longueur d'une route.
+  const v=0.5+0.5*Math.sin(s*0.0017+_biomeOff)*0.7+0.15*Math.sin(s*0.0043+_biomeOff*1.7);
+  const sec=p.secW*clamp(v,0,1);
+  w[p.dom]+=1-sec;
+  w[p.sec]+=sec;
   return w;
 }
 /** Poids d'un biome donne a l'abscisse s (0..1). */
 function bw(s,name){return biomeAt(s)[name]||0;}
 /** Densite urbaine : conservee pour tout le code existant (ville + peripherie). */
 function urbanization(s){const w=biomeAt(s);return clamp(w.city+w.suburb*0.5,0,1);}
-/** Degre de nature ouverte : campagne, collines, savane. */
-function wildness(s){const w=biomeAt(s);return clamp(w.country+w.hills+w.savanna,0,1);}
+/** Degre de nature ouverte : campagne, collines, savane, foret. */
+function wildness(s){const w=biomeAt(s);return clamp(w.country+w.hills+w.savanna+w.forest,0,1);}
 const GRASS_MAX=32;                        // les rubans d'herbe s'arretent a ~hw+34
 
 /* ========================= SYSTEME DE TUILES ============================
@@ -3269,7 +3567,11 @@ function buildBuildingsGLB(rnd){
   for(let s=48;s<track.sEnd-55;s+=18+rnd()*16){
     const urb=urbanization(s);
     for(const side of[-1,1]){
-      if(rnd()>0.10+urb*0.72)continue;             // densite ~ ville
+      // Densite liee a la REGION, sans plancher. Le 0,10 de base posait des
+      // immeubles partout, y compris en pleine savane et en foret : un
+      // batiment de bureaux au milieu des acacias ruinait le paysage.
+      const w2=biomeAt(s);
+      if(rnd()>urb*0.80+0.05*w2.country)continue;
       const pool=rnd()<urb*0.55?tours:bas;         // les tours au centre-ville
       const key=pool[Math.floor(rnd()*pool.length)];
       if(!MODELS[key])continue;
@@ -3341,21 +3643,40 @@ let _treeVariants=null;
 function getTreeVariants(){
   if(_treeVariants)return _treeVariants;
   const out=[];
-  const add=(model,scale,weight,kind)=>{
-    if(!model)return;
-    let nodes=model.scene.children;
-    if(nodes.length===1&&nodes[0].children.length)nodes=nodes[0].children;  // deballe le RootNode
-    nodes.forEach(n=>{
-      const parts=bakedVariantParts(n);if(!parts.length)return;
-      const box=new THREE.Box3();                                // rayon reel de la houppe (geometrie cuite)
-      parts.forEach(p=>{p.geo.computeBoundingBox();box.union(p.geo.boundingBox);});
-      const footprintR=Math.max(box.max.x-box.min.x,box.max.z-box.min.z)/2;
-      out.push({parts,scale,weight,kind,footprintR});
-    });
+  // kitParts() et non bakedVariantParts() : c'est kitParts qui corrige le kit
+  // nature, exporte en metal pur et en turquoise. Les arbres de bord de route
+  // l'ignoraient et sortaient donc vert d'eau a cote des buissons du meme kit,
+  // qui eux etaient corrects.
+  const add=(cle,scale,weight,kind)=>{
+    if(!MODELS[cle])return;
+    const parts=kitParts(cle);
+    if(!parts.length)return;
+    const box=new THREE.Box3();                                // rayon reel de la houppe
+    parts.forEach(p=>{p.geo.computeBoundingBox();box.union(p.geo.boundingBox);});
+    const footprintR=Math.max(box.max.x-box.min.x,box.max.z-box.min.z)/2;
+    out.push({parts,scale,weight,kind,footprintR});
   };
-  add(MODELS.tree_palm,1.0,1.0,'palm');    // principal, leger
-  add(MODELS.tree_round,1.0,0.50,'round'); // feuillus : presence marquee
-  add(MODELS.tree_pine,7.0,0.40,'pine');   // ~0.8m d'origine -> x7
+  /* Toutes les essences viennent desormais du MEME kit (Kenney nature).
+
+     Avant, les arbres de bord de route sortaient de trois fichiers separes,
+     chacun avec sa propre texture : ils ne s'accordaient ni entre eux ni avec
+     les buissons et rochers du kit, et le seul `tree_round` pesait 562 Ko
+     compresses — dix fois tout le kit nature reuni. Un atlas unique rend la
+     coherence automatique, et les sept essences du kit en offrent plus que
+     les trois d'avant.
+
+     Les `kind` sont conserves ('palm' / 'round' / 'pine') pour que la table
+     des paysages continue de fonctionner sans changement :
+       palm  = port en parasol, savane et bord de mer
+       round = feuillus, campagne et foret
+       pine  = arbres eleves et elances, altitude                            */
+  add('nt_palm',         7.0,1.00,'palm');
+  add('nt_tree_plateau', 6.5,0.70,'palm');   // acacia au port etale
+  add('nt_tree_oak',     7.0,1.00,'round');
+  add('nt_tree_fat',     7.5,0.80,'round');
+  add('nt_tree_def',     7.0,0.70,'round');
+  add('nt_tree_tall',    8.0,1.00,'pine');
+  add('nt_tree_thin',    7.5,0.75,'pine');
   _treeVariants=out;return out;
 }
 // --- ARBRES : palmiers legers (principal) + ronds/pins rares (accents) ---
@@ -3405,9 +3726,29 @@ function kitRadius(key,sc){
   parts.forEach(p=>{p.geo.computeBoundingBox();b.union(p.geo.boundingBox);});
   return Math.max(b.max.x-b.min.x,b.max.z-b.min.z)*0.5*sc;
 }
+/* Teinte du feuillage selon le paysage. Les materiaux du kit sont mis en
+   cache et partages entre les routes : on garde donc la couleur d'origine dans
+   userData et on la reteinte a chaque construction de monde, au lieu de la
+   multiplier encore et encore.
+
+   Restreint aux modeles `nt_` : les memes fonctions servent au garage et aux
+   maisons, qui n'ont aucune raison de verdir parce qu'on roule en foret.      */
+function teinterFeuillage(parts){
+  const t=paysage.feuillage;
+  if(!t)return;
+  parts.forEach(p=>{
+    (Array.isArray(p.mat)?p.mat:[p.mat]).forEach(mm=>{
+      if(!mm||!mm.color)return;
+      if(mm.userData.colBase===undefined)mm.userData.colBase=mm.color.getHex();
+      const b=_c1.setHex(mm.userData.colBase);
+      mm.color.setRGB(clamp(b.r*t[0],0,1),clamp(b.g*t[1],0,1),clamp(b.b*t[2],0,1));
+    });
+  });
+}
 function placeKit(key,items,mat){
   const parts=kitParts(key);
   if(!parts.length||!items.length)return;
+  if(!mat&&key.indexOf('nt_')===0)teinterFeuillage(parts);
   parts.forEach(p=>{
     const im=new THREE.InstancedMesh(p.geo,mat||p.mat,items.length);
     im.castShadow=true;im.count=items.length;
@@ -3431,7 +3772,7 @@ function buildVillages(rnd){
   for(let s=60;s<track.sEnd-70;s+=26+rnd()*30){
     const w=biomeAt(s);
     // densite : forte en peripherie, moyenne en campagne, rare en savane/collines
-    const dens=w.suburb*0.85+w.country*0.42+w.hills*0.12+w.savanna*0.05;
+    const dens=w.suburb*0.85+w.country*0.42+w.hills*0.12+w.savanna*0.05+w.forest*0.03;
     if(rnd()>dens)continue;
     for(const side of[-1,1]){
       if(rnd()>0.55)continue;
@@ -3483,10 +3824,14 @@ function buildVillages(rnd){
 /** Vegetation, rochers et cultures propres a chaque region. */
 function buildNatureProps(rnd){
   const bag={};
-  const add=(k,it)=>{if(MODELS[k])(bag[k]=bag[k]||[]).push(it);};
-  for(let s=25;s<track.sEnd-30;s+=7+rnd()*9){
+  // `s` sert au decoupage en troncons : sans elle, tout le semis formerait un
+  // seul InstancedMesh dessine a chaque image, d'un bout a l'autre du parcours.
+  let _sCour=0;
+  const add=(k,it)=>{if(MODELS[k]){it.s=_sCour;(bag[k]=bag[k]||[]).push(it);}};
+  for(let s=25;s<track.sEnd-30;s+=(7+rnd()*9)*(1-0.55*bw(s,'forest'))){
+    _sCour=s;
     const w=biomeAt(s);
-    const wild=w.country+w.hills+w.savanna;
+    const wild=w.country+w.hills+w.savanna+w.forest;
     if(wild<0.12)continue;                            // rien de champetre en pleine ville
     const side=rnd()<0.5?1:-1;
     const lat=side*(halfWidthAt(track,route,s)+2.2+rnd()*13);
@@ -3494,6 +3839,32 @@ function buildNatureProps(rnd){
     const pt=track.point(s,lat,tmpV);
     const y=groundY(s),yaw=rnd()*6.28;
     const roll=rnd();
+    // Arbres de moyen plan, tires du kit nature. Ils ne remplacent pas les
+    // grands arbres de buildTreesGLB : ceux-la bordent la route, ceux-ci
+    // remplissent l'arriere-plan proche. Ils sont dix a cinquante fois plus
+    // legers, donc c'est eux qui donnent sa profondeur a la foret sans faire
+    // exploser le nombre de triangles.
+    const pArbre=0.66*w.forest+0.16*w.hills+0.10*w.country+0.03*w.savanna;
+    if(roll<pArbre){
+      // Essences par region : resineux en altitude, feuillus en foret, et en
+      // savane les seuls arbres au port etale du kit.
+      let k;
+      if(w.savanna>0.4)      k=rnd()<0.7?'nt_tree_plateau':'nt_palm';
+      else if(w.hills>0.4)   k=rnd()<0.5?'nt_tree_tall':(rnd()<0.6?'nt_tree_thin':'nt_tree_def');
+      else if(w.forest>0.4)  k=['nt_tree_oak','nt_tree_fat','nt_tree_def','nt_tree_tall'][Math.floor(rnd()*4)];
+      else                   k=rnd()<0.5?'nt_tree_oak':'nt_tree_def';
+      const sc=(5.5+rnd()*4)*(w.forest>0.4?1.1:1);
+      const rad=sc*0.22;
+      // La route reste degagee : l'ecart au bord tient compte de la houppe.
+      const lat2=side*(halfWidthAt(track,route,s)+2.8+rad+rnd()*11);
+      if(Math.abs(lat2)+rad>GRASS_MAX)continue;
+      const q=track.point(s,lat2,tmpV2);
+      if(occFree(q.x,q.z,rad,0.4)){
+        add(k,{x:q.x,y,z:q.z,yaw,sc});
+        occAdd(q.x,q.z,rad);
+      }
+      continue;
+    }
     // choix pondere par la region dominante
     if(roll<0.30*w.country){                          // champs cultives
       const k=rnd()<0.5?'nt_corn':'nt_wheat';
@@ -3506,11 +3877,13 @@ function buildNatureProps(rnd){
       const k=['nt_rock_l','nt_rock_s','nt_rock_tall','nt_stone'][Math.floor(rnd()*4)];
       const sc=1.4+rnd()*1.6;
       if(occFree(pt.x,pt.z,sc*0.6,0.3)){add(k,{x:pt.x,y,z:pt.z,yaw,sc});occAdd(pt.x,pt.z,sc*0.5);}
-    }else if(roll<0.62){                              // buissons et herbes hautes
+    }else if(roll<0.62+0.22*w.forest){                // buissons et herbes hautes
+      // En foret le sous-bois est le decor principal : buissons plus gros,
+      // plus serres, et des feuillages hauts qui ferment le paysage.
       const k=w.savanna>0.4?(rnd()<0.5?'nt_grass':'nt_grass_leaf')
                            :(rnd()<0.5?'nt_bush':'nt_bush_l');
-      add(k,{x:pt.x,y,z:pt.z,yaw,sc:1.6+rnd()*1.4});
-    }else if(roll<0.72){                              // bois mort, souches
+      add(k,{x:pt.x,y,z:pt.z,yaw,sc:(1.6+rnd()*1.4)*(1+0.45*w.forest)});
+    }else if(roll<0.72+0.10*w.forest){                // bois mort, souches
       const k=rnd()<0.5?'nt_log':'nt_stump';
       if(occFree(pt.x,pt.z,0.8,0.2))add(k,{x:pt.x,y,z:pt.z,yaw,sc:1.6+rnd()*0.9});
     }else{                                            // couvert vegetal bas
@@ -3518,14 +3891,35 @@ function buildNatureProps(rnd){
       add(k,{x:pt.x,y,z:pt.z,yaw,sc:1.5+rnd()*1.1});
     }
   }
-  Object.keys(bag).forEach(k=>placeKit(k,bag[k]));
+  // Masquage par distance : seuls les troncons proches sont dessines. C'est ce
+  // qui rend une foret dense tenable — on peut semer un millier de buissons et
+  // d'arbres sans en afficher plus d'une centaine a la fois.
+  Object.keys(bag).forEach(k=>placeKitChunked(k,bag[k],null,230,NO_SHADOW,180));
 }
 function buildTreesGLB(rnd){
   treeSway=[];treeMeshes=[];
   const variants=getTreeVariants();
   if(!variants.length){buildTrees(rnd);return;}
-  const nT=124,kindCap={round:40,pine:14},kindUsed={palm:0,round:0,pine:0};
-  const totW=variants.reduce((a,v)=>a+v.weight,0);
+  // Les grands arbres du bord de route echappaient a la teinte du paysage :
+  // seul le kit nature passait par placeKit(). Resultat, une foret au feuillage
+  // aussi clair qu'une campagne. Ils sont mis en cache comme le reste, donc le
+  // meme mecanisme de couleur d'origine s'applique.
+  variants.forEach(v=>teinterFeuillage(v.parts));
+  // Nombre d'arbres et melange d'essences viennent du paysage : c'est ce qui
+  // separe une savane clairsemee de palmiers d'une foret fermee de pins et de
+  // feuillus. Les plafonds par essence montent avec la densite, sinon une
+  // foret de 188 arbres resterait plafonnee a 40 feuillus et 14 pins.
+  // On ne multiplie PAS par PERF.decor : un ordinateur passerait a 263 arbres
+  // en foret, dont des feuillus a 12 000 triangles piece. Le compte du paysage
+  // est le plafond, et seuls les petits appareils descendent en dessous.
+  const nT=Math.round(paysage.arbres*(PERF.name==='phone'?0.6:
+                                      PERF.name==='tablet'?0.8:1));
+  const ech=nT/124;
+  const kindCap={round:Math.round(40*ech*1.6),pine:Math.round(14*ech*2.2)};
+  const kindUsed={palm:0,round:0,pine:0};
+  // Poids = poids d'origine de la variante x preference du paysage.
+  const poids=variants.map(v=>v.weight*(paysage.especes[v.kind]!=null?paysage.especes[v.kind]:1));
+  const totW=poids.reduce((a,b)=>a+b,0);
   const shadowGeo=new THREE.PlaneGeometry(1,1);shadowGeo.rotateX(-Math.PI/2);
   const shadows=new THREE.InstancedMesh(shadowGeo,
     new THREE.MeshBasicMaterial({map:blobTexture(),transparent:true,opacity:0.14,depthWrite:false}),nT);
@@ -3535,7 +3929,7 @@ function buildTreesGLB(rnd){
   for(let i=0;i<nT;i++){
     let vi=0;                                                   // choix variante (respecte les caps)
     for(let tries=0;tries<10;tries++){
-      let r=rnd()*totW;vi=0;for(let j=0;j<variants.length;j++){r-=variants[j].weight;if(r<=0){vi=j;break;}}
+      let r=rnd()*totW;vi=0;for(let j=0;j<variants.length;j++){r-=poids[j];if(r<=0){vi=j;break;}}
       const kc=kindCap[variants[vi].kind];
       if(kc&&kindUsed[variants[vi].kind]>=kc)continue;break;}
     const v=variants[vi];
@@ -3603,7 +3997,7 @@ function buildTreesGLB(rnd){
 // la route c'etait le premier poste de la scene. Meme tronconnage que les
 // arbres, avec une portee courte (c'est un detail de sol).
 function buildGrassGLB(rnd){
-  const parts=meshPartsOf(MODELS.grass.scene);if(!parts.length)return;
+  const parts=meshPartsOf(MODELS.nt_grass.scene);if(!parts.length)return;
   const CLUMPS=64,MAX=340;
   const placements=[];
   for(let c=0;c<CLUMPS&&placements.length<MAX;c++){
@@ -3911,11 +4305,15 @@ function makeTerrainHeight(rt){
     const edge=halfWidthAt(track,route,clamp(s,0,sMax))+40;
     const p=track.point(s,lat,_tp);
     const x=p.x,z=p.z;
+    // Amplitude propre au paysage : la ville s'etale dans une cuvette, la
+    // montagne se dresse. Le relief etait le meme partout, si bien qu'une
+    // route de montagne ressemblait a une route de campagne.
+    const amp=paysage.relief||1;
     // collines rondes et serrees, typiques du Rwanda
     const hill=Math.pow(N(x/260,z/260,4),1.35);
-    let h=smoothstep(edge,edge+95,a)*(6+92*hill)*(0.55+0.45*smoothstep(edge,edge+380,a));
+    let h=smoothstep(edge,edge+95,a)*(6+92*hill)*(0.55+0.45*smoothstep(edge,edge+380,a))*amp;
     // cretes lointaines : plus hautes, plus larges
-    h+=smoothstep(460,1050,a)*(50+150*N(x/620+40,z/620-11,3));
+    h+=smoothstep(460,1050,a)*(50+150*N(x/620+40,z/620-11,3))*amp;
     // la colline du Convention Center : un replat qui domine la ville
     const dx=x-kp.x,dz=z-kp.z,d=Math.sqrt(dx*dx+dz*dz);
     if(d<230)h=Math.max(h*smoothstep(40,230,d),26*(1-smoothstep(55,230,d)));
@@ -4007,15 +4405,20 @@ function buildTerrain(rt){
         pos.push(p.x,groundY(s)+base+h,p.z);
         uv.push(p.x/150,p.z/150);
         // teinte : savane plus seche, sommets plus sombres, lointain bleute
-        const dry=w.savanna*0.8;
         const n=N(p.x/140,p.z/140,3);
-        cA.setRGB(0.93+0.1*n,1.0,0.86+0.1*n);
-        cB.setRGB(1.18,1.08,0.66);
-        cA.lerp(cB,dry*(0.6+0.4*n));
+        // Une seule teinte pour tout le relief, celle du paysage. Le bruit ne
+        // sert plus qu'a casser l'uniformite de quelques pour cent.
+        const sol=teinteSol(paysage);
+        const g=0.97+0.06*n;
+        cA.setRGB(g*sol[0],g*sol[1],g*sol[2]);
         const t=clamp(h/140,0,1);
-        cA.multiplyScalar(1-0.18*t);
-        const far=smoothstep(380,1100,a);
-        cA.lerp(cB.setRGB(0.62,0.74,0.92),far*0.55);
+        cA.multiplyScalar(1-0.14*t);           // les sommets, legerement plus sombres
+        // Recul atmospherique : discret, et repousse au-dela de l'horizon
+        // proche. A 0,55 des 380 m, il posait un voile gris-bleu qui coupait
+        // net le paysage en deux — c'est lui, le « rectangle » sur les collines.
+        // Le brouillard de la scene fait deja ce travail, et progressivement.
+        const far=smoothstep(700,1300,a);
+        cA.lerp(cB.setRGB(0.74,0.82,0.93),far*0.22);
         col.push(cA.r,cA.g,cA.b);
       }
       if(rows>0){
@@ -4051,6 +4454,7 @@ function kitHeight(key){
 function placeKitChunked(key,items,mat,view,shadowR,chunkLen){
   const parts=kitParts(key);
   if(!parts.length||!items.length)return;
+  if(!mat&&key.indexOf('nt_')===0)teinterFeuillage(parts);
   const groups={},L=chunkLen||300;            // troncons longs au loin : moins d'appels de dessin
   items.forEach(it=>{const id=Math.floor(it.s/L);(groups[id]=groups[id]||[]).push(it);});
   Object.keys(groups).forEach(id=>{
@@ -4709,7 +5113,7 @@ function resetRun(){
   gantryPanels.forEach(gp=>{gp.shown=false;gp.locked=false;
     gp.panels.forEach(p=>{p.mesh.material.opacity=0;drawPanel(p.canvas,p.letter,gp.q.opts[gp.panels.indexOf(p)][LANG],null);p.tex.needsUpdate=true;});});
   updateHearts();updateScore();
-  $('ribbon').classList.remove('show');
+  montrerRuban(false);
   $('lesson').classList.remove('show');
 }
 
@@ -4770,27 +5174,18 @@ function showTimerHud(on){
   updateTimerHud(true);
 }
 // Sortie de course unique : arrivee, chrono ecoule ou vies epuisees.
-let _introKazeT=null;
 function endRun(reason){
   if(G.finished)return;
   G.finished=true;G.endReason=reason;
-  clearTimeout(_introKazeT);                                // sinon la replique d'intro ecrase « plus de vies ! »
   G.targetSpeed=0;G.speedTarget=0;
   if(G.tutorialActive){setTimeout(showTutorialComplete,1200);return;}
-  if(reason==='time'){G.shake=1;FX.punch=0.5;showKaze(T('timeUp'),3600,'timeUp');}
-  else if(reason==='hearts'){G.shake=1;FX.punch=0.5;showKaze(T('noLives'),3600,'noLives');}
-  else showKaze(T('kazeEnd'),4200,'kazeEnd');
+  if(reason==='time'){G.shake=1;FX.punch=0.5;toast(T('timeUp'));}
+  else if(reason==='hearts'){G.shake=1;FX.punch=0.5;toast(T('noLives'));}
   setTimeout(showResults,1500);
 }
 function updateScore(){
   $('score').textContent=G.score;
   $('streak').textContent=G.streak>1?('✦ '+G.streak+' '+T('streakHud')):'';
-}
-function showKaze(){
-  /* Instructeur retire du jeu : la fonction est conservee (7 appels) pour ne
-     rien casser, mais n'affiche plus de bulle et ne joue plus de replique.
-     Pour le retablir : restaurer le corps d'origine, remettre <div id="kaze">
-     dans shell.html et le bloc VOICECLIPS dans tools/build.py. */
 }
 function toast(t){
   $('toast').textContent=t;$('toast').classList.add('show');
@@ -4805,21 +5200,76 @@ function showLesson(q){
   else img.style.display='none';
   const txt=q.lesson?q.lesson[LANG]||q.lesson.en:(T('correctIs')+' '+q.opts[q.correct][LANG]);
   $('lessontxt').textContent=txt;
-  const bar=$('lessonbar');bar.style.transition='none';bar.style.transform='scaleX(1)';
-  requestAnimationFrame(()=>{bar.style.transition='transform 3s linear';bar.style.transform='scaleX(0)';});
+  /* Duree proportionnelle a la longueur du texte. Elle valait 3 secondes pour
+       toutes les corrections, de « Feu rouge : arret absolu » a des
+       explications de deux cents caracteres : on n'avait pas fini de lire que
+       l'encart disparaissait. Plafonnee a 10 s pour ne pas mordre sur la
+       question suivante. */
+    const duree=Math.min(10000,4500+txt.length*45);
+    const bar=$('lessonbar');bar.style.transition='none';bar.style.transform='scaleX(1)';
+  requestAnimationFrame(()=>{bar.style.transition='transform '+(duree/1000)+'s linear';bar.style.transform='scaleX(0)';});
+    $('lessonskip').textContent=T('skipLesson');
   $('lesson').classList.add('show');
   clearTimeout(lessonTimer);
-  lessonTimer=setTimeout(()=>$('lesson').classList.remove('show'),3000);
+  lessonTimer=setTimeout(fermerLecon,duree);
+  }
+  /** Ferme la correction tout de suite. Le chronometre est annule pour qu'il ne
+      vienne pas la refermer une seconde fois sur la correction suivante. */
+  function fermerLecon(){
+    clearTimeout(lessonTimer);lessonTimer=null;
+    $('lesson').classList.remove('show');
 }
 
 /* ============================ QUESTION FLOW ============================= */
+
+/* Affiche ou masque le bandeau de question, et PUBLIE SA HAUTEUR.
+
+   Le bandeau est ancre en haut de l'ecran et sa hauteur depend de la longueur
+   de l'enonce. Les vies, le score et la serie vivaient sur cette meme ligne :
+   sur un telephone de 375 px ils etaient integralement recouverts pendant
+   toute la partie, et sur grand ecran un enonce assez long produisait le meme
+   effet. L'ATH se range desormais sous le bandeau, en lisant --ribbon-h.
+
+   La mesure attend une image : interrogee dans la foulee du changement de
+   classe, la boite n'a pas encore sa taille definitive.                      */
+function montrerRuban(oui){
+  const r=$('ribbon');
+  if(!r)return;
+  r.classList.toggle('show',!!oui);
+  requestAnimationFrame(()=>{
+    // offsetHeight et non getBoundingClientRect() : le bandeau descend par une
+    // transition sur `transform`, et une image apres l'ajout de la classe il
+    // est encore au-dessus de l'ecran. Son rectangle a donc un bas NEGATIF, et
+    // l'ATH restait a sa place d'origine, sous le bandeau. La hauteur de mise
+    // en page, elle, ignore les transformations.
+    const h=oui?r.offsetHeight:0;
+    document.documentElement.style.setProperty('--ribbon-h',Math.max(0,h)+'px');
+  });
+}
 let fxChevronT=-1,fxRippleT=-1,fxLane=0,fxGS=0;
+
+/* Distance a laquelle une question apparait avant son portique.
+
+   Elle etait la meme pour toutes : 200 m. Or la banque va de « Que signifie un
+   feu rouge ? » a des enonces de deux cent cinquante caracteres sur les
+   bandages de roues. A vitesse de croisiere, 200 m font une quinzaine de
+   secondes — large pour la premiere, trop juste pour la seconde, qu'on
+   atteignait sans avoir fini de lire.
+
+   On allonge donc la distance avec la longueur du texte. Le plafond n'est pas
+   arbitraire : au-dela de qSpacing - 15, la question suivante s'afficherait
+   avant qu'on ait passe le portique precedent.                               */
+function distanceLecture(q){
+  const texte=(q&&q.q&&(q.q[LANG]||q.q.en))||'';
+  const sup=Math.max(0,texte.length-80)*0.26;      // ~1 m par 4 caracteres
+  return Math.min(CFG.ribbonDist+sup,CFG.qSpacing-15);
+}
 function updateQuestions(prevS){
   const qi=activeQuestionAt(track,G.s);
   // panel + ribbon appearance
   for(let i=0;i<gantryPanels.length;i++){
     const gp=gantryPanels[i];
-    if(!gp.shown&&G.s>=gp.gS-CFG.ribbonDist){
+    if(!gp.shown&&G.s>=gp.gS-distanceLecture(gp.q)){
       gp.shown=true;
       const q=gp.q;
       $('qnum').textContent=T('question')+' '+(i+1)+' / '+route.questions.length;
@@ -4828,7 +5278,7 @@ function updateQuestions(prevS){
       const qimg=$('qsign'),qsrc=questionImageSrc(q);
       if(qsrc){qimg.src=qsrc;qimg.style.display='block';}
       else qimg.style.display='none';
-      $('ribbon').classList.add('show');
+      montrerRuban(true);
     }
     // fade panels in
     if(gp.shown&&!gp.locked){
@@ -4842,7 +5292,7 @@ function updateQuestions(prevS){
   }
   if(qi<0&&$('ribbon').classList.contains('show')&&gantryPanels.every(gp=>!gp.shown||gp.locked)){
     const anyNear=gantryPanels.some(gp=>gp.shown&&G.s<gp.gS+30);
-    if(!anyNear)$('ribbon').classList.remove('show');
+    if(!anyNear)montrerRuban(false);
   }
   G.qActive=qi;
 }
@@ -4876,9 +5326,6 @@ function lockAnswer(i){
     if(mcOk.time>0&&mcOk.bonusOk>0){G.timeLeft+=mcOk.bonusOk;updateTimerHud();toast('+'+mcOk.bonusOk+'s');}
     fxChevronT=0;
     AudioSys.arpeggio(G.streak);
-    speechSynthesis&&speechSynthesis.cancel();
-    const bi=Math.floor(Math.random()*I18N.barks.length);
-    showKaze(I18N.barks[bi],1800,'bark_'+bi);
   }else{
     G.streak=0;
     const mcBad=modeCfg();
@@ -4895,7 +5342,7 @@ function lockAnswer(i){
     if(mcBad.hearts>0&&G.hearts<=0)setTimeout(()=>endRun('hearts'),700);
   }
   updateScore();
-  setTimeout(()=>$('ribbon').classList.remove('show'),900);
+  setTimeout(()=>montrerRuban(false),900);
 }
 
 /* ====================== COLLISIONS AVEC LE TRAFIC =======================
@@ -5072,7 +5519,17 @@ function frame(tms){
     const brkBoost=1+Math.min(G.brakeT/CFG.hold.brakeFull,1)*CFG.hold.brakeGain;
     if(inputAccel)G.speedTarget+=curRamp*accBoost*dt;
     if(inputBrake)G.speedTarget-=curRamp*CFG.hold.brakeRamp*brkBoost*dt;
-    G.speedTarget=clamp(G.speedTarget,SPD_MIN,curMaxSpeed);
+    /* ---- MARCHE ARRIERE ----
+       Maintenir le frein une fois la voiture quasiment arretee la fait
+       reculer, au pas : on revient ainsi sur un panneau qu'on n'a pas eu le
+       temps de lire. Relacher le frein, ou accelerer, en sort.
+
+       Cela ne permet pas de tricher : une question se verrouille au passage du
+       portique et ce verrou ne se defait jamais. On ne peut relire qu'une
+       question a laquelle on n'a pas encore repondu. */
+    const peutReculer = inputBrake && !inputAccel && !G.finished
+                        && G.speed <= SPD_MIN + 0.4 && G.s > S_MIN;
+    G.speedTarget=clamp(G.speedTarget,peutReculer?-SPD_REVERSE:SPD_MIN,curMaxSpeed);
     let tgt=G.speedTarget;
     if(!G.finished){
       // gentle easing reserved ONLY for the route's final approach to the overlook
@@ -5089,6 +5546,8 @@ function frame(tms){
     G.speed+=clamp(G.targetSpeed-G.speed,-acc*sdt,acc*sdt);
     const prevS=G.s;
     G.s+=G.speed*sdt;
+    // Butee : on ne recule pas dans le vide avant la ligne de depart.
+    if(G.s<S_MIN){G.s=S_MIN;if(G.speed<0){G.speed=0;G.speedTarget=SPD_MIN;}}
 
     // lane logic
     const L=laneCountAt(track,route,G.s);
@@ -5104,7 +5563,7 @@ function frame(tms){
     if(routeIndex===1&&G.s>330&&G.s<410){
       maxLane=0;
       if(G.lane>0&&G.s>355)G.lane=0; // gentle forced merge if ignored
-      if(!G.rehearsalDone&&G.s>310){G.rehearsalDone=true;showKaze(T('kazeLane'),3200,'kazeLane');}
+      if(!G.rehearsalDone&&G.s>310){G.rehearsalDone=true;toast(T('laneEnds'));}
     }
     G.lane=clamp(G.lane,0,maxLane);
     const targetLat=laneOffset(G.lane,L);
@@ -5200,7 +5659,9 @@ function frame(tms){
       applyMood(nm);
     }
     // HUD speed readout
-    $('speedval').textContent=Math.round(G.speed*3.6);
+    // En marche arriere le compteur afficherait « -12 » : on montre la valeur
+    // absolue precedee d'un R, comme sur un tableau de bord.
+    $('speedval').textContent=(G.speed<-0.2?'R ':'')+Math.round(Math.abs(G.speed)*3.6);
   }
   else if(G.state==='garage'){
     garageT+=dt;
@@ -5253,6 +5714,7 @@ function frame(tms){
     if(b.position.z-cp.z>950)b.position.z=cp.z-260;
     else if(cp.z-b.position.z>320)b.position.z=cp.z+880;
   }
+  majFaisceau(G.state==='menu'?14:G.s, G.state==='menu'?laneOffset(1,2):G.lateral);
   updateChunkLOD();
   updateDust(dt,time);
   // pilotage des effets ecran : vitesse -> etirement radial + franges, impact -> punch
@@ -5409,12 +5871,10 @@ function beginRun(rt,humeur){
   CarAudio.start();
   $('hud').classList.add('show');
   $('pausebtn').classList.remove('hidden');
-  clearTimeout(_introKazeT);
-  _introKazeT=setTimeout(()=>showKaze(T('kazeIntro'),4600,'kazeIntro'),1800);
 }
 function startRoute(n,replay){
   routeIndex=n;
-  const rt=n===1?{name:T('routeName1'),questions:shuffledRoute1(),seed:1}:makeDbRoute(n);
+  const rt=n===1?{name:T('routeName1'),questions:shuffledRoute1(),seed:1,n:1}:makeDbRoute(n);
   // chaque route avance dans la journee : plein jour -> fin d'apres-midi -> crepuscule
   beginRun(rt,n);
 }
@@ -5537,13 +5997,12 @@ function startTutorial(){
   CarAudio.start();
   $('hud').classList.add('show');
   $('pausebtn').classList.remove('hidden');
-  clearTimeout(_introKazeT);
 }
 function showTutorialComplete(){
   G.state='results';
   $('hud').classList.remove('show');
   $('pausebtn').classList.add('hidden');
-  $('ribbon').classList.remove('show');
+  montrerRuban(false);
   $('lesson').classList.remove('show');
   hideTutGuide();
   restoreTutorialMode();
@@ -5585,6 +6044,7 @@ function resumeGame(){
 function runCountdown(done){
   const el=$('countdown'),num=$('cdnum');
   const steps=['3','2','1',T('go')];
+  $('cdsafety').textContent=T('safety');
   el.classList.add('show');G.countdown=1;let i=0;
   (function tick(){
     if(i>=steps.length){el.classList.remove('show');G.countdown=0;done&&done();return;}
@@ -5635,6 +6095,13 @@ addEventListener('keydown',e=>{
   }
   // reglages ouverts (menu ou pause) : Echap les ferme et rend la main a
   // l'ecran de dessous, au lieu de relancer la partie derriere la carte
+  // Les mentions sont au-dessus des reglages : Echap doit les fermer EN
+  // PREMIER, sinon la touche fermerait le panneau du dessous en laissant
+  // celui du dessus a l'ecran.
+  if($('legal').classList.contains('show')){
+    if(k==='Escape'){$('legal').classList.remove('show');e.preventDefault();}
+    return;
+  }
   if($('settings').classList.contains('show')){
     if(k==='Escape'){$('settings').classList.remove('show');e.preventDefault();}
     return;
@@ -5906,7 +6373,7 @@ function buildGarageUI(){
       const unlocked=vehicleUnlocked(v);
       const b=document.createElement('button');
       b.className='gveh'+(carConfig.vehicle===i?' on':'')+(unlocked?'':' locked');
-      b.innerHTML=`<span>${v.name[LANG]||v.name.en}</span>`+
+      b.innerHTML=`<span>${v.name[langueUI()]||v.name.en}</span>`+
         (unlocked?'':`<small>${lockSvg} ${v.unlock} ${T('gRoutes')}</small>`);
       if(unlocked)b.onclick=()=>changeVehicleInGarage(i);else b.disabled=true;
       vo.appendChild(b);
@@ -6294,7 +6761,7 @@ function gotoMenu(){
   refreshStudyButtons();
   $('hud').classList.remove('show');
   $('results').classList.remove('show');
-  $('ribbon').classList.remove('show');
+  montrerRuban(false);
   $('pausemenu').classList.remove('show');
   $('countdown').classList.remove('show');
   $('pausebtn').classList.add('hidden');
@@ -6311,6 +6778,7 @@ function applyLangTexts(){
   $('btn_continue').textContent=T('cont');
   $('btn_menu').textContent=T('menuLbl');
   $('set_title').textContent=T('settings');
+  $('menu_safety').textContent=T('safety');
   $('lbl_sound').textContent=T('sound');
   $('lbl_music').textContent=T('music');
   $('lbl_vmaster').textContent=T('vMaster');
@@ -6325,10 +6793,16 @@ function applyLangTexts(){
   refreshModeChips();
   $('lbl_lang').textContent=T('language');
   $('set_close').textContent=T('close');
-  $('cl_signs').textContent=I18N.cats.signs[LANG]||I18N.cats.signs.en;
-  $('cl_priority').textContent=I18N.cats.priority[LANG]||I18N.cats.priority.en;
-  $('cl_speed').textContent=I18N.cats.speed[LANG]||I18N.cats.speed.en;
-  $('cl_safety').textContent=I18N.cats.safety[LANG]||I18N.cats.safety.en;
+  $('set_legal').textContent=T('legal');
+  $('lg_title').textContent=T('legal');
+  $('lg_h1').textContent=T('lgWarnH'); $('lg_p1').textContent=T('lgWarnP');
+  $('lg_h2').textContent=T('lgPrivH'); $('lg_p2').textContent=T('lgPrivP');
+  $('lg_h3').textContent=T('lgCredH'); $('lg_p3').textContent=T('lgCredP');
+  $('lg_close').textContent=T('close');
+  $('cl_signs').textContent=I18N.cats.signs[langueUI()]||I18N.cats.signs.en;
+  $('cl_priority').textContent=I18N.cats.priority[langueUI()]||I18N.cats.priority.en;
+  $('cl_speed').textContent=I18N.cats.speed[langueUI()]||I18N.cats.speed.en;
+  $('cl_safety').textContent=I18N.cats.safety[langueUI()]||I18N.cats.safety.en;
   $('l_dist').textContent=T('distance');
   $('l_acc').textContent=T('accuracy');
   $('l_str').textContent=T('streak');
@@ -6370,7 +6844,7 @@ async function boot(){
   initThree();
   Weather.build();Planes.build();Birds.build();
   // menu world = route 1 world
-  buildWorld({name:'',questions:ROUTE1_QUESTIONS,seed:1});
+  buildWorld({name:'',questions:ROUTE1_QUESTIONS,seed:1,n:1});
   G.state='menu';
   if(!LANG){LANG='en';}
   applyLangTexts();
@@ -6471,6 +6945,13 @@ async function boot(){
   });
   $('stub_settings').addEventListener('click',()=>{$('settings').classList.add('show');});
   $('set_close').addEventListener('click',()=>{$('settings').classList.remove('show');});
+  // Les mentions se posent PAR-DESSUS les reglages sans les fermer : on y
+  // entre depuis les reglages, on doit y revenir en sortant.
+  $('set_legal').addEventListener('click',()=>{$('legal').classList.add('show');});
+  // Le bouton Passer vit DANS #lesson, qui est en pointer-events:none pour
+  // laisser la route cliquable derriere : le bouton le reactive pour lui seul.
+  $('lessonskip').addEventListener('click',fermerLecon);
+  $('lg_close').addEventListener('click',()=>{$('legal').classList.remove('show');});
   $('chip_sound').addEventListener('click',()=>{AudioSys.setEnabled(!AudioSys.enabled);applyLangTexts();});
   $('chip_music').addEventListener('click',()=>{Music.setEnabled(!Music.enabled);applyLangTexts();});
   [['vol_master','master'],['vol_engine','engine'],['vol_effects','effects'],['vol_music','music']]

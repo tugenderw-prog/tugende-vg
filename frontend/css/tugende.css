@@ -42,6 +42,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;
 
 /* ============================ buttons ============================ */
 button{font-family:inherit;touch-action:manipulation}
+/* Sans cela les curseurs heritaient de touch-action:none : le doigt ne les
+   deplacait pas. `manipulation` laisse passer l'appui et le glissement. */
+input[type=range]{touch-action:manipulation}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
   border:none;cursor:pointer;border-radius:var(--r-pill);min-height:44px;
   font-weight:700;letter-spacing:.02em;
@@ -99,7 +102,17 @@ button{font-family:inherit;touch-action:manipulation}
 .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
   flex-direction:column;z-index:30;opacity:0;pointer-events:none;transition:opacity .45s ease}
 .overlay.show{opacity:1;pointer-events:auto}
-.card{background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--sh-3)}
+/* Aucune carte ne doit depasser l'ecran. Sans cette borne, le panneau des
+   reglages mesurait 670 px sur un telephone couche de 375 px : son bouton
+   Fermer tombait a 73 px SOUS le bord, et comme `touch-action:none` est
+   herite de body, rien ne pouvait etre fait defiler. On ouvrait les reglages
+   et on y restait enferme, sans clavier pour appuyer sur Echap.
+
+   `pan-y` rend le defilement au doigt a cette carte precise, sans rendre a la
+   page les gestes que la conduite utilise. */
+.card{background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--sh-3);
+  max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;
+  touch-action:pan-y;-webkit-overflow-scrolling:touch}
 
 /* ---------- intro ---------- */
 #intro{background:#000;z-index:60;transition:opacity .9s ease}
@@ -112,7 +125,17 @@ button{font-family:inherit;touch-action:manipulation}
 .logo b{color:var(--gold);font-weight:800}
 
 /* ---------- main menu ---------- */
-#menu{justify-content:flex-end;
+/* Le menu doit TOUJOURS pouvoir etre fait defiler.
+
+   Sur un Android de 640 px de haut, son contenu mesurait 657 px : les boutons
+   Compte et Parametres etaient coupes par le bord bas de l'ecran. On appuyait
+   dessus et il ne se passait rien — d'ou l'impression que les reglages ne
+   fonctionnaient pas, alors que le bouton etait simplement hors de portee.
+
+   `pan-y` est indispensable : `touch-action:none` est herite de body pour que
+   la conduite capte les gestes, et il empechait aussi de faire defiler ici. */
+#menu{justify-content:flex-end;overflow-y:auto;overscroll-behavior:contain;
+  touch-action:pan-y;-webkit-overflow-scrolling:touch;
   padding:0 var(--s4) calc(var(--s5) + var(--safe-b));
   background:linear-gradient(180deg,rgba(8,6,2,.16) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 55%,var(--scrim) 100%)}
 #menu .logo{font-size:var(--fs-logo)}
@@ -263,6 +286,14 @@ button{font-family:inherit;touch-action:manipulation}
 #cdnum.go{color:var(--gold)}
 @keyframes cdpop{0%{opacity:0;transform:scale(.5)}30%{opacity:1;transform:scale(1.12)}100%{opacity:.85;transform:scale(1)}}
 #cdnum.cdpop{animation:cdpop .6s var(--ease)}
+/* Consigne de securite du depart : lisible sans voler la vedette au decompte,
+   et bornee en largeur pour rester sur une ou deux lignes au telephone. */
+#cdsafety{margin-top:var(--s3);max-width:min(520px,calc(100vw - 48px));
+  text-align:center;color:#FFF3DB;font-weight:700;
+  font-size:clamp(13px,3.4vw,17px);line-height:1.45;text-wrap:balance;
+  text-shadow:0 2px 12px rgba(10,7,2,.8)}
+@media (max-height:420px) and (orientation:landscape){
+  #cdsafety{margin-top:var(--s2);font-size:13px}}
 
 @media (max-height:480px) and (orientation:landscape){
 }
@@ -271,11 +302,19 @@ button{font-family:inherit;touch-action:manipulation}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:0;transition:opacity 1.1s ease}
 #hud.show{opacity:1}
 /* le bouton pause occupe le coin : tout ce qui etait a gauche glisse a sa droite */
-#hearts{position:fixed;top:calc(21px + var(--safe-t));left:calc(80px + var(--safe-l));display:flex;gap:11px;
+/* Le `max()` range l'ATH sous le bandeau de question des que celui-ci descend
+   plus bas que sa place habituelle. --ribbon-h est publiee par montrerRuban()
+   et vaut 0 bandeau masque, auquel cas on retrouve exactement la position
+   d'origine. Sans cela, en 375 px le bandeau recouvrait les coeurs, le score
+   et la serie pendant toute la partie. */
+#hearts{position:fixed;left:calc(80px + var(--safe-l));display:flex;gap:11px;
+  top:max(calc(21px + var(--safe-t)), calc(var(--ribbon-h,0px) + 14px));
   transition:top .3s var(--ease)}
 /* quand le chrono occupe le coin haut-gauche, les vies descendent dessous
    (sans ca le chrono recouvre purement et simplement les coeurs) */
-#hearts.withtimer{top:calc(72px + var(--safe-t))}
+/* 68px = hauteur du chrono (45) plus une respiration : les vies se rangent
+   sous lui, pas dessus, maintenant qu'il descend lui aussi. */
+#hearts.withtimer{top:max(calc(72px + var(--safe-t)), calc(var(--ribbon-h,0px) + 68px))}
 /* Vraies vies en forme de coeur (avant : un carre pivote, qui lisait losange).
    Deux lobes arrondis en pseudo-elements + la pointe formee par leur rotation :
    la forme reste nette a toute taille, sans image ni police. */
@@ -290,8 +329,10 @@ button{font-family:inherit;touch-action:manipulation}
 .heart.lost::before,.heart.lost::after{background:rgba(220,220,228,.30)}
 .heart.pulse{animation:heartpulse .5s ease}
 @keyframes heartpulse{40%{transform:scale(1.4)}}
-#scorebox{position:fixed;top:calc(14px + var(--safe-t));right:calc(20px + var(--safe-r));
-  text-align:right;color:#fff;text-shadow:0 2px 10px rgba(8,6,2,.6)}
+#scorebox{position:fixed;right:calc(20px + var(--safe-r));
+  top:max(calc(14px + var(--safe-t)), calc(var(--ribbon-h,0px) + 12px));
+  text-align:right;color:#fff;text-shadow:0 2px 10px rgba(8,6,2,.6);
+  transition:top .3s var(--ease)}
 #score{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 #streak{font-size:var(--fs-small);font-weight:700;color:var(--gold);letter-spacing:.06em;min-height:18px}
 #speedo{position:fixed;bottom:calc(20px + var(--safe-b));right:calc(22px + var(--safe-r));
@@ -303,14 +344,15 @@ button{font-family:inherit;touch-action:manipulation}
 /* Tactile : le coin bas-droit appartient desormais a l'accelerateur et au
    frein. Le compteur passe au-dessus du groupe de direction (a gauche), et
    la carte de lecon au-dessus des deux groupes. */
-@media (hover:none) and (pointer:coarse){
-  #speedo{left:calc(16px + var(--safe-l));right:auto;
-    bottom:calc(96px + var(--safe-b));padding:7px 16px;font-size:19px}
-  #lesson{bottom:calc(176px + var(--safe-b))}
-}
-@media (hover:none) and (pointer:coarse) and (min-width:768px){
-  #speedo{bottom:calc(116px + var(--safe-b))}
-  #lesson{bottom:calc(212px + var(--safe-b))}
+/* `.tactile` est pose par le JS depuis TOUCH, la meme variable qui decide
+   d'afficher les touches. Une requete media independante se desynchronisait
+   d'elle : voir le commentaire au-dessus de TOUCH dans tugende_game.js. */
+:root.tactile #speedo{left:calc(16px + var(--safe-l));right:auto;
+  bottom:calc(96px + var(--safe-b));padding:7px 16px;font-size:19px}
+:root.tactile #lesson{bottom:calc(176px + var(--safe-b))}
+@media (min-width:768px){
+  :root.tactile #speedo{bottom:calc(116px + var(--safe-b))}
+  :root.tactile #lesson{bottom:calc(212px + var(--safe-b))}
 }
 
 /* ---------------- commandes tactiles (telephone / tablette) ----------------
@@ -350,8 +392,13 @@ button{font-family:inherit;touch-action:manipulation}
 /* question ribbon */
 #ribbon{position:fixed;top:0;left:50%;transform:translate(-50%,-120%);z-index:22;
   width:max-content;text-align:center;  /* sinon la boite se calcule trop etroite et l'enonce se coupe */
-  /* on reserve les deux coins hauts : a gauche le bouton pause, a droite le score */
-  max-width:min(1060px,calc(100vw - 160px));
+  /* box-sizing: sans lui, max-width ne comptait pas les 80 px de padding et le
+     bandeau debordait de la reserve qu'il croyait respecter. Les coins hauts
+     ne sont plus reserves lateralement — l'ATH passe dessous — donc la marge
+     se limite a une gouttiere, ce qui laisse enfin respirer le texte sur
+     telephone (261 px utiles contre 215 auparavant). */
+  box-sizing:border-box;
+  max-width:min(1060px,calc(100vw - 32px));
   background:linear-gradient(180deg,rgba(20,26,32,.9),rgba(20,26,32,.84));
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   color:#fff;font-size:clamp(20px,3.1vw,30px);font-weight:700;line-height:1.35;
@@ -365,25 +412,24 @@ button{font-family:inherit;touch-action:manipulation}
   margin-bottom:10px;text-transform:uppercase}
 /* panneau illustre a cote de l'enonce (masque si la question n'en a pas) */
 #ribbon .qrow{display:flex;align-items:center;justify-content:center;gap:20px}
-#ribbon #qsign{display:none;height:clamp(62px,9vw,92px);width:auto;max-width:170px;flex:none;
+/* Le panneau de la question est le coeur du jeu : il faut le RECONNAITRE,
+   pas le deviner. Il etait affiche a 56 x 62 px sur telephone alors que la
+   source en fait 142 x 160 — on jetait du detail, et un panneau a chiffres ou
+   a fleches devenait illisible. On l'affiche desormais au moins a sa taille
+   native. Le bandeau grandit en consequence, mais l'ATH se range dessous tout
+   seul (voir --ribbon-h). */
+#ribbon #qsign{display:none;height:clamp(78px,11vw,110px);width:auto;max-width:200px;flex:none;
   object-fit:contain;border-radius:6px;background:#fff;padding:3px;   /* les scans du livre ont un fond blanc */
   filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
-@media (max-width:520px){#ribbon .qrow{gap:10px}}
+@media (max-width:520px){
+  #ribbon .qrow{gap:12px}
+  /* Telephone en portrait : la largeur est la ressource abondante, la hauteur
+     la ressource rare. On donne au panneau sa pleine resolution. */
+  /* 160 px = la resolution native des images de questions. En dessous on
+     jette du detail, au-dessus on interpole pour rien : c'est la cible. */
+  #ribbon #qsign{height:clamp(120px,40vw,160px);max-width:48vw}
+}
 
-/* Kaze chip */
-#kaze{position:fixed;left:calc(20px + var(--safe-l));bottom:calc(22px + var(--safe-b));z-index:22;
-  display:flex;align-items:center;gap:12px;
-  opacity:0;transform:translateY(14px);transition:opacity .4s,transform .4s var(--ease);
-  max-width:min(480px,80vw)}
-#kaze.show{opacity:1;transform:none}
-#kaze .face{width:46px;height:46px;border-radius:50%;flex:none;
-  background:radial-gradient(circle at 35% 30%,#7B5334,#4A2F1B);
-  border:2px solid var(--gold);box-shadow:var(--sh-1);
-  display:flex;align-items:center;justify-content:center;
-  color:var(--gold);font-weight:800;font-size:17px}
-#kaze .bubble{background:rgba(250,247,239,.96);border-radius:var(--r-md);
-  padding:10px 16px;font-size:var(--fs-body);font-weight:600;color:var(--ink);
-  box-shadow:var(--sh-2);border:1px solid rgba(120,100,70,.14)}
 
 /* micro-lesson card */
 #lesson{position:fixed;left:50%;bottom:calc(26px + var(--safe-b));
@@ -502,7 +548,7 @@ button{font-family:inherit;touch-action:manipulation}
 #garageui .gdock{position:absolute;left:0;right:0;bottom:0;
   padding:14px calc(18px + var(--safe-l)) calc(16px + var(--safe-b)) calc(18px + var(--safe-r));
   background:linear-gradient(180deg,rgba(14,18,26,0) 0%,rgba(14,18,26,.72) 30%,rgba(12,16,22,.94) 100%);
-  max-height:52vh;overflow-y:auto}
+  max-height:52vh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
 .gdockhint{position:absolute;top:calc(58px + var(--safe-t));left:50%;transform:translateX(-50%);
   pointer-events:none;text-align:center;font-size:var(--fs-micro);letter-spacing:.14em;text-transform:uppercase;
   color:#CBB68E;opacity:.8}
@@ -525,6 +571,7 @@ button{font-family:inherit;touch-action:manipulation}
 .gchip.on{background:var(--green);border-color:var(--green-hi);color:#fff}
 /* vehicle selector + stat bars */
 .gvehopts{gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+  touch-action:pan-x;overscroll-behavior:contain;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
 .gvehopts::-webkit-scrollbar{display:none}
 .gveh{flex:none}   /* pas de retour a la ligne : le dock garderait sinon une hauteur variable
@@ -564,15 +611,29 @@ button{font-family:inherit;touch-action:manipulation}
   /* petit ecran : reserver les deux coins etranglerait l'enonce (colonne d'un
      mot par ligne). On ne degage que le cote du bouton pause, en decalant le
      bandeau d'autant pour qu'il reste centre sur l'espace restant. */
-  #ribbon{max-width:calc(100vw - 76px);left:calc(50% + 38px);
+  /* 76 px degagent le bouton pause a gauche, 16 px laissent une gouttiere a
+     droite : sans elle le bandeau collait au bord de l'ecran. Le decalage de
+     30 px le recentre sur l'espace restant. */
+  #ribbon{max-width:calc(100vw - 92px);left:calc(50% + 30px);
     padding-left:24px;padding-right:24px}
-  #kaze .bubble{font-size:13px}
   .postcard{padding:26px 22px 22px}
   .stamps{gap:var(--s3)}
   .postcard .domeart{width:78px;top:18px;right:22px}
   #playerchip{min-width:150px;padding:10px 13px}
 }
 @media (max-height:480px) and (orientation:landscape){
+  /* Telephone couche : la hauteur est la ressource rare. Avec la taille de
+     texte du mode portrait, un enonce de 240 caracteres occupait 63 % de
+     l'ecran et il ne restait plus de route a regarder. On resserre le corps,
+     l'interligne et les marges : le meme enonce tient alors sur un bandeau
+     trois fois plus bas. */
+  #ribbon{font-size:clamp(15px,1.95vw,20px);line-height:1.3;
+    padding:calc(9px + var(--safe-t)) 22px 11px}
+  #ribbon .qnum{margin-bottom:4px;letter-spacing:.2em}
+  #ribbon .qrow{gap:14px}
+  /* Couche : c'est la hauteur qui manque, donc on mesure en vh et non en vw.
+     Le panneau reste nettement plus grand qu'avant (58 px au mieux). */
+  #ribbon #qsign{height:clamp(62px,17vh,86px);max-width:26vw}
   #menu{padding-bottom:var(--s3)}
   #menu .tag{margin-bottom:14px}
   #menu .stubs{margin-top:var(--s3)}
@@ -585,7 +646,12 @@ button{font-family:inherit;touch-action:manipulation}
 
 
 /* ==================== chrono (mode contre la montre) ==================== */
-#timerbox{position:fixed;top:calc(16px + var(--safe-t));left:calc(80px + var(--safe-l));
+/* Meme traitement que les vies et le score : sans cela le chrono restait sous
+   le bandeau de question — invisible dans le mode dont il est justement
+   l'enjeu. */
+#timerbox{position:fixed;left:calc(80px + var(--safe-l));
+  top:max(calc(16px + var(--safe-t)), calc(var(--ribbon-h,0px) + 12px));
+  transition:top .3s var(--ease);
   display:none;align-items:center;gap:8px;color:#fff;
   background:var(--glass-dark);border:1px solid var(--glass-border);border-radius:var(--r-pill);
   padding:8px 17px;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;
@@ -600,7 +666,11 @@ button{font-family:inherit;touch-action:manipulation}
 /* ---- chrono flottant : lisible sans quitter la route des yeux ----
    Place juste au-dessus de la voiture. Il vit dans #hud, donc il disparait
    tout seul avec le reste de l'ATH a l'arrivee ou au retour au menu. */
-#floattimer{position:fixed;left:50%;top:56%;z-index:21;pointer-events:none;
+/* 56 % place le chrono juste au-dessus de la voiture. Mais un enonce long
+   pousse les vies jusqu'a mi-ecran, et les deux se superposaient en
+   permanence : on le repousse sous elles quand le bandeau est haut. */
+#floattimer{position:fixed;left:50%;z-index:21;pointer-events:none;
+  top:max(56%, calc(var(--ribbon-h,0px) + 102px));
   display:none;align-items:center;gap:7px;padding:7px 17px;border-radius:var(--r-pill);
   background:var(--glass-dark);border:1px solid var(--glass-border);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -618,7 +688,10 @@ button{font-family:inherit;touch-action:manipulation}
 /* sans transform de repli, le chrono serait decale d'une demi-largeur quand
    les animations sont coupees (prefers-reduced-motion) */
 @media (prefers-reduced-motion:reduce){#floattimer{transform:translate(-50%,0)}}
-@media (max-width:760px){#floattimer{font-size:18px;padding:6px 14px;top:52%}}
+/* Le `top` d'ici ecrasait le max() de la regle de base et ramenait le chrono
+   sur le bandeau : il doit porter la meme garde. */
+@media (max-width:760px){#floattimer{font-size:18px;padding:6px 14px;
+  top:max(52%, calc(var(--ribbon-h,0px) + 102px))}}
 @keyframes tick{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
 /* ======================= selecteur de mode (menu) ======================= */
@@ -650,7 +723,8 @@ button{font-family:inherit;touch-action:manipulation}
 .rpcard h2{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
   margin-bottom:var(--s3);text-align:center}
 .rpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));
-  gap:10px;overflow-y:auto;padding:2px;flex:1;-webkit-overflow-scrolling:touch}
+  gap:10px;overflow-y:auto;padding:2px;flex:1;-webkit-overflow-scrolling:touch;
+  touch-action:pan-y;overscroll-behavior:contain}
 .rpcell{font-family:inherit;cursor:pointer;text-align:left;
   background:#fff;border:1.5px solid #E2D9C6;border-radius:var(--r-md);
   padding:11px 13px;display:flex;flex-direction:column;gap:3px;color:var(--ink);
@@ -700,6 +774,7 @@ button{font-family:inherit;touch-action:manipulation}
 
 /* ---------- liste des profils ---------- */
 .plist{display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding:2px;flex:1;
+  touch-action:pan-y;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch}
 .pcell{font-family:inherit;cursor:pointer;text-align:left;width:100%;min-height:60px;
   background:#fff;border:1.5px solid #E2D9C6;border-radius:var(--r-md);
@@ -820,7 +895,8 @@ button{font-family:inherit;touch-action:manipulation}
 .acc-case.ko b{color:var(--laterite)}
 .acc-sect{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
   color:var(--muted);margin:var(--s3) 0 var(--s2)}
-.acc-exam{display:flex;flex-direction:column;gap:6px;max-height:132px;overflow-y:auto}
+.acc-exam{display:flex;flex-direction:column;gap:6px;max-height:132px;overflow-y:auto;
+  touch-action:pan-y;overscroll-behavior:contain}
 .acc-ligne{display:flex;align-items:center;gap:10px;font-size:13px;
   padding:7px 10px;border-radius:8px;background:#fff;
   border:1.5px solid var(--trait,#E2D9C6);font-variant-numeric:tabular-nums}
@@ -900,4 +976,271 @@ button{font-family:inherit;touch-action:manipulation}
 @keyframes tuthlpulse{
   0%,100%{filter:drop-shadow(0 0 0 rgba(242,169,59,0))}
   50%{filter:drop-shadow(0 0 10px rgba(242,169,59,.85))}
+}
+
+/* ===================== MENTIONS LEGALES ============================
+   Un lien discret sous les reglages, et un panneau qui se pose PAR-DESSUS
+   eux — d'ou le z-index superieur a celui de .overlay. */
+.setlink{display:block;width:100%;margin:var(--s3) 0 var(--s2);
+  background:none;border:0;cursor:pointer;
+  color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;
+  text-underline-offset:3px;padding:6px}
+.setlink:hover{color:var(--ink)}
+.setlink:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+
+/* Au-dessus des reglages (42), sous les toasts (70). La valeur n'est pas
+   choisie au hasard : le panneau se pose SUR les reglages sans les fermer. */
+#legal{z-index:44;background:var(--scrim);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.legalcard{max-width:min(620px,calc(100vw - 32px));
+  max-height:calc(100vh - 48px);display:flex;flex-direction:column;
+  padding:var(--s4) var(--s4) var(--s3)}
+/* Le corps defile seul : le titre et le bouton Fermer restent atteignables
+   meme sur un ecran de telephone couche. */
+.legalbody{overflow-y:auto;-webkit-overflow-scrolling:touch;
+  touch-action:pan-y;overscroll-behavior:contain;
+  margin:var(--s3) 0;padding-right:var(--s2);text-align:left}
+.legalbody h3{margin:0 0 6px;font-size:15px;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--gold)}
+.legalbody h3+p{margin:0 0 var(--s4);color:var(--ink-soft);
+  font-size:15px;line-height:1.6}
+.legalbody h3+p:last-child{margin-bottom:0}
+
+/* ---- bouton « Passer » de la correction ----
+   #lesson est en pointer-events:none pour que la route reste visible et
+   cliquable derriere : le bouton doit donc les reactiver pour lui-meme.
+   Discret par defaut, il ne doit pas tirer l'oeil pendant la lecture. */
+#lessonskip{display:block;margin:10px auto 0;pointer-events:auto;cursor:pointer;
+  border:1px solid rgba(255,243,219,.28);background:rgba(255,243,219,.10);
+  color:#FFF3DB;font:700 12px/1 var(--font-ui);letter-spacing:.14em;
+  text-transform:uppercase;padding:9px 20px;border-radius:var(--r-pill);
+  min-height:38px;transition:background .15s var(--ease),border-color .15s}
+#lessonskip:hover{background:rgba(255,243,219,.2);border-color:rgba(255,243,219,.5)}
+#lessonskip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* Cible tactile confortable sans grossir le bouton a l'oeil. */
+@media (hover:none),(pointer:coarse){#lessonskip{min-height:44px;padding:12px 24px}}
+
+/* ---- consigne de securite du menu ----
+   Visible avant de lancer une partie, juste sous le bouton de depart. Discrete
+   par construction : une seule ligne, petite, dans le gris du menu — elle
+   informe sans disputer l'attention a l'action principale. */
+.safetyline{max-width:min(440px,calc(100vw - 48px));margin:var(--s2) auto 0;
+  text-align:center;color:var(--muted);font-size:13px;line-height:1.45;
+  font-weight:600;text-wrap:balance}
+@media (max-height:460px) and (orientation:landscape){
+  .safetyline{font-size:12px;margin-top:var(--s1)}}
+
+/* ---- menu sur ecran court ----
+   Plutot que de compter sur le defilement, on resserre : titre plus petit,
+   interlignes reduits, boutons d'examen moins hauts. L'objectif est que la
+   navigation du bas reste visible sans avoir a faire defiler quoi que ce soit,
+   ce qui est la premiere cause de boutons « qui ne marchent pas ». */
+@media (max-height:720px){
+  /* On rogne les ESPACES, pas la taille des boutons : les cibles tactiles
+     restent confortables, et 40 px gagnes suffisent a faire tenir la
+     navigation du bas sans defilement. */
+  #menu{padding-bottom:calc(var(--s2) + var(--safe-b));padding-top:var(--s3)}
+  #menu .logo{font-size:clamp(38px,11vw,60px)}
+  #menu .tag{margin:var(--s1) 0 var(--s2);font-size:11px;letter-spacing:.2em}
+  #menu .modes{gap:8px}
+  #menu .modebtn{padding:10px 16px;font-size:13px;min-height:42px}
+  #menu .modedesc{margin-top:6px;font-size:12px}
+  #menu .bigbtn{min-height:48px;font-size:22px;margin-top:var(--s3)}
+  .safetyline{font-size:12px;margin-top:6px}
+  #menu .study{margin-top:var(--s1)}
+  #menu .studylbl{margin-bottom:6px;font-size:10px}
+  #menu .studybtn{min-height:50px;padding:8px 14px}
+  #menu .stubs{margin-top:var(--s1);gap:9px}
+  #menu .stubs .btn{min-height:42px;padding:8px 14px;font-size:13px}
+}
+
+/* ================= MENU : hierarchie sur petit ecran ==================
+   Deux corrections de fond, pas un redessin : le menu gardait la meme
+   composition qu'en grand, et sur telephone cela produisait quatre gros
+   boutons de navigation empiles en 2x2 qui pesaient autant que l'action
+   principale, plus deux animations qui se disputaient le regard. */
+@media (max-width:560px){
+  /* La navigation devient une vraie barre : une seule rangee de quatre,
+     compacte, qui se lit comme un pied de page et non comme un choix. */
+  #menu .stubs{flex-wrap:nowrap;gap:6px;width:100%;
+    max-width:min(440px,calc(100vw - 32px));margin-left:auto;margin-right:auto}
+  #menu .stubs .btn{flex:1 1 0;min-width:0;padding:9px 4px;gap:4px;
+    flex-direction:column;font-size:11px;letter-spacing:.04em;min-height:52px;
+    border-radius:var(--r-md,14px)}
+  #menu .stubs .btn svg{width:19px;height:19px}
+  /* Le libelle ne doit jamais couper : on le laisse retrecir plutot que
+     deborder de sa pastille. */
+  #menu .stubs .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    max-width:100%}
+
+  /* Une seule chose doit attirer l'oeil : le bouton de depart. Le halo du
+     logo lui disputait l'attention en permanence. */
+  #menu.show .logo{animation:none}
+}
+
+/* Telephone court ET etroit : la barre de navigation se resserre encore, sans
+   descendre sous 44 px de cible tactile. */
+@media (max-width:560px) and (max-height:700px){
+  /* 46 px : on reste au-dessus du minimum de 44 px recommande pour une cible
+     tactile. Les pixels manquants sont pris sur le remplissage du menu, pas
+     sur les boutons. */
+  #menu .stubs .btn{min-height:46px;padding:6px 3px;gap:2px;font-size:10px}
+  #menu .stubs .btn svg{width:17px;height:17px}
+  #menu{padding-bottom:calc(var(--s1) + var(--safe-b))}
+  #menu .modedesc{margin-top:4px}
+  .safetyline{margin-top:4px}
+}
+
+/* ===================== DIRECTION ARTISTIQUE DU MENU ====================
+   Le menu empilait onze surfaces de verre independantes — pastilles de mode,
+   bouton de depart, deux cartes d'examen, pastille de profil — chacune avec sa
+   bordure, son flou et son opacite, posees sur une scene 3D dont la luminosite
+   change du ciel a la route. Rien ne regroupait, rien ne hierarchisait, et la
+   lisibilite du texte dependait de ce qu'il y avait derriere.
+
+   Une seule idee, appliquee partout : UNE CONSOLE SOMBRE porte tout ce sur
+   quoi on agit. Le monde reste visible autour — c'est l'identite du jeu — mais
+   les commandes se posent sur une surface commune. La hierarchie passe alors
+   par la SATURATION, plus par la taille : un seul element est vert vif, le
+   bouton de depart. Tout le reste est neutre.                             */
+
+.console{
+  width:100%;max-width:min(520px,calc(100vw - 32px));margin:0 auto;
+  padding:var(--s4) var(--s4) var(--s4);
+  background:linear-gradient(180deg,rgba(18,14,8,.72),rgba(12,9,5,.80));
+  border:1px solid rgba(255,243,219,.13);border-radius:var(--r-lg);
+  backdrop-filter:blur(18px) saturate(1.08);
+  -webkit-backdrop-filter:blur(18px) saturate(1.08);
+  box-shadow:0 18px 50px rgba(6,4,1,.5),inset 0 1px 0 rgba(255,243,219,.07);
+  display:flex;flex-direction:column;align-items:stretch}
+
+/* Les ombres portees du texte compensaient un fond imprevisible. Sur une
+   surface opaque elles ne font plus qu'empater les lettres. */
+.console .modelbl,.console .modedesc,.console .studylbl,.console .safetyline{
+  text-shadow:none}
+
+/* ---- modes : un controle segmente, pas quatre boutons ----
+   Quatre pastilles autonomes pesaient autant que l'action principale. Groupees
+   dans un meme puits, elles redeviennent ce qu'elles sont : un reglage. */
+.console .modelbl{font-size:10.5px;letter-spacing:.2em;opacity:.55;
+  color:#EADFC8;font-weight:700;margin-bottom:var(--s2);text-align:center}
+.console .modes{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;
+  background:rgba(0,0,0,.26);border:1px solid rgba(255,243,219,.08);
+  border-radius:14px;padding:3px}
+.console .modebtn{background:transparent;border:0;border-radius:11px;
+  padding:11px 8px;min-height:44px;font-size:12px;letter-spacing:.07em;
+  color:#CFC2A8;backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:none;transition:background var(--dur) var(--ease),color var(--dur)}
+.console .modebtn:hover{background:rgba(255,243,219,.07);transform:none;
+  border-color:transparent;color:#F7EBD6}
+.console .modebtn.on{background:rgba(255,243,219,.12);color:#FFF6E6;
+  box-shadow:inset 0 0 0 1px rgba(255,243,219,.18)}
+.console .modedesc{min-height:2.2em;font-size:12px;opacity:.62;
+  margin-top:var(--s2);color:#E9DCC4}
+
+/* ---- l'action principale : le seul element sature de l'ecran ---- */
+.console .bigbtn{margin-top:var(--s3);width:100%}
+.console .safetyline{margin-top:10px;font-size:11.5px;opacity:.5;
+  color:#D8CCB4;max-width:100%}
+
+/* ---- preparation de l'examen : un cran plus bas ----
+   Deux cartes bordees d'or rivalisaient avec le depart. Elles deviennent deux
+   lignes sur la meme surface, separees par un filet. */
+.console .study{margin-top:var(--s4);padding-top:var(--s3);
+  border-top:1px solid rgba(255,243,219,.09)}
+.console .studylbl{font-size:10.5px;letter-spacing:.2em;opacity:.55;
+  color:#EADFC8;margin-bottom:10px}
+.console .studyrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.console .studybtn{background:rgba(255,243,219,.05);border:1px solid rgba(255,243,219,.10);
+  border-radius:var(--r-sm);min-height:52px;padding:10px 12px;
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+.console .studybtn:hover{background:rgba(255,243,219,.10);
+  border-color:rgba(242,169,59,.38);transform:none}
+.console .studybtn svg{opacity:.8}
+.console .studybtn b{font-size:11.5px;letter-spacing:.08em}
+.console .studybtn small{font-size:10.5px;opacity:.6}
+
+/* ---- la pastille de profil adopte la meme matiere ---- */
+#playerchip{background:linear-gradient(180deg,rgba(18,14,8,.68),rgba(12,9,5,.76));
+  border-color:rgba(255,243,219,.13);
+  box-shadow:0 10px 28px rgba(6,4,1,.4),inset 0 1px 0 rgba(255,243,219,.07)}
+
+/* ---- telephone : la console prend la largeur, les segments restent a deux ---- */
+@media (max-width:560px){
+  .console{padding:var(--s3);max-width:calc(100vw - 24px);border-radius:var(--r-md)}
+  .console .studyrow{grid-template-columns:1fr;gap:8px}
+  .console .studybtn{min-height:48px}
+}
+/* ---- au-dela : les quatre modes tiennent sur une ligne ---- */
+@media (min-width:620px){
+  .console .modes{grid-template-columns:repeat(4,1fr)}
+}
+
+/* ---- telephone : la console est une feuille basse, pas un mur ----
+   A pleine hauteur elle recouvrait le logo et la scene 3D, c'est-a-dire
+   exactement l'immersion qui fait l'identite du jeu. On resserre le rythme
+   vertical — jamais les cibles tactiles — pour rendre le haut de l'ecran au
+   monde. */
+@media (max-width:560px){
+  .console{padding:12px var(--s3) 14px}
+  .console .modelbl{margin-bottom:6px}
+  .console .modes{gap:2px;padding:2px}
+  .console .modebtn{min-height:44px;padding:11px 6px;font-size:11.5px}
+  .console .modedesc{min-height:1.5em;margin-top:7px;font-size:11.5px}
+  .console .bigbtn{margin-top:12px;min-height:50px;font-size:24px}
+  .console .safetyline{margin-top:8px;font-size:11px;line-height:1.35}
+  .console .study{margin-top:14px;padding-top:12px}
+  .console .studylbl{margin-bottom:7px}
+  .console .studyrow{gap:7px}
+  .console .studybtn{min-height:46px;padding:8px 12px}
+
+  /* La pastille de profil passait sous la console. Sur un telephone, ses
+     trois lignes de detail ne valent pas la place qu'elles prennent : on
+     garde le nom et le meilleur score, le reste vit dans l'ecran Compte. */
+  #playerchip{padding:8px 12px;min-width:0;max-width:62vw;border-radius:var(--r-sm)}
+  #playerchip .pcbar,#playerchip .pcmeta{display:none}
+  #playerchip .pcval{font-size:15px}
+  #playerchip .pcrow{margin:0}
+  #playerchip .pcrow:nth-of-type(3){display:none}
+}
+
+/* Specificite : `#menu .modebtn` (un id) battait `.console .modebtn` (deux
+   classes) quel que soit l'ordre, et les segments restaient a 42 px — sous le
+   minimum tactile de 44. On repasse par l'id pour gagner. */
+@media (max-width:560px){
+  #menu .console .modebtn{min-height:44px}
+
+  /* La pastille de profil, carte flottante en coin, recouvrait le logo et
+     mordait sur la console. Elle devient une seule ligne : le nom et le
+     meilleur score, cote a cote. Le detail vit dans l'ecran Compte. */
+  #playerchip{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;
+    padding:6px 12px;max-width:calc(100vw - 32px)}
+  #playerchip .pcrow{margin:0;gap:6px;flex:none}
+  #playerchip .pcname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    max-width:34vw}
+}
+
+/* ---- telephone : le profil devient une barre d'etat, pas une vignette ----
+   Flottante en coin, elle recouvrait le logo : a 360 px, une carte de 212 px
+   et un titre centre ne peuvent pas tenir sur la meme ligne. Remise dans le
+   flux, en tete de colonne, elle occupe la place que la hierarchie demandee
+   lui donne — profil et statistiques en haut — sans rien recouvrir. */
+@media (max-width:560px){
+  #playerchip{position:static;align-self:stretch;width:100%;max-width:100%;
+    margin:0 0 10px;padding:7px 12px;border-radius:var(--r-sm);
+    justify-content:flex-start;gap:14px}
+  #playerchip .pcname{max-width:40vw}
+  /* On recupere la hauteur prise par la barre sur le rythme de la console. */
+  .console{padding:10px var(--s3) 12px}
+  .console .study{margin-top:12px;padding-top:10px}
+  .console .studybtn{min-height:44px;padding:7px 12px}
+  .console .bigbtn{margin-top:10px}
+  #menu .tag{margin:2px 0 10px}
+}
+
+/* Les derniers pixels : la barre de navigation depassait de 6 px, donc le haut
+   de la colonne se resserre d'autant. Rien n'est pris sur les cibles tactiles. */
+@media (max-width:560px) and (max-height:700px){
+  #playerchip{margin-bottom:6px;padding:6px 12px}
+  #menu .tag{margin:2px 0 6px}
 }
