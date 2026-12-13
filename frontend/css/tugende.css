@@ -427,7 +427,14 @@ input[type=range]{touch-action:manipulation}
      la ressource rare. On donne au panneau sa pleine resolution. */
   /* 160 px = la resolution native des images de questions. En dessous on
      jette du detail, au-dessus on interpole pour rien : c'est la cible. */
-  #ribbon #qsign{height:clamp(120px,40vw,160px);max-width:48vw}
+  /* 160 px prenait la moitie de l'ecran et coupait l'enonce a un mot par
+     ligne : le bandeau descendait jusqu'au milieu de la route. Panneau a
+     ~90 px (toujours net, lisible) et texte plus compact, aligne a gauche
+     a cote du panneau : le bandeau fait moins de la moitie de sa hauteur. */
+  #ribbon{font-size:16px;line-height:1.3;padding:calc(10px + var(--safe-t)) 16px 12px}
+  #ribbon .qnum{margin-bottom:6px;font-size:11px;letter-spacing:.22em}
+  #ribbon #qsign{height:clamp(76px,23vw,92px);max-width:30vw}
+  #ribbon #qtext{text-align:left;min-width:0}
 }
 
 
@@ -1460,4 +1467,25 @@ input[type=range]{touch-action:manipulation}
   .console .safetyline{margin-top:4px}
   .console .study{margin-top:6px;padding-top:6px}
   #menu .stubs{margin-top:6px}
+}
+
+/* ============ telephone portrait : ATH symetrique ============
+   Avant : bandeau decale a droite pour degager le bouton pause, chrono et
+   vies empiles a gauche, score seul a droite. Desormais le bandeau est
+   centre sur toute la largeur et, juste dessous, une rangee en miroir :
+   pause a gauche, chrono au centre, score a droite ; les vies centrees
+   en dessous. Tout suit --ribbon-h (0 quand le bandeau est masque). */
+@media (max-width:520px) and (orientation:portrait){
+  #ribbon{left:50%;max-width:calc(100vw - 16px)}
+  #pausebtn{left:calc(16px + var(--safe-l));
+    top:max(calc(14px + var(--safe-t)), calc(var(--ribbon-h,0px) + 10px));
+    transition:top .3s var(--ease),transform .16s var(--ease),background-color .16s,opacity .2s}
+  #scorebox{right:calc(16px + var(--safe-r));min-width:46px;
+    top:max(calc(18px + var(--safe-t)), calc(var(--ribbon-h,0px) + 14px))}
+  #timerbox{left:0;right:0;margin-inline:auto;width:max-content;
+    top:max(calc(14px + var(--safe-t)), calc(var(--ribbon-h,0px) + 10px))}
+  /* sans chrono, les vies prennent sa place au centre de la rangee */
+  #hearts{left:0;right:0;margin-inline:auto;width:max-content;
+    top:max(calc(27px + var(--safe-t)), calc(var(--ribbon-h,0px) + 23px))}
+  #hearts.withtimer{top:max(calc(70px + var(--safe-t)), calc(var(--ribbon-h,0px) + 66px))}
 }

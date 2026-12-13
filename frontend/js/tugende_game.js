@@ -1085,8 +1085,14 @@ const AudioSys=(()=>{
   let ctx=null,master=null,fx=null,engineOsc=null,engineGain=null,engineLp=null,started=false;
   let enabled=(localStorage.getItem('tugende_sound')??'1')==='1';
   const PENTA=[392,466.2,523.25,587.33,698.46,783.99];
-  function ensure(){
-    if(ctx||!enabled)return;
+  // force : la musique a besoin du contexte meme quand les effets sont
+  // coupes — sans lui elle retombait sur element.volume, que Safari iOS
+  // ignore : le curseur Musique ne faisait rien sur iPhone.
+  function ensure(force){
+    if(ctx||(!enabled&&!force))return;
+    // iOS 17+ : sans cela le Web Audio se tait quand le telephone est en
+    // mode silencieux, alors que la musique HTML continuait.
+    try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
     ctx=new (window.AudioContext||window.webkitAudioContext)();
     master=ctx.createGain();master.gain.value=AudioMix.gain('master');master.connect(ctx.destination);
     // Bus des effets (sons de reponse, horloge, klaxon) : le curseur
@@ -1108,16 +1114,16 @@ const AudioSys=(()=>{
   return {
     get enabled(){return enabled;},
     setEnabled(v){enabled=v;localStorage.setItem('tugende_sound',v?'1':'0');if(!v&&engineGain)engineGain.gain.value=0;if(v)this.startEngine();},
-    unlock(){ensure();if(ctx&&ctx.state==='suspended')ctx.resume();},
-    ctx(){ensure();return ctx;},                 // contexte partage : un seul pour tout le jeu
-    bus(){ensure();return master;},
+    unlock(){ensure(Music&&Music.enabled);if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});},
+    ctx(force){ensure(force);return ctx;},       // contexte partage : un seul pour tout le jeu
+    bus(force){ensure(force);return master;},
     setMaster(v){ensure();if(master)master.gain.value=AudioMix.gain('master');},
     setEffects(v){ensure();if(fx)fx.gain.value=AudioMix.gain('effects');},
-    chord(){ensure();if(!ctx)return;const t=ctx.currentTime+0.02;[392,493.88,587.33].forEach((f,i)=>pluck(f,t+i*0.03,0.16,1.6));},
-    arpeggio(streak){ensure();if(!ctx)return;const t=ctx.currentTime+0.01;
+    chord(){ensure();if(!ctx||!enabled)return;const t=ctx.currentTime+0.02;[392,493.88,587.33].forEach((f,i)=>pluck(f,t+i*0.03,0.16,1.6));},
+    arpeggio(streak){ensure();if(!ctx||!enabled)return;const t=ctx.currentTime+0.01;
       const n=Math.min(3+Math.min(streak,4),6);
       for(let i=0;i<n;i++)pluck(PENTA[i%PENTA.length]*(i>=PENTA.length?2:1),t+i*0.066,0.2,0.7);},
-    wrong(){ensure();if(!ctx)return;const t=ctx.currentTime+0.01;
+    wrong(){ensure();if(!ctx||!enabled)return;const t=ctx.currentTime+0.01;
       const buf=ctx.createBuffer(1,ctx.sampleRate*0.35,ctx.sampleRate);
       const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
       const src=ctx.createBufferSource();src.buffer=buf;
@@ -1130,19 +1136,19 @@ const AudioSys=(()=>{
       wg.gain.setValueAtTime(0.0001,t+0.05);wg.gain.exponentialRampToValueAtTime(0.12,t+0.08);
       wg.gain.exponentialRampToValueAtTime(0.0001,t+0.33);
       w.connect(wg);wg.connect(fx);w.start(t+0.05);w.stop(t+0.36);},
-    drum(){ensure();if(!ctx)return;const t=ctx.currentTime+0.01;
+    drum(){ensure();if(!ctx||!enabled)return;const t=ctx.currentTime+0.01;
       const o=ctx.createOscillator(),gn=ctx.createGain();o.type='sine';
       o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(52,t+0.18);
       gn.gain.setValueAtTime(0.65,t);gn.gain.exponentialRampToValueAtTime(0.001,t+0.32);
       o.connect(gn);gn.connect(fx);o.start(t);o.stop(t+0.35);},
-    tick(){ensure();if(!ctx)return;const t=ctx.currentTime;
+    tick(){ensure();if(!ctx||!enabled)return;const t=ctx.currentTime;
       const o=ctx.createOscillator(),gn=ctx.createGain();o.type='square';o.frequency.value=1250;
       gn.gain.setValueAtTime(0.05,t);gn.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
       o.connect(gn);gn.connect(fx);o.start(t);o.stop(t+0.06);},
     /* Tic-tac d'horloge du contre la montre : un clic bref passe en bande
        etroite, pas un bip. Deux hauteurs alternees (tic / tac) et un timbre
        plus haut et plus sec sous les 10 secondes. */
-    clockTick(urgent,tock){ensure();if(!ctx)return;
+    clockTick(urgent,tock){ensure();if(!ctx||!enabled)return;
       const t=ctx.currentTime;
       const f=urgent?(tock?1560:1950):(tock?920:1180);
       const vol=(urgent?0.08:0.045)*AudioMix.get('effects');
@@ -1153,7 +1159,7 @@ const AudioSys=(()=>{
       gn.gain.exponentialRampToValueAtTime(0.0001,t+(urgent?0.075:0.05));
       o.connect(bp);bp.connect(gn);gn.connect(fx);
       o.start(t);o.stop(t+0.1);},
-    horn(kind){ensure();if(!ctx)return;const t=ctx.currentTime+0.01;
+    horn(kind){ensure();if(!ctx||!enabled)return;const t=ctx.currentTime+0.01;
       const spec={soft:{f:300,type:'sine',dur:0.5,vol:0.18},standard:{f:415,type:'sawtooth',dur:0.55,vol:0.15},
         beep:{f:820,type:'square',dur:0.15,vol:0.13}}[kind]||{f:415,type:'sawtooth',dur:0.5,vol:0.15};
       const o=ctx.createOscillator(),o2=ctx.createOscillator(),gn=ctx.createGain(),lp=ctx.createBiquadFilter();
@@ -1190,16 +1196,24 @@ const Music={
   get base(){return this.g?AudioMix.gain('music'):AudioMix.gain('music')*AudioMix.gain('master');}, ducked:false,
   g:null,
   ensure(){
-    if(this.el||typeof MUSIC_SRC==='undefined')return;
+    if(typeof MUSIC_SRC==='undefined')return;
+    if(this.el){if(!this.g)this.route();return;}
     const a=new Audio(MUSIC_SRC);
-    a.loop=true;a.preload='auto';a.volume=0;
+    a.loop=true;a.preload='auto';a.volume=0;a.setAttribute('playsinline','');
     this.el=a;
+    this.route();
+  },
+  // Branche l'element dans le graphe Web Audio. Retente a chaque appel tant
+  // que ce n'est pas fait : avant, un premier essai rate (contexte absent)
+  // laissait la musique hors graphe pour toute la session.
     // Safari iOS ignore element.volume (lecture seule, toujours 1) : le
     // curseur Musique n'avait AUCUN effet sur iPhone. Seul un GainNode
     // Web Audio regle le volume partout. Repli sur l'element si le
     // contexte n'existe pas.
+  route(){
+    const a=this.el;if(!a||this.g)return;
     try{
-      const ctx=AudioSys.ctx(),bus=AudioSys.bus();
+      const ctx=AudioSys.ctx(true),bus=AudioSys.bus(true);
       if(ctx&&bus){
         const src=ctx.createMediaElementSource(a);
         this.g=ctx.createGain();this.g.gain.value=0;
@@ -1229,7 +1243,12 @@ const Music={
     const a=this.el;if(!a)return;
     clearInterval(this._f);
     if(this.g){const c=AudioSys.ctx();
-      this.g.gain.setTargetAtTime(Math.max(0,Math.min(1,target)),c.currentTime,0.12);return;}
+      const v=Math.max(0,Math.min(1,target));
+      this.g.gain.cancelScheduledValues(c.currentTime);
+      // contexte suspendu = horloge figee : la rampe n'avancerait jamais
+      if(c.state!=='running')this.g.gain.value=v;
+      else this.g.gain.setTargetAtTime(v,c.currentTime,0.12);
+      return;}
     this._f=setInterval(()=>{
       const d=target-a.volume;
       if(Math.abs(d)<0.02){a.volume=Math.max(0,Math.min(1,target));clearInterval(this._f);return;}
@@ -5208,7 +5227,9 @@ function showTouchPad(on){
 }
 function showTimerHud(on){
   $('timerbox').classList.toggle('show',on);
-  $('floattimer').classList.toggle('show',on);
+  // Le chrono flottant suivait la voiture et ondulait (ftfloat) : illisible
+  // et en double avec la puce fixe du coin. Seule la puce reste affichee.
+  $('floattimer').classList.remove('show');
   $('hearts').classList.toggle('withtimer',on);   // evite le chevauchement chrono/vies
   _tmTxt='';_tmLow=null;_tmSec=Math.ceil(Math.max(0,G.timeLeft||0));
   updateTimerHud(true);
@@ -7020,5 +7041,8 @@ async function boot(){
   // speed is controlled with W/S (or ↑/↓); on-screen +/- widget removed by request
   addEventListener('blur',()=>{inputAccel=inputBrake=false;G.accelT=0;G.brakeT=0;releaseTouchControls();});
   addEventListener('pointerdown',function once(){AudioSys.unlock();Music.start();removeEventListener('pointerdown',once);});
+  // Safari iOS n'accepte de lancer l'audio que sur touchend / click, pas sur
+  // pointerdown : sans ce second essai le contexte restait suspendu.
+  addEventListener('touchend',function once2(){AudioSys.unlock();Music.start();removeEventListener('touchend',once2);},{passive:true});
 }
 boot();
