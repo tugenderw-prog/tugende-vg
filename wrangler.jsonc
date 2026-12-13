@@ -1,19 +1,25 @@
 {
   // Configuration de deploiement Cloudflare Workers (static assets).
   //
-  // Cloudflare lance d'abord la commande de construction configuree dans
-  // son interface :
-  //
-  //     python3 tools/build_web.py
-  //
-  // qui produit dist/web/. Ce fichier dit ensuite a wrangler quoi publier.
-  //
   // dist/ est volontairement absent du depot (12 Mo reconstruits a chaque
-  // build) : le dossier n'existe donc QUE pendant la construction, entre
-  // la commande ci-dessus et le « wrangler deploy » qui suit.
+  // build) : le dossier n'existe donc QUE pendant la construction.
+  //
+  // La construction est declaree ici, dans « build », et NON dans le champ
+  // « Build command » de l'interface Cloudflare. Deux raisons :
+  //   - un reglage oublie dans l'interface fait echouer le deploiement de
+  //     facon opaque (« assets.directory does not exist ») ;
+  //   - versionne ici, le reglage suit le depot et vaut pour n'importe
+  //     quel hebergeur.
+  // wrangler execute cette commande avant de publier.
 
   "name": "tugende",
   "compatibility_date": "2026-12-13",
+
+  "build": {
+    // Produit dist/web/. Pillow est deja installe par Cloudflare, qui
+    // detecte requirements.txt tout seul.
+    "command": "python3 tools/build_web.py"
+  },
 
   "assets": {
     // Produit par tools/build_web.py. Contient index.html, le service
