@@ -230,7 +230,7 @@ const I18N = {
   routesDone:{en:'routes done',fr:'routes finies',rw:'inzira zarangiye'},
   lastAcc:{en:'Last accuracy',fr:'Dernière précision',rw:'Ukuri kwa nyuma'},
   music:{en:'Music',fr:'Musique',rw:'Umuziki'},
-  vMaster:{en:'Master',fr:'Général',rw:'Ijwi ryose'},
+  vMaster:{en:'General',fr:'Général',rw:'Ijwi ryose'},
   vEngine:{en:'Engine',fr:'Moteur',rw:'Moteri'},
   vEffects:{en:'Effects',fr:'Effets',rw:'Ijwi ry’ibikorwa'},
   vMusic:{en:'Music',fr:'Musique',rw:'Umuziki'},
@@ -1094,7 +1094,7 @@ const AudioSys=(()=>{
     // mode silencieux, alors que la musique HTML continuait.
     try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
     ctx=new (window.AudioContext||window.webkitAudioContext)();
-    master=ctx.createGain();master.gain.value=AudioMix.gain('master');master.connect(ctx.destination);
+    master=ctx.createGain();master.gain.value=enabled?AudioMix.gain('master'):0;master.connect(ctx.destination);
     // Bus des effets (sons de reponse, horloge, klaxon) : le curseur
     // « Effets » ne reglait jusqu'ici que les echantillons du vehicule,
     // absents du build web — il ne faisait donc rien d'audible.
@@ -1113,11 +1113,15 @@ const AudioSys=(()=>{
   }
   return {
     get enabled(){return enabled;},
-    setEnabled(v){enabled=v;localStorage.setItem('tugende_sound',v?'1':'0');if(!v&&engineGain)engineGain.gain.value=0;if(v)this.startEngine();},
+    setEnabled(v){enabled=v;localStorage.setItem('tugende_sound',v?'1':'0');if(!v&&engineGain)engineGain.gain.value=0;if(v)this.startEngine();
+      // Son coupe = TOUT coupe : le bus general (musique, vehicule, effets)
+      // tombe a 0 et la musique est mise en pause ; rallume, tout reprend.
+      if(master)master.gain.value=v?AudioMix.gain('master'):0;
+      if(typeof Music!=='undefined')Music.applyVolume();},
     unlock(){ensure(Music&&Music.enabled);if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});},
     ctx(force){ensure(force);return ctx;},       // contexte partage : un seul pour tout le jeu
     bus(force){ensure(force);return master;},
-    setMaster(v){ensure();if(master)master.gain.value=AudioMix.gain('master');},
+    setMaster(v){ensure();if(master)master.gain.value=enabled?AudioMix.gain('master'):0;},
     setEffects(v){ensure();if(fx)fx.gain.value=AudioMix.gain('effects');},
     chord(){ensure();if(!ctx||!enabled)return;const t=ctx.currentTime+0.02;[392,493.88,587.33].forEach((f,i)=>pluck(f,t+i*0.03,0.16,1.6));},
     arpeggio(streak){ensure();if(!ctx||!enabled)return;const t=ctx.currentTime+0.01;
@@ -1222,9 +1226,12 @@ const Music={
       }
     }catch(e){this.g=null;}
   },
+  // La musique ne joue que si Musique est active, le Son aussi, et que le
+  // curseur Musique n'est pas a 0. Sinon l'element est mis en pause.
+  shouldPlay(){return this.enabled&&AudioSys.enabled&&AudioMix.get('music')>0&&AudioMix.get('master')>0;},
   start(){
     this.ensure();
-    if(!this.el||!this.enabled)return;
+    if(!this.el||!this.shouldPlay())return;
     const p=this.el.play();
     if(p&&p.catch)p.catch(()=>{});           // refus d'autoplay : on reessaiera au prochain geste
     this.fadeTo(this.base);
@@ -1234,7 +1241,11 @@ const Music={
     this.enabled=v;localStorage.setItem('tugende_music',v?'1':'0');
     if(v)this.start();else this.stop();
   },
-  applyVolume(){if(this.el&&!this.ducked)this.fadeTo(this.base);},
+  applyVolume(){
+    if(!this.el){if(this.shouldPlay())this.start();return;}
+    if(!this.shouldPlay()){this.el.pause();return;}
+    if(this.el.paused){this.start();return;}
+    if(!this.ducked)this.fadeTo(this.base);},
   duck(on){                                   // baisse le volume pendant la voix
     if(!this.el||this.ducked===on)return;
     this.ducked=on;this.fadeTo(on?this.base*0.28:this.base);
