@@ -35,3 +35,5 @@ venv/
 # Permissions locales de Claude Code : propres a cette machine.
 .claude/settings.local.json
 
+# Cache local de wrangler (wrangler dev)
+.wrangler/

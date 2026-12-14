@@ -15,6 +15,10 @@
   "name": "dutware",
   "compatibility_date": "2026-12-13",
 
+  // Petit Worker d'entree : redirige http:// vers https:// (voir
+  // worker/index.js), puis laisse les fichiers statiques repondre.
+  "main": "worker/index.js",
+
   "build": {
     // Produit dist/web/. Pillow est deja installe par Cloudflare, qui
     // detecte requirements.txt tout seul.
@@ -25,6 +29,11 @@
     // Produit par tools/build_web.py. Contient index.html, le service
     // worker, le manifeste, les icones, la musique, et les fichiers
     // _headers / _redirects que Cloudflare applique automatiquement.
-    "directory": "./dist/web"
+    "directory": "./dist/web",
+    // run_worker_first : sans lui, une requete qui correspond a un fichier
+    // (donc presque toutes) etait servie directement, sans passer par le
+    // Worker — la redirection https ne se serait jamais declenchee.
+    "binding": "ASSETS",
+    "run_worker_first": true
   }
 }
