@@ -88,13 +88,16 @@
 ---
 
 ## PHASE 5 — Emails
-**STATUS: TODO**
+**STATUS: IN PROGRESS**
 
-- [ ] Email de bienvenue
-- [ ] Email de vérification
-- [ ] Email de récupération
-- [ ] Design des emails
-- [ ] Tester réception
+- [ ] Service d'envoi (SMTP) + domaine d'expédition — décision du propriétaire en attente
+- [ ] Email de bienvenue — après le choix du service (déclenché à la confirmation du compte)
+- [x] Email de vérification — modèle prêt : supabase/templates/confirmation.html
+- [x] Email de récupération — modèle prêt : supabase/templates/recovery.html
+- [x] Email « mot de passe modifié » (alerte de sécurité) — supabase/templates/password_changed.html
+- [x] Design des emails — tools/build_emails.py ; une langue par joueur (en/fr/rw), sans image distante ; kinyarwanda à faire relire
+- [ ] Installer les modèles dans Supabase (possible seulement avec un SMTP configuré)
+- [ ] Tester réception (Gmail, Outlook, téléphone) et la délivrabilité (SPF, DKIM, DMARC)
 
 ---
 
