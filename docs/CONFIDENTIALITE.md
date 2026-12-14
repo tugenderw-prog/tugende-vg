@@ -1,19 +1,20 @@
 # DUTWARE ! — Politique de confidentialité
 
-*Dernière mise à jour : 7 décembre 2026*
+*Dernière mise à jour : 14 décembre 2026 (arrivée des comptes en ligne)*
 
 ## En une phrase
 
-DUTWARE ne collecte aucune donnée, n'envoie rien sur Internet, et ne contient
-ni traceur ni publicité. Tout ce que le jeu retient reste sur votre appareil.
+En **invité**, DUTWARE n'envoie rien : tout reste sur votre appareil. Si vous
+créez un **compte en ligne**, nous gardons votre pseudo, votre adresse e-mail
+et votre progression, uniquement pour faire fonctionner ce compte. Ni traceur
+ni publicité, dans aucun cas.
 
 ---
 
-## Ce que le jeu enregistre, et où
+## Jouer en invité (sans compte)
 
 Le jeu enregistre quelques informations dans le **stockage local de votre
-navigateur** (`localStorage`). Elles ne quittent jamais votre appareil : elles
-ne sont transmises à personne, ni à nous, ni à un tiers.
+navigateur** (`localStorage`). Elles ne quittent pas votre appareil.
 
 | Ce qui est gardé | Pourquoi |
 |---|---|
@@ -21,68 +22,95 @@ ne sont transmises à personne, ni à nous, ni à un tiers.
 | Vos réponses fausses | Alimenter la révision des erreurs |
 | Vos réglages (langue, son, musique, effets) | Ne pas les redemander à chaque partie |
 | Votre véhicule et sa personnalisation | Retrouver votre voiture |
-| Les profils créés sur l'appareil | Permettre à plusieurs personnes de jouer |
+| Les profils locaux créés sur l'appareil | Permettre à plusieurs personnes de jouer |
 
-### À propos des profils
-
-Vous pouvez créer un profil avec un nom et, si vous le souhaitez, un mot de
-passe. Ces informations restent **entièrement sur l'appareil**. Il n'existe
-aucun compte en ligne, aucun serveur, aucune base de données distante.
-
-Le mot de passe n'est pas enregistré tel quel : seule une empreinte
-cryptographique salée en est conservée. Précisons honnêtement sa portée —
-elle protège votre profil du regard d'un proche qui emprunterait l'appareil,
-**pas** d'une personne déterminée disposant de l'appareil et de temps. N'y
-mettez pas un mot de passe que vous utilisez ailleurs.
+Un invité ne déclenche **aucune requête** vers nos serveurs.
 
 ---
 
-## Ce que le jeu ne fait pas
+## Avec un compte en ligne
 
-- Aucun compte en ligne, aucune inscription, aucune adresse e-mail transmise.
+### Ce que nous conservons
+
+| Donnée | Pourquoi |
+|---|---|
+| Adresse e-mail | Vous connecter, confirmer le compte, réinitialiser le mot de passe |
+| Pseudo et langue choisis à l'inscription | Les afficher dans le jeu |
+| Progression : niveau, XP, parties jouées, meilleur score, bonnes et mauvaises réponses | La retrouver sur tous vos appareils |
+| Dates de création et de dernière connexion | Fonctionnement normal du service de comptes |
+
+Le reste (routes terminées, erreurs à réviser, garage, historique des
+examens blancs, réglages) reste sur l'appareil, comme en invité.
+
+### Votre mot de passe
+
+Le jeu ne le stocke pas : il est transmis chiffré (HTTPS) au service de
+comptes, qui n'en garde qu'une empreinte (bcrypt). Personne, y compris nous,
+ne peut le lire.
+
+### Où sont les données
+
+Chez notre hébergeur **Supabase**, sur des serveurs situés dans l'Union
+européenne (Irlande, région `eu-west-1`). Supabase agit pour notre compte et
+n'utilise pas ces données pour lui-même.
+
+Sur votre appareil, le jeu garde aussi la **session** (des jetons de
+connexion, pas votre mot de passe) pour que vous restiez connecté.
+
+### Qui peut les voir
+
+Chaque joueur ne peut lire et modifier **que son propre profil** : c'est
+imposé par la base de données elle-même (règles RLS), pas seulement par le
+jeu. Nous ne vendons, ne louons et ne partageons rien.
+
+### E-mails
+
+Nous n'envoyons que les e-mails nécessaires au compte : confirmation de
+l'adresse et réinitialisation du mot de passe. Aucune lettre d'information,
+aucune publicité.
+
+---
+
+## Ce que le jeu ne fait jamais
+
 - Aucun cookie, aucun traceur, aucun outil de mesure d'audience.
 - Aucune publicité, aucun partage avec des tiers.
 - Aucun accès à la caméra, au micro, à la position, aux contacts ni aux
   fichiers.
-- Aucune requête réseau pendant une partie : une fois la page chargée, le jeu
-  fonctionne entièrement hors ligne.
 
-Ce n'est pas une promesse sur l'honneur : c'est vérifiable. La page déclare
-une politique de sécurité de contenu qui **interdit au navigateur** toute
-connexion vers un autre domaine.
+C'est vérifiable : la page déclare une politique de sécurité de contenu qui
+**interdit au navigateur** toute connexion vers un autre domaine que le jeu
+lui-même et son service de comptes (`wunxkquqesziznphight.supabase.co`).
 
 ---
 
 ## Effacer vos données
 
-Elles vous appartiennent et ne sont nulle part ailleurs.
-
-- Dans le jeu : le panneau **Compte** permet de supprimer un profil.
-- Dans le navigateur : effacer les données du site supprime tout, sans retour
-  possible — progression, profils et réglages compris.
-
-Désinstaller l'application depuis l'écran d'accueil efface également ces
-données sur la plupart des appareils.
+- **Compte en ligne** : panneau **Compte** → *Supprimer ce compte*. Le compte
+  et son profil sont effacés du serveur immédiatement et définitivement.
+- **Profils locaux et invité** : le panneau **Compte** permet de supprimer un
+  profil local ; effacer les données du site dans le navigateur supprime tout
+  ce qui est sur l'appareil, sans retour possible.
 
 ---
 
 ## Enfants
 
 Le jeu s'adresse aux personnes qui préparent l'examen du code de la route.
-Comme il ne collecte rien et ne transmet rien, il ne présente aucun risque
-particulier pour un mineur qui l'utiliserait.
+Il se joue entièrement sans compte. Un compte en ligne ne demande qu'une
+adresse e-mail et un pseudo, rien d'autre.
 
 ---
 
 ## Modifications
 
-Si cette politique change, la date en haut de page change avec elle. Comme
-aucune donnée ne nous parvient, nous n'avons aucun moyen de vous prévenir
-autrement — et aucune raison de le faire.
+Si cette politique change, la date en haut de page change avec elle. Les
+titulaires d'un compte en ligne seront prévenus par e-mail d'un changement
+important.
 
 ---
 
 ## Nous écrire
 
-*(À compléter avant la mise en ligne : adresse de contact du responsable de
-la publication.)*
+*(À compléter avant l'ouverture des comptes au public : adresse de contact du
+responsable de la publication.)*

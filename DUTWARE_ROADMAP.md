@@ -70,16 +70,19 @@
 ---
 
 ## PHASE 4 — Comptes
-**STATUS: TODO**
+**STATUS: DONE** (14/12/2026) — ouverture au public bloquée par la Phase 5 (envoi d'e-mails)
 
-- [ ] Créer un compte
-- [ ] Connexion
-- [ ] Déconnexion
-- [ ] Session persistante
-- [ ] Profil utilisateur
-- [ ] Vérification email
-- [ ] Mot de passe oublié
-- [ ] Réinitialisation du mot de passe
+- [x] Créer un compte — Supabase Auth, mêmes écrans qu'avant ; la progression invité suit le joueur
+- [x] Connexion — par e-mail ; les profils locaux existants se connectent toujours par pseudo
+- [x] Déconnexion — locale et côté serveur (vérifié : l'ancienne session est refusée)
+- [x] Session persistante — jetons renouvelés sans bruit (vérifié avec un jeton expiré)
+- [x] Profil utilisateur — `profiles` ; progression synchronisée, le maximum gagne (`sync_my_progress`)
+- [x] Vérification email — confirmation obligatoire ; le lien ramène dans le jeu, connecté
+- [x] Mot de passe oublié — lien par e-mail (remplace la suppression du profil, pour les comptes en ligne)
+- [x] Réinitialisation du mot de passe — formulaire « Nouveau mot de passe » au retour du lien
+- [x] Suppression du compte — `delete_my_account()`, efface le compte et le profil du serveur
+- [x] Notice légale, CONFIDENTIALITE.md et CONDITIONS.md mises à jour (kinyarwanda à faire relire)
+- [ ] À faire par l'humain : tester les vrais e-mails (confirmation + réinitialisation) avec sa propre adresse
 
 ---
 

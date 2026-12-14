@@ -74,8 +74,16 @@ Project `wunxkquqesziznphight` (eu-west-1).
 - [x] Every player-typed value is escaped with `esc()` before `innerHTML`; no `eval` / `new Function`.
 - [x] No npm dependencies in the game. Python build needs only Pillow (build-time).
 - [x] Local dev server (`backend/server.py`) listens on 127.0.0.1 only and refuses dotfiles and `.py`.
-- [ ] When accounts move to Supabase: decide auth with `getUser()` / `getClaims()`,
-      never `getSession()` alone; never trust prices, roles or user IDs from the client.
+- [x] Online accounts (Phase 4): identity always comes from the server — a token
+      arriving in an e-mail link is checked with `GET /auth/v1/user` before use, and
+      every query is filtered by `auth.uid()` in the database, never by an ID from the game.
+      Tokens are removed from the address bar immediately. A forged token was rejected (tested).
+- [x] `sync_my_progress` (security invoker, RLS applies, max-merge, negatives ignored) and
+      `delete_my_account` (no parameter; private security-definer helper reachable only through it).
+      9 attack tests passed: anon refused, A cannot touch B, private helpers not exposed.
+- [ ] Never trust prices, roles or Premium from the client (Phase 7).
+- [ ] Sessions are stored in `localStorage` (like supabase-js): an XSS bug would expose them.
+      Keep the strict CSP and `esc()` on every user value.
 
 ## 5. Cloudflare (Worker `dutware`, https://dutware.dutware.workers.dev)
 

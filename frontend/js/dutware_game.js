@@ -92,11 +92,11 @@ const I18N = {
   lgWarnP:{en:'DUTWARE is a training game. It does not come from the Rwanda National Police or any public authority, and is not approved by them. Passing here does not mean passing the real exam: the questions come from the official book but the rewriting is human, and the Kinyarwanda has not yet been checked by a native speaker. Where the game and the official book disagree, the book is right. On the road, only the highway code applies.',
     fr:'DUTWARE est un jeu d’entraînement. Il n’émane ni de la Police nationale rwandaise ni d’aucune autorité publique, et n’est pas approuvé par elles. Réussir ici ne garantit pas de réussir l’examen réel : les questions viennent du livre officiel mais leur reprise est humaine, et le kinyarwanda n’a pas encore été relu par un locuteur natif. En cas de divergence, le livre officiel fait foi, pas le jeu. Sur la route, seul le code s’applique.',
     rw:'DUTWARE ni umukino wo kwitoza. Ntiwakozwe na Polisi y’u Rwanda cyangwa urundi rwego rwa Leta, kandi nta rwego rwawemeje. Gutsinda hano ntibivuga ko uzatsinda ikizamini nyacyo: ibibazo bikomoka ku gitabo cyemewe, ariko byanditswe n’abantu, kandi ikinyarwanda ntikirasuzumwa n’umunyarwanda w’umwimerere. Iyo umukino n’igitabo cyemewe bidahuje, igitabo ni cyo gukurikiza. Ku muhanda, amategeko y’umuhanda ni yo akurikizwa.'},
-  lgPrivH:{en:'Your data stays on your device',fr:'Vos données restent sur votre appareil',
-    rw:'Amakuru yawe asigara kuri iyi mashini'},
-  lgPrivP:{en:'The game collects nothing and sends nothing. No account, no cookie, no tracker, no advertising. Your progress, your profiles and your settings are stored in this browser only, and reach no one — not us, not anyone else. The flip side: clearing this site’s data erases everything, and nobody can restore it.',
-    fr:'Le jeu ne collecte rien et n’envoie rien. Aucun compte, aucun cookie, aucun traceur, aucune publicité. Votre progression, vos profils et vos réglages sont enregistrés dans ce navigateur uniquement, et ne parviennent à personne — ni à nous, ni à un tiers. Revers de la médaille : effacer les données du site supprime tout, et personne ne peut le restaurer.',
-    rw:'Umukino ntacyo ukusanya kandi ntacyo wohereza. Nta konti ku rubuga, nta cookie, nta gikurikirana, nta kwamamaza. Iterambere ryawe, konti zawe n’igenamiterere byawe bibikwa muri iyi mushakisha gusa, kandi nta muntu bigeraho — twe cyangwa undi wese. Icyakora: usibye amakuru y’uru rubuga, byose birasibwa, kandi nta we ushobora kubigarura.'},
+  lgPrivH:{en:'Your data',fr:'Vos données',rw:'Amakuru yawe'},
+  /* Phase 4 : comptes en ligne. Un invite n'envoie toujours rien. */
+  lgPrivP:{en:'As a guest, the game sends nothing: your progress and settings stay in this browser. If you create an online account, we store your username, e-mail address and progress (level, XP, games, scores) with our host Supabase, on servers in the European Union (Ireland), only to keep your account and sync it between your devices. Your password is never seen or stored by the game. No cookie, no tracker, no advertising, nothing sold or shared. You can delete your account at any time from the Account panel: it is then erased from the server.',
+    fr:'En invité, le jeu n’envoie rien : votre progression et vos réglages restent dans ce navigateur. Si vous créez un compte en ligne, nous conservons votre pseudo, votre adresse e-mail et votre progression (niveau, XP, parties, scores) chez notre hébergeur Supabase, sur des serveurs situés dans l’Union européenne (Irlande), uniquement pour garder votre compte et le synchroniser entre vos appareils. Votre mot de passe n’est jamais vu ni stocké par le jeu. Aucun cookie, aucun traceur, aucune publicité, rien n’est vendu ni partagé. Vous pouvez supprimer votre compte à tout moment depuis le panneau Compte : il est alors effacé du serveur.',
+    rw:'Iyo ukina nk’umushyitsi, umukino ntacyo wohereza: iterambere ryawe n’igenamiterere bisigara muri iyi mushakisha. Nufungura konti kuri interineti, tubika izina ryawe, aderesi imeyili n’iterambere ryawe (urwego, XP, imikino, amanota) kuri Supabase, kuri seriveri ziri mu Burayi (Irilande), kugira ngo konti yawe ibikwe kandi ihuzwe ku bikoresho byawe byose. Ijambobanga ryawe ntiribonwa kandi ntiribikwa n’umukino. Nta cookie, nta gikurikirana, nta kwamamaza, nta kugurisha cyangwa gusangiza abandi. Ushobora gusiba konti yawe igihe cyose mu gice cya Konti: ihita isibwa kuri seriveri.'},
   lgCredH:{en:'Credits',fr:'Crédits',rw:'Ibyakoreshejwe'},
   lgCredP:{en:'3D engine: three.js, © 2010-2021 three.js authors, MIT licence. 3D models: Kenney (kenney.nl), CC0 1.0 — Nature, City Commercial, City Suburban and Car kits. Fonts come from your device. Question content is derived from the official Rwandan highway code book.',
     fr:'Moteur 3D : three.js, © 2010-2021 three.js authors, licence MIT. Modèles 3D : Kenney (kenney.nl), CC0 1.0 — kits Nature, City Commercial, City Suburban et Car. Les polices viennent de votre appareil. Le contenu des questions est dérivé du livre officiel du code de la route rwandais.',
@@ -366,6 +366,60 @@ const I18N = {
   ePassWrong:{en:'Wrong password — try again.',
               fr:'Mot de passe incorrect — réessayez.',
               rw:'Ijambobanga siryo — ongera ugerageze.'},
+  /* --- comptes en ligne (Phase 4) — kinyarwanda a faire relire par un natif --- */
+  accSignupSubCloud:{en:'A free account saves your progress online, on all your devices.',
+    fr:'Un compte gratuit sauvegarde ta progression en ligne, sur tous tes appareils.',
+    rw:'Konti y’ubuntu ibika iterambere ryawe kuri interineti, ku bikoresho byawe byose.'},
+  accPwRuleCloud:{en:'At least 8 characters, with letters and digits.',
+    fr:'8 caractères minimum, avec lettres et chiffres.',
+    rw:'Nibura inyuguti 8, zirimo inyuguti n’imibare.'},
+  accCheckMail:{en:'Almost there! We sent a link to {mail}. Open it to activate your account (check your spam folder too).',
+    fr:'Presque fini ! Nous avons envoyé un lien à {mail}. Ouvre-le pour activer ton compte (regarde aussi dans les spams).',
+    rw:'Hasigaye gato! Twohereje ihuza kuri {mail}. Rifungure kugira ngo ukoreshe konti yawe (reba no muri spam).'},
+  accNotConfirmed:{en:'Confirm your e-mail first: open the link we sent you (check spam too).',
+    fr:'Confirme d’abord ton e-mail : ouvre le lien que nous t’avons envoyé (regarde aussi les spams).',
+    rw:'Banza wemeze imeyili yawe: fungura ihuza twakohereje (reba no muri spam).'},
+  accBadLogin:{en:'Wrong e-mail or password.',fr:'E-mail ou mot de passe incorrect.',
+    rw:'Imeyili cyangwa ijambobanga si byo.'},
+  accOffline:{en:'No connection. Check your internet and try again.',
+    fr:'Pas de connexion. Vérifie ton internet et réessaie.',
+    rw:'Nta interineti. Reba murandasi yawe wongere ugerageze.'},
+  accTooMany:{en:'Too many attempts. Wait a few minutes and try again.',
+    fr:'Trop de tentatives. Attends quelques minutes et réessaie.',
+    rw:'Wagerageje kenshi. Tegereza iminota mike wongere ugerageze.'},
+  accServerErr:{en:'Something went wrong. Try again in a moment.',
+    fr:'Un problème est survenu. Réessaie dans un instant.',
+    rw:'Hari ikibazo cyabaye. Ongera ugerageze mu kanya.'},
+  accUseMail:{en:'Online accounts sign in with their e-mail address.',
+    fr:'Les comptes en ligne se connectent avec leur adresse e-mail.',
+    rw:'Konti zo kuri interineti zinjirwamo hakoreshejwe imeyili.'},
+  accResetSent:{en:'If an account uses this address, a link to choose a new password is on its way. Check your inbox (and spam).',
+    fr:'Si un compte utilise cette adresse, un lien pour choisir un nouveau mot de passe arrive. Regarde ta boîte mail (et les spams).',
+    rw:'Niba hari konti ikoresha iyi aderesi, ihuza ryo guhitamo ijambobanga rishya rirakugeraho. Reba imeyili yawe (na spam).'},
+  accNeedMail:{en:'Type your e-mail address first.',fr:'Tape d’abord ton adresse e-mail.',
+    rw:'Banza wandike aderesi imeyili yawe.'},
+  accResetTitle:{en:'New password',fr:'Nouveau mot de passe',rw:'Ijambobanga rishya'},
+  accResetGo:{en:'Save my new password',fr:'Enregistrer mon mot de passe',rw:'Bika ijambobanga rishya'},
+  accResetDone:{en:'Password changed — you are signed in.',fr:'Mot de passe changé — tu es connecté.',
+    rw:'Ijambobanga ryahinduwe — winjiye.'},
+  accSamePw:{en:'Choose a password different from the old one.',
+    fr:'Choisis un mot de passe différent de l’ancien.',
+    rw:'Hitamo ijambobanga ritandukanye n’irya kera.'},
+  accConfirmed:{en:'E-mail confirmed — welcome!',fr:'E-mail confirmé — bienvenue !',
+    rw:'Imeyili yemejwe — murakaza neza!'},
+  accLinkExpired:{en:'This link has expired or was already used. Ask for a new one.',
+    fr:'Ce lien a expiré ou a déjà servi. Demandes-en un nouveau.',
+    rw:'Iri huza ryarangiye cyangwa ryarakoreshejwe. Saba irindi.'},
+  accSessionEnded:{en:'Your session has ended. Please sign in again.',
+    fr:'Ta session a expiré. Reconnecte-toi.',
+    rw:'Igihe cyawe cyarangiye. Ongera winjire.'},
+  accDelFail:{en:'Could not delete the account right now. Check your connection.',
+    fr:'Impossible de supprimer le compte pour l’instant. Vérifie ta connexion.',
+    rw:'Ntibishobotse gusiba konti ubu. Reba interineti yawe.'},
+  accNotOpen:{en:'Online accounts are not open to everyone yet. You can keep playing as a guest.',
+    fr:'Les comptes en ligne ne sont pas encore ouverts à tous. Tu peux continuer en invité.',
+    rw:'Konti zo kuri interineti ntiziraboneka kuri bose. Ushobora gukomeza nk’umushyitsi.'},
+  accOnline:{en:'online account',fr:'compte en ligne',rw:'konti yo kuri interineti'},
 };
 let LANG = localStorage.getItem('tugende_lang') || null;
 /* ================= LANGUE DE L’INTERFACE =============================
@@ -539,6 +593,21 @@ const Profiles={
     return k?this.all().find(p=>(p.email||'').toLowerCase()===k)||null:null;},
   /* Identifiant de connexion : pseudo OU e-mail, comme demande. */
   byLogin(v){return this.byEmail(v)||this.byName(v);},
+  /* Profils LOCAUX seulement (mot de passe gere sur l'appareil). Les comptes
+     en ligne (cloud:true) se connectent toujours par Supabase, jamais ici. */
+  localByLogin(v){const k=(v||'').trim().toLowerCase();if(!k)return null;
+    return this.all().find(p=>!p.cloud&&((p.email||'').toLowerCase()===k||(p.username||'').toLowerCase()===k))||null;},
+  /* Compte en ligne : une entree dans la liste de l'appareil, d'identifiant
+     'sb_'+uuid. Elle ne contient ni mot de passe ni jeton. */
+  upsertCloud(user){
+    const d=this.load(),id='sb_'+user.id;
+    let p=d.list.find(x=>x.id===id);const nouveau=!p;
+    if(!p){p={id,username:(user.username||(user.email||'').split('@')[0]||'Player').slice(0,24),
+      email:user.email||null,cloud:true,uid:user.id,password_hash:null,salt:null,created_at:Date.now()};
+      d.list.push(p);}
+    else{p.email=user.email||p.email;if(user.username)p.username=user.username;}
+    this.save();return {id,nouveau};
+  },
   create(username,email,salt,hash){
     const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     this.load().list.push({id,username:username.trim(),email:(email||'').trim()||null,
@@ -570,6 +639,15 @@ function guestHasProgress(){
               ||(r&&Object.keys(r).length));
   }catch(e){return false;}
 }
+/* Copie (sans deplacer) la progression d'un profil local vers un autre :
+   un profil local de l'appareil reste intact quand son joueur cree un
+   compte en ligne. */
+function copyProfileTo(from,to){
+  PKEYS.forEach(k=>{
+    const v=localStorage.getItem('tug_u_'+from+'_'+k);
+    if(v!==null)localStorage.setItem('tug_u_'+to+'_'+k,v);
+  });
+}
 function transferGuestTo(id){
   let n=0;
   PKEYS.forEach(k=>{
@@ -592,6 +670,7 @@ const PStore={
 /* ------------------- table « user_progress » -------------------------
    Une ligne par joueur. PStore prefixe la cle par l'identifiant du compte :
    deux joueurs sur le meme appareil ne peuvent pas se lire ni s'ecraser. */
+var syncMute=false, syncTimer=null;   // synchronisation des comptes en ligne
 const XP_BONNE=10, XP_PARTIE=40, XP_EXAMEN=150, XP_PALIER=120;
 function niveauPour(xp){return 1+Math.floor(Math.sqrt(Math.max(0,xp)/XP_PALIER));}
 function xpDuNiveau(n){return XP_PALIER*(n-1)*(n-1);}
@@ -599,7 +678,9 @@ const Progress={
   vide(){return {xp:0,level:1,games_played:0,best_score:0,correct_answers:0,wrong_answers:0};},
   load(){try{return Object.assign(this.vide(),JSON.parse(PStore.get('tug_progress'))||{});}
          catch(e){return this.vide();}},
-  save(p){p.level=niveauPour(p.xp);PStore.set('tug_progress',JSON.stringify(p));return p;},
+  save(p){p.level=niveauPour(p.xp);PStore.set('tug_progress',JSON.stringify(p));
+    if(!syncMute)scheduleCloudSync();   // compte en ligne : envoi differe
+    return p;},
   ajouteXp(n){const p=this.load();const avant=p.level;p.xp+=n;this.save(p);
     return {progres:p,monte:p.level>avant};},
   bonneReponse(){const p=this.load();p.correct_answers++;p.xp+=XP_BONNE;
@@ -6513,7 +6594,8 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
    et annoncee, focus renvoye sur la premiere erreur, cibles >= 44 px,
    sortie possible partout, action destructive isolee et confirmee.
    ====================================================================== */
-let authMode='signup';          // 'signup' | 'login'
+const CLOUD=typeof DutwareCloud!=='undefined'&&DutwareCloud.actif;
+let authMode='signup';          // 'signup' | 'login' | 'reset' | 'sent'
 let authTarget=null;            // compte vise en connexion directe
 let delArmed=false, delTimer=null;
 
@@ -6559,7 +6641,7 @@ function renderAccount(){
       '<div class="acc-carte">'+
         '<span class="acc-plaque"><i>RW</i><b>'+esc(u.username)+'</b></span>'+
         '<span class="acc-id">'+
-          '<span class="acc-mail">'+esc(u.email||T('accNoMail'))+'</span>'+
+          '<span class="acc-mail">'+esc(u.email||T('accNoMail'))+(u.cloud?' · '+esc(T('accOnline')):'')+'</span>'+
           '<span class="acc-niv"><b>'+T('accLevel')+' '+esc(nv)+'</b>'+
             '<small>'+esc(pr.xp)+' XP · '+esc(Math.max(0,haut-pr.xp))+' '+T('accToNext')+'</small></span>'+
           '<span class="acc-jauge"><div style="width:'+(pct||0)+'%"></div></span>'+
@@ -6607,10 +6689,10 @@ function renderAccount(){
         b.innerHTML=
           '<span class="pav" aria-hidden="true">'+esc((p.username.trim()[0]||'?').toUpperCase())+'</span>'+
           '<span class="pinfo"><span class="pnm">'+esc(p.username)+
-            (p.password_hash?SVG_LOCK:'')+'</span>'+
+            (p.password_hash||p.cloud?SVG_LOCK:'')+'</span>'+
           '<span class="pmt">'+T('accLevel')+' '+esc(pr.level)+' · '+esc(pr.xp)+' XP</span></span>';
         b.addEventListener('click',()=>{
-          if(p.password_hash)openAuth('login',p); else useProfile(p.id);
+          if(p.password_hash||p.cloud)openAuth('login',p); else useProfile(p.id);
         });
         box.appendChild(b);
       });
@@ -6657,6 +6739,7 @@ function useProfile(id){
   toast(nm?T('accHello')+' '+nm+' !':T('accGuest'));
 }
 function logout(){
+  if(cloudActive()){clearTimeout(syncTimer);DutwareCloud.deconnecter();}
   Profiles.logout();
   useProfile(null);
   toast(T('accBye'));
@@ -6668,25 +6751,41 @@ function openAuth(mode,cible){
   clearAuthErrors();
   ['auth_login','auth_name','auth_mail','auth_pw','auth_pw2'].forEach(id=>{$(id).value='';});
   setPwVisible(false);disarmForgot();
-  const inscription=mode==='signup';
-  $('auth_title').textContent=T(inscription?'accSignup':'accLogin');
-  $('auth_sub').textContent=inscription
-    ?(Profiles.activeId()===null&&guestHasProgress()?T('accWillMove'):T('accSignupSub'))
+  const inscription=mode==='signup', reinit=mode==='reset';
+  const actifLocal=Profiles.active()&&!Profiles.active().cloud;
+  $('auth_title').textContent=T(reinit?'accResetTitle':inscription?'accSignup':'accLogin');
+  $('auth_sub').textContent=reinit?''
+    :inscription
+    ?((Profiles.activeId()===null&&guestHasProgress())||(CLOUD&&actifLocal)?T('accWillMove')
+       :T(CLOUD?'accSignupSubCloud':'accSignupSub'))
     :(authTarget?authTarget.username+' — '+T('accLoginSub'):T('accLoginSub'));
-  $('auth_loginfield').hidden=inscription||!!authTarget;
+  $('auth_pw').closest('.field').hidden=false;   // apres un ecran « e-mail envoye »
+  $('auth_loginfield').hidden=inscription||reinit||!!authTarget;
   $('auth_namefield').hidden=!inscription;
   $('auth_mailfield').hidden=!inscription;
-  $('auth_pw2field').hidden=!inscription;
-  $('auth_pwhelp').hidden=!inscription;
-  $('auth_pwhelp').textContent=T('accPwRule');
-  $('auth_pw').autocomplete=inscription?'new-password':'current-password';
-  $('auth_go').textContent=T(inscription?'accSignupGo':'accLoginGo');
+  $('auth_pw2field').hidden=!(inscription||reinit);
+  $('auth_pwhelp').hidden=!(inscription||reinit);
+  $('auth_pwhelp').textContent=T(CLOUD?'accPwRuleCloud':'accPwRule');
+  $('auth_pw').autocomplete=inscription||reinit?'new-password':'current-password';
+  $('auth_go').textContent=T(reinit?'accResetGo':inscription?'accSignupGo':'accLoginGo');
+  $('auth_cancel').hidden=false;
   $('auth_swap').textContent=T(inscription?'accHaveOne':'accNoneYet');
-  $('auth_swap').hidden=!!authTarget;
-  $('auth_forgot').hidden=!(mode==='login'&&authTarget&&authTarget.password_hash);
+  $('auth_swap').hidden=!!authTarget||reinit;
+  $('auth_forgot').hidden=!(mode==='login'&&(authTarget
+    ?(authTarget.password_hash||(CLOUD&&authTarget.cloud))
+    :CLOUD));
   $('authbox').classList.add('show');
-  setTimeout(()=>{const f=inscription?$('auth_name'):(authTarget?$('auth_pw'):$('auth_login'));
+  setTimeout(()=>{const f=inscription?$('auth_name'):(authTarget||reinit?$('auth_pw'):$('auth_login'));
     f&&f.focus();},260);
+}
+function showAuthSent(msg){
+  authMode='sent';
+  clearAuthErrors();
+  $('auth_form').querySelectorAll('.field').forEach(f=>{f.hidden=true;});
+  $('auth_sub').textContent=msg;
+  $('auth_go').disabled=false;$('auth_go').textContent=T('close');
+  $('auth_cancel').hidden=true;$('auth_swap').hidden=true;$('auth_forgot').hidden=true;
+  $('auth_go').focus();
 }
 function closeAuth(){
   $('authbox').classList.remove('show');
@@ -6701,7 +6800,7 @@ function busySubmit(on){
   const b=$('auth_go');if(!b)return;
   b.disabled=on;
   b.innerHTML=on?'<span class="spin" aria-hidden="true"></span>'
-                :esc(T(authMode==='signup'?'accSignupGo':'accLoginGo'));
+                :esc(T(authMode==='reset'?'accResetGo':authMode==='signup'?'accSignupGo':'accLoginGo'));
 }
 const RE_MAIL=/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 /* Regle de robustesse : 8 caracteres, au moins une lettre et un chiffre.
@@ -6712,8 +6811,28 @@ function pwFaible(pw){
   return null;
 }
 function submitAuth(){
+  if(authMode==='sent'){closeAuth();closeAccount();return;}
+  if(authMode==='reset')return submitReset();
   clearAuthErrors();
   const pw=$('auth_pw').value;
+  if(authMode==='signup'&&CLOUD)return submitCloudSignup(pw);
+  if(authMode==='login'&&CLOUD){
+    // compte en ligne vise depuis la liste, ou e-mail sans profil local
+    if(authTarget&&authTarget.cloud)return submitCloudLogin(authTarget.email,pw);
+    if(!authTarget){
+      const v=$('auth_login').value.trim();
+      const loc=Profiles.localByLogin(v);
+      if(!v)return fieldError('auth_login','auth_loginerr',T('eLoginNeed'))||$('auth_login').focus();
+      if(!loc){
+        if(!RE_MAIL.test(v))return fieldError('auth_login','auth_loginerr',T('accUseMail'))||$('auth_login').focus();
+        return submitCloudLogin(v,pw);
+      }
+      // profil local trouve : connexion locale ; mais si le mot de passe ne
+      // correspond pas et que c'est une adresse e-mail, on essaie en ligne
+      if(loc.password_hash&&pw&&RE_MAIL.test(v)&&hashPw(pw,loc.salt)!==loc.password_hash)
+        return submitCloudLogin(v,pw);
+    }
+  }
   if(authMode==='signup'){
     const nom=$('auth_name').value.trim(), mail=$('auth_mail').value.trim();
     const reserve=['en','fr','rw'].some(l=>I18N.accGuest[l].toLowerCase()===nom.toLowerCase());
@@ -6743,7 +6862,7 @@ function submitAuth(){
       setTimeout(()=>toast(T(reprise?'accMoved':'accCreated')),900);
     },30);
   }else{
-    const cible=authTarget||Profiles.byLogin($('auth_login').value.trim());
+    const cible=authTarget||Profiles.localByLogin($('auth_login').value.trim());
     if(!authTarget&&!$('auth_login').value.trim())
       return fieldError('auth_login','auth_loginerr',T('eLoginNeed'))||$('auth_login').focus();
     if(!cible)
@@ -6762,6 +6881,150 @@ function submitAuth(){
     },30);
   }
 }
+
+/* ----------------------- comptes en ligne (Supabase) ----------------------
+   Memes ecrans que les profils locaux ; seule la verification change de
+   place. Hors ligne / version fichier : CLOUD est faux et rien ne change. */
+function cloudMsg(code){
+  return T({offline:'accOffline',too_many:'accTooMany',not_confirmed:'accNotConfirmed',
+    bad_login:'accBadLogin',session:'accSessionEnded',link_expired:'accLinkExpired',
+    link_bad:'accLinkExpired',weak_password:'accPwShort',same_password:'accSamePw',
+    bad_email:'eMail',exists:'eMailUsed',not_open:'accNotOpen'}[code]||'accServerErr');
+}
+/* Inscription en attente de confirmation : on retient sur CET appareil
+   quelle progression devra suivre le joueur quand il reviendra confirme. */
+function readPending(){
+  try{const x=JSON.parse(localStorage.getItem('dw_pending'));
+    return x&&Date.now()-x.at<7*864e5?x:null;}catch(e){return null;}
+}
+function submitCloudSignup(pw){
+  const nom=$('auth_name').value.trim(), mail=$('auth_mail').value.trim();
+  const reserve=['en','fr','rw'].some(l=>I18N.accGuest[l].toLowerCase()===nom.toLowerCase());
+  if(nom.length<2||nom.length>16)
+    return fieldError('auth_name','auth_nameerr',T('eName'))||$('auth_name').focus();
+  if(reserve)
+    return fieldError('auth_name','auth_nameerr',T('eNameUsed'))||$('auth_name').focus();
+  if(!RE_MAIL.test(mail))
+    return fieldError('auth_mail','auth_mailerr',T('eMail'))||$('auth_mail').focus();
+  const faible=pwFaible(pw);
+  if(faible)return fieldError('auth_pw','auth_pwerr',T(faible))||$('auth_pw').focus();
+  if(pw!==$('auth_pw2').value)
+    return fieldError('auth_pw2','auth_pw2err',T('ePassMatch'))||$('auth_pw2').focus();
+  const act=Profiles.active();
+  const from=!act?(guestHasProgress()?null:'none'):(act.cloud?'none':act.id);
+  busySubmit(true);
+  DutwareCloud.inscrire(mail,pw,nom,LANG||'en').then(()=>{
+    localStorage.setItem('dw_pending',JSON.stringify({email:mail.toLowerCase(),from,at:Date.now()}));
+    busySubmit(false);
+    showAuthSent(T('accCheckMail').replace('{mail}',mail));
+  }).catch(e=>{
+    busySubmit(false);
+    if(e.code==='bad_email'||e.code==='exists')
+      return fieldError('auth_mail','auth_mailerr',cloudMsg(e.code))||$('auth_mail').focus();
+    fieldError('auth_pw','auth_pwerr',cloudMsg(e.code));$('auth_pw').focus();
+  });
+}
+function submitCloudLogin(mail,pw){
+  if(!pw)return fieldError('auth_pw','auth_pwerr',T('ePassNeed'))||$('auth_pw').focus();
+  busySubmit(true);
+  DutwareCloud.connecter(mail,pw).then(sess=>{
+    busySubmit(false);closeAuth();closeAccount();
+    cloudSignedIn(sess.user);
+  }).catch(e=>{
+    busySubmit(false);
+    fieldError('auth_pw','auth_pwerr',cloudMsg(e.code));
+    $('auth_pw').select();$('auth_pw').focus();
+  });
+}
+function submitReset(){
+  clearAuthErrors();
+  const pw=$('auth_pw').value;
+  const faible=pwFaible(pw);
+  if(faible)return fieldError('auth_pw','auth_pwerr',T(faible))||$('auth_pw').focus();
+  if(pw!==$('auth_pw2').value)
+    return fieldError('auth_pw2','auth_pw2err',T('ePassMatch'))||$('auth_pw2').focus();
+  busySubmit(true);
+  DutwareCloud.changerMotDePasse(pw).then(()=>{
+    busySubmit(false);closeAuth();toast(T('accResetDone'));
+  }).catch(e=>{
+    busySubmit(false);
+    fieldError('auth_pw','auth_pwerr',cloudMsg(e.code==='session'?'link_expired':e.code));
+    $('auth_pw').focus();
+  });
+}
+/* Session en ligne ouverte (connexion, ou retour d'un lien e-mail). */
+function cloudSignedIn(user){
+  const {id}=Profiles.upsertCloud(user);
+  const pend=readPending();
+  let suite=false;
+  if(pend&&user.email&&pend.email===user.email.toLowerCase()){
+    if(pend.from===null){
+      if(Profiles.activeId()===null&&guestHasProgress()){transferGuestTo(id);suite=true;}
+    }else if(pend.from!=='none'&&Profiles.all().some(x=>x.id===pend.from)){
+      copyProfileTo(pend.from,id);suite=true;
+    }
+    localStorage.removeItem('dw_pending');
+  }
+  useProfile(id);
+  if(suite)setTimeout(()=>toast(T('accMoved')),900);
+  cloudSync();
+  return suite;
+}
+function cloudActive(){
+  const p=Profiles.active();
+  return CLOUD&&p&&p.cloud?p:null;
+}
+function scheduleCloudSync(){
+  if(!cloudActive())return;
+  clearTimeout(syncTimer);syncTimer=setTimeout(cloudSync,2500);
+}
+/* Envoie la progression locale ; le serveur garde le maximum de chaque
+   compteur et renvoie le resultat, qu'on reprend ici : rien ne recule,
+   ni d'un cote ni de l'autre. Silencieux hors ligne : on reessaiera. */
+async function cloudSync(){
+  const p=cloudActive();if(!p)return;
+  try{
+    const srv=await DutwareCloud.synchroniser(Progress.load());
+    if(!srv||cloudActive()!==p)return;
+    const loc=Progress.load();let change=false;
+    ['xp','games_played','best_score','correct_answers','wrong_answers'].forEach(k=>{
+      const v=Math.max(loc[k]||0,srv[k]||0);if(v!==loc[k]){loc[k]=v;change=true;}
+    });
+    if(change){syncMute=true;try{Progress.save(loc);}finally{syncMute=false;}}
+    if(srv.username&&srv.username!==p.username){p.username=srv.username;Profiles.save();}
+    refreshPlayerChip();
+    if($('accountui').classList.contains('show'))renderAccount();
+  }catch(e){
+    if(e.code==='session')cloudSessionEnded();
+  }
+}
+function cloudSessionEnded(){
+  if(!cloudActive())return;
+  DutwareCloud.oublierSession();
+  Profiles.logout();useProfile(null);
+  setTimeout(()=>toast(T('accSessionEnded')),900);
+}
+/* Au demarrage : retour d'un lien e-mail, ou reprise de la session. */
+async function initCloud(){
+  if(!CLOUD)return;
+  let retour=null;
+  try{retour=await DutwareCloud.lireRetour();}catch(e){retour={error:'link_bad'};}
+  if(retour){
+    if(retour.error){toast(T('accLinkExpired'));return;}
+    cloudSignedIn(retour.user);
+    if(retour.type==='recovery')setTimeout(()=>openAuth('reset'),600);
+    else if(retour.type==='signup')setTimeout(()=>toast(T('accConfirmed')),1800);
+    return;
+  }
+  const p=cloudActive();
+  if(!p)return;
+  const sess=DutwareCloud.session();
+  if(!sess||!sess.user||'sb_'+sess.user.id!==p.id){
+    // compte en ligne actif sans session valide pour lui : on le ferme
+    Profiles.logout();useProfile(null);return;
+  }
+  cloudSync();   // renouvelle la session au passage, et met a jour le profil
+}
 let forgotArmed=false, forgotTimer=null;
 function disarmForgot(){
   forgotArmed=false;clearTimeout(forgotTimer);
@@ -6769,6 +7032,20 @@ function disarmForgot(){
   b.classList.remove('armed');b.textContent=T('fForgot');
 }
 function forgotPassword(){
+  // compte en ligne : lien de reinitialisation par e-mail (rien n'est efface)
+  if(CLOUD&&(!authTarget||authTarget.cloud)){
+    const mail=authTarget?authTarget.email:$('auth_login').value.trim();
+    if(!RE_MAIL.test(mail||''))
+      return fieldError('auth_login','auth_loginerr',T('accNeedMail'))||$('auth_login').focus();
+    $('auth_forgot').disabled=true;
+    DutwareCloud.demanderReinitialisation(mail).then(()=>{
+      $('auth_forgot').disabled=false;showAuthSent(T('accResetSent'));
+    }).catch(e=>{
+      $('auth_forgot').disabled=false;
+      fieldError('auth_pw','auth_pwerr',cloudMsg(e.code));
+    });
+    return;
+  }
   if(!authTarget)return;
   if(!forgotArmed){
     forgotArmed=true;
@@ -6786,6 +7063,16 @@ function deleteActiveProfile(){
     delArmed=true;
     const b=$('acc_del');b.classList.add('armed');b.textContent=T('accDelArm');
     delTimer=setTimeout(disarmDelete,4000);
+    return;
+  }
+  if(cloudActive()){
+    // compte en ligne : supprime sur le serveur d'abord ; en cas d'echec,
+    // rien n'est efface sur l'appareil
+    const b=$('acc_del');b.disabled=true;
+    DutwareCloud.supprimerCompte().then(()=>{
+      b.disabled=false;clearTimeout(syncTimer);
+      Profiles.remove(id);disarmDelete();useProfile(null);toast(T('accDeleted'));
+    }).catch(()=>{b.disabled=false;disarmDelete();toast(T('accDelFail'));});
     return;
   }
   Profiles.remove(id);
@@ -6812,7 +7099,7 @@ function applyAccountTexts(){
   $('acc_del').textContent=T('accDelete');
   $('auth_cancel').textContent=T('fCancel');
   $('auth_pwtog').textContent=$('auth_pw').type==='text'?T('fHide'):T('fShow');
-  $('auth_pwhelp').textContent=T('accPwRule');
+  $('auth_pwhelp').textContent=T(CLOUD?'accPwRuleCloud':'accPwRule');
   if(!forgotArmed)$('auth_forgot').textContent=T('fForgot');
   document.querySelector('label[for=auth_login]').innerHTML=
     esc(T('accIdent'))+' <span class="req" aria-hidden="true">*</span>';
@@ -7006,6 +7293,7 @@ async function boot(){
   $('auth_cancel').addEventListener('click',closeAuth);
   $('auth_forgot').addEventListener('click',forgotPassword);
   $('auth_form').addEventListener('submit',e=>{e.preventDefault();submitAuth();});
+  initCloud();   // retour d'un lien e-mail / reprise d'une session en ligne
   // Entree valide depuis n'importe quel champ (la soumission implicite du
   // navigateur ne part pas de maniere fiable ici)
   $('auth_form').addEventListener('keydown',e=>{
@@ -7017,14 +7305,14 @@ async function boot(){
     const v=$('auth_mail').value.trim();
     if(authMode!=='signup'||!v)return fieldError('auth_mail','auth_mailerr','');
     if(!RE_MAIL.test(v))return fieldError('auth_mail','auth_mailerr',T('eMail'));
-    fieldError('auth_mail','auth_mailerr',Profiles.byEmail(v)?T('eMailUsed'):'');
+    fieldError('auth_mail','auth_mailerr',!CLOUD&&Profiles.byEmail(v)?T('eMailUsed'):'');
   });
   $('auth_name').addEventListener('blur',()=>{
     if(authMode!=='signup')return;
     const n=$('auth_name').value.trim();
     if(!n)return fieldError('auth_name','auth_nameerr','');
     if(n.length<2||n.length>16)return fieldError('auth_name','auth_nameerr',T('eName'));
-    fieldError('auth_name','auth_nameerr',Profiles.byName(n)?T('eNameUsed'):'');
+    fieldError('auth_name','auth_nameerr',!CLOUD&&Profiles.byName(n)?T('eNameUsed'):'');
   });
   $('auth_pw').addEventListener('blur',()=>{
     const v=$('auth_pw').value;

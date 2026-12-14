@@ -7,7 +7,8 @@
 DUTWARE est un jeu d'entraînement au code de la route rwandais. On y conduit
 une voiture et on répond aux questions en choisissant une voie.
 
-Le jeu est fourni gratuitement et s'utilise sans compte.
+Le jeu est fourni gratuitement. Il s'utilise sans compte ; un compte en ligne
+gratuit, facultatif, permet de retrouver sa progression sur plusieurs appareils.
 
 ---
 
@@ -50,12 +51,18 @@ Il vous est demandé de ne pas :
 
 ## Vos données
 
-Le jeu ne collecte rien et n'envoie rien. Tout reste sur votre appareil. Voir
-la [politique de confidentialité](CONFIDENTIALITE.md).
+En invité, le jeu n'envoie rien : tout reste sur votre appareil. Avec un
+compte en ligne, votre pseudo, votre e-mail et votre progression sont conservés
+pour faire fonctionner ce compte. Voir la
+[politique de confidentialité](CONFIDENTIALITE.md).
 
-Corollaire : **votre progression n'est sauvegardée nulle part ailleurs.** Si
-vous effacez les données du site, changez de navigateur ou d'appareil, elle est
-perdue et nous ne pouvons pas la restaurer.
+Corollaire, **sans compte en ligne** : votre progression n'est sauvegardée
+nulle part ailleurs. Si vous effacez les données du site, changez de navigateur
+ou d'appareil, elle est perdue et nous ne pouvons pas la restaurer.
+
+Avec un compte en ligne, vous êtes responsable de la confidentialité de votre
+mot de passe. Vous pouvez supprimer votre compte à tout moment depuis le
+panneau Compte.
 
 ---
 

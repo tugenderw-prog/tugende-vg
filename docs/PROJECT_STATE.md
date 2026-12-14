@@ -230,7 +230,7 @@ Mis à jour le 14 décembre 2026 (Phase 3 terminée).
 | RLS | active ; un joueur ne lit / modifie que sa ligne ; ni INSERT ni DELETE côté client ; `id` et `created_at` non modifiables |
 | Nouvelles tables | RLS activée automatiquement, aucun droit par défaut pour `anon` / `authenticated` |
 | Stockage, Edge Functions | aucun |
-| Jeu | module `DutwareCloud` présent, **aucun appel automatique** : la notice légale (« le jeu n'envoie rien ») reste vraie jusqu'à la Phase 4 |
+| Jeu | comptes en ligne (Phase 4, voir §12) ; un invité n'envoie rien |
 | CSP | `connect-src` autorise `https://wunxkquqesziznphight.supabase.co` et rien d'autre |
 
 **Authentication (tableau de bord) :** inscription par email avec confirmation
@@ -257,25 +257,48 @@ webhook, aucune clé. Aucune ligne de code du jeu ne référence Flutterwave.
 
 ## 12. État des comptes
 
-Un système de **profils locaux** existe déjà, entièrement côté client.
+Mis à jour le 14 décembre 2026 (Phase 4 terminée).
 
-| | |
-|---|---|
-| Stockage | `localStorage`, clé `tug_profiles` |
-| Isolation par profil | préfixe `tug_u_<id>_` sur toutes les clés de progression |
-| Mots de passe | **hachés** — SHA-256 en JS pur, salés, 2 000 itérations |
-| Mots de passe en clair | **aucun**, jamais stockés |
-| Backend | aucun |
-| Mode invité | oui, avec transfert de la progression à l'inscription |
+Deux sortes de comptes coexistent, **dans les mêmes écrans** :
 
-SHA-256 est implémenté en JavaScript pur parce que `crypto.subtle` n'existe
-pas en contexte `file://` — contrainte imposée par la version hors ligne.
+| | Compte en ligne (nouveau) | Profil local (historique) |
+|---|---|---|
+| Où | Supabase Auth + `public.profiles` | `localStorage`, clé `tug_profiles` |
+| Disponible | version web (https, ou localhost) | partout ; seul choix en version fichier hors ligne |
+| Création | oui (inscription par e-mail, confirmation obligatoire) | en ligne : non ; hors ligne : oui |
+| Connexion | e-mail + mot de passe | pseudo ou e-mail + mot de passe local |
+| Mot de passe | bcrypt côté Supabase, jamais stocké par le jeu | SHA-256 salé, 2 000 itérations, sur l'appareil |
+| Mot de passe oublié | lien de réinitialisation par e-mail | supprime le profil (inchangé) |
+| Progression | sur l'appareil (`tug_u_sb_<uuid>_…`) + compteurs synchronisés, le maximum gagne | sur l'appareil |
 
-**Limites assumées :** pas de synchronisation entre appareils, pas de
-récupération de mot de passe, pas de vérification d'email, et **progression
-perdue si le domaine change** (le `localStorage` est lié à l'origine).
+**Code :** `frontend/js/supabase_client.js` (module `DutwareCloud` : appels
+`fetch` à l'API Auth et REST, session dans `localStorage` clé `dw_session`,
+lecture du fragment `#…` au retour d'un lien e-mail, puis effacement) et la
+section « comptes en ligne » de `dutware_game.js` (`CLOUD`, `cloudSignedIn`,
+`cloudSync`, `initCloud`…). Inscription en attente : clé `dw_pending`
+(e-mail + quelle progression doit suivre), 7 jours.
 
-C'est ce système que la Phase 3/4 doit remplacer par Supabase Auth.
+**Base :** migrations `20261214180000_profiles.sql` et
+`20261214190000_account_functions.sql` (`sync_my_progress`,
+`delete_my_account` → `private.delete_current_user`).
+
+**Vie privée :** un invité n'envoie toujours aucune requête (vérifié).
+
+**Tests du 14/12/2026 :** connexion (bonne, mauvais mot de passe, e-mail non
+confirmé, hors ligne, pseudo sans profil local), synchronisation dans les
+deux sens, session renouvelée après expiration, déconnexion serveur, retour
+de lien d'inscription avec transfert de la progression invité, lien de
+réinitialisation, lien expiré, jeton falsifié, suppression du compte,
+connexion d'un profil local, 15 + 9 tests d'attaque RLS / fonctions. Les
+comptes de test ont été supprimés.
+
+**Bloquant avant d'ouvrir au public — Phase 5 :** le service e-mail intégré
+de Supabase n'écrit qu'aux membres de l'équipe et très peu par heure. Un
+joueur ordinaire verrait « Les comptes en ligne ne sont pas encore ouverts à
+tous ». Il faut un serveur d'envoi (SMTP) configuré dans Supabase.
+
+**Limite assumée :** les compteurs de progression viennent de l'appareil et
+peuvent être gonflés par le joueur. Rien d'important ne doit en dépendre.
 
 ---
 
