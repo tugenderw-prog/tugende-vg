@@ -218,7 +218,7 @@ Corrigée en `connect-src 'self' blob: data:`, puis revalidée :
 
 ## 10. État Supabase
 
-Mis à jour le 14 décembre 2026 (Phase 3 en cours).
+Mis à jour le 14 décembre 2026 (Phase 3 terminée).
 
 | | |
 |---|---|
@@ -233,8 +233,12 @@ Mis à jour le 14 décembre 2026 (Phase 3 en cours).
 | Jeu | module `DutwareCloud` présent, **aucun appel automatique** : la notice légale (« le jeu n'envoie rien ») reste vraie jusqu'à la Phase 4 |
 | CSP | `connect-src` autorise `https://wunxkquqesziznphight.supabase.co` et rien d'autre |
 
-**Reste à faire à la main (tableau de bord Supabase → Authentication) :**
-Site URL et redirections, mot de passe ≥ 8, expiration OTP ≤ 1 h.
+**Authentication (tableau de bord) :** inscription par email avec confirmation
+obligatoire ; mot de passe ≥ 8 caractères ; liens / codes email valables 1 h ;
+connexion anonyme désactivée. Site URL `https://dutware.dutware.workers.dev`,
+redirections autorisées `https://dutware.dutware.workers.dev/**` et
+`http://localhost:8000/**` (serveur de dev — **à retirer avant le lancement**).
+Protection contre les mots de passe divulgués : plan Pro requis, non activée.
 
 **Limite assumée :** les compteurs de progression de `profiles` viennent de
 l'appareil du joueur, qui peut donc les gonfler. Rien d'important (Premium,

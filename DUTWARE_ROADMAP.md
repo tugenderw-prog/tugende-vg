@@ -58,11 +58,11 @@
 ---
 
 ## PHASE 3 — Supabase
-**STATUS: IN PROGRESS**
+**STATUS: DONE**
 
 - [x] Créer projet Supabase (`wunxkquqesziznphight`, eu-west-1)
-- [ ] Configurer Authentication (tableau de bord : mot de passe ≥ 8, confirmation email active)
-- [ ] Configurer URLs (Site URL + redirections : `https://dutware.dutware.workers.dev`)
+- [x] Configurer Authentication — mot de passe ≥ 8 (vérifié : 7 caractères refusés), confirmation email active, liens email valables 1 h
+- [x] Configurer URLs — Site URL `https://dutware.dutware.workers.dev` ; redirections `https://dutware.dutware.workers.dev/**` et `http://localhost:8000/**` (à retirer avant le lancement)
 - [x] Créer table `profiles` — `supabase/migrations/20261214180000_profiles.sql`, ligne créée à l'inscription
 - [x] Configurer RLS — chacun ne lit / modifie que son profil ; 15 tests d'attaque passés (14/12/2026)
 - [x] Connecter DUTWARE à Supabase — `frontend/js/supabase_client.js` + CSP `connect-src` ; aucun appel automatique avant la Phase 4

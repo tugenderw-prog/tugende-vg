@@ -60,11 +60,13 @@ Project `wunxkquqesziznphight` (eu-west-1).
       never return a secret, CORS limited to the game's domain.
 - [x] Email confirmation is ON.
 - [ ] **By hand — Supabase → Authentication:**
-  - [ ] Site URL and redirect allowlist = `https://dutware.dutware.workers.dev`
-        (and the future custom domain). Remove `localhost` before launch.
-  - [ ] Minimum password length ≥ 8, with character requirements.
-  - [ ] Leaked password protection ON (paid plan).
-  - [ ] Email OTP / link expiry ≤ 3600 s.
+  - [x] Site URL `https://dutware.dutware.workers.dev`; redirect allowlist
+        `https://dutware.dutware.workers.dev/**` and `http://localhost:8000/**`.
+  - [ ] **Remove `http://localhost:8000/**` before launch**; add the custom domain when there is one.
+  - [x] Minimum password length 8 (verified: a 7-character password is rejected).
+  - [ ] Character requirements (optional, not set).
+  - [ ] Leaked password protection ON (needs the Pro plan).
+  - [x] Email OTP / link expiry 3600 s.
   - [ ] Rate limits reviewed (sign-up, sign-in, password reset).
 
 ## 4. Game code
