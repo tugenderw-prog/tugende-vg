@@ -31,6 +31,12 @@ Project `wunxkquqesziznphight` (eu-west-1).
 - [x] Verified: a test table was unreadable/unwritable with the public key (401), and
       returned `[]` even after granting SELECT (RLS layer).
 - [x] Security Advisor: 0 warnings.
+- [x] `profiles` (Phase 3): RLS owner-only, select + column-limited update for
+      `authenticated`, no insert/delete from clients, nothing for `anon`. Created by a
+      `security definer` trigger in the `private` schema (`search_path = ''`).
+      15 attack tests passed with two throwaway accounts (deleted afterwards):
+      public key refused, A cannot read/update/delete B, cannot change `id`/`created_at`,
+      cannot insert, bad values rejected by CHECK constraints.
 
 **Rules for every new table** (write them as a migration in `supabase/migrations/`):
 
@@ -77,8 +83,8 @@ Project `wunxkquqesziznphight` (eu-west-1).
       `Referrer-Policy`, `Permissions-Policy`, COOP/CORP.
 - [x] `/.env`, `/.git`, sources, source maps and backups return 404
       (only `dist/web` is published).
-- [ ] When Supabase is connected: add `https://wunxkquqesziznphight.supabase.co`
-      to `connect-src` in the CSP — nothing else.
+- [x] CSP `connect-src` allows `https://wunxkquqesziznphight.supabase.co` and nothing else
+      (checked in a browser: Supabase reachable, any other site blocked).
 - [ ] **With a custom domain** (not available on workers.dev): SSL/TLS "Full (strict)",
       Always Use HTTPS, minimum TLS 1.2, HSTS, WAF managed rules, Bot Fight Mode,
       rate limiting on sign-in / sign-up / password reset, Turnstile on public forms.

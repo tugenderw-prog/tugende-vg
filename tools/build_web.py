@@ -30,6 +30,7 @@ PARTS = {
     "/*__CARAUDIO__*/":   FE / "js/car_audio.js",
     "/*__QIMAGES__*/":    FE / "generated/question_images_b64.js",
     "/*__QUESTIONS__*/":  FE / "data/questions_db.js",
+    "/*__SUPABASE__*/":   FE / "js/supabase_client.js",
     "/*__GAME__*/":       FE / "js/dutware_game.js",
 }
 

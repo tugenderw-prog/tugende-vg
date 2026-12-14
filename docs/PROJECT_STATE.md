@@ -218,8 +218,29 @@ Corrigée en `connect-src 'self' blob: data:`, puis revalidée :
 
 ## 10. État Supabase
 
-**Rien n'existe.** Aucun projet, aucune table, aucune configuration, aucune
-clé. Aucune ligne de code du jeu ne référence Supabase.
+Mis à jour le 14 décembre 2026 (Phase 3 en cours).
+
+| | |
+|---|---|
+| Projet | `wunxkquqesziznphight` (« tugendevg »), région eu-west-1 |
+| Clé côté navigateur | clé **publique** `sb_publishable_…` uniquement, dans `frontend/js/supabase_client.js` |
+| Clés secrètes | aucune dans le dépôt ni dans le site |
+| Migrations | `supabase/migrations/` — verrouillage par défaut, puis `profiles` |
+| Tables | `public.profiles` (une ligne par compte, créée par trigger à l'inscription) |
+| RLS | active ; un joueur ne lit / modifie que sa ligne ; ni INSERT ni DELETE côté client ; `id` et `created_at` non modifiables |
+| Nouvelles tables | RLS activée automatiquement, aucun droit par défaut pour `anon` / `authenticated` |
+| Stockage, Edge Functions | aucun |
+| Jeu | module `DutwareCloud` présent, **aucun appel automatique** : la notice légale (« le jeu n'envoie rien ») reste vraie jusqu'à la Phase 4 |
+| CSP | `connect-src` autorise `https://wunxkquqesziznphight.supabase.co` et rien d'autre |
+
+**Reste à faire à la main (tableau de bord Supabase → Authentication) :**
+Site URL et redirections, mot de passe ≥ 8, expiration OTP ≤ 1 h.
+
+**Limite assumée :** les compteurs de progression de `profiles` viennent de
+l'appareil du joueur, qui peut donc les gonfler. Rien d'important (Premium,
+paiements) ne doit en dépendre.
+
+Vérification : `python3 tools/security_check.py` (voir `SECURITY.md`).
 
 ---
 
