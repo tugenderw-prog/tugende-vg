@@ -82,7 +82,8 @@
 - [x] Réinitialisation du mot de passe — formulaire « Nouveau mot de passe » au retour du lien
 - [x] Suppression du compte — `delete_my_account()`, efface le compte et le profil du serveur
 - [x] Notice légale, CONFIDENTIALITE.md et CONDITIONS.md mises à jour (kinyarwanda à faire relire)
-- [ ] À faire par l'humain : tester les vrais e-mails (confirmation + réinitialisation) avec sa propre adresse
+- [x] Vrai e-mail de confirmation testé par le propriétaire (14/12/2026) : compte confirmé, profil créé
+- [ ] Vrai e-mail de réinitialisation : aucune demande enregistrée côté serveur pour l'instant
 
 ---
 
