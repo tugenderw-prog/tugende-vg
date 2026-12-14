@@ -1,4 +1,4 @@
-# Publier TUGENDE! sur Cloudflare Pages
+# Publier DUTWARE! sur Cloudflare Pages
 
 Le jeu est **entièrement statique**. Il n'y a pas de serveur applicatif à
 déployer, pas de base de données, pas de variable d'environnement à
@@ -69,7 +69,7 @@ service worker les sert depuis son propre cache après la première visite.
 et une CSP.
 
 La CSP contient `'unsafe-inline'` pour les scripts. C'est **inévitable et
-assumé** : tout TUGENDE est inline dans la page, ce qui est exactement ce qui
+assumé** : tout DUTWARE est inline dans la page, ce qui est exactement ce qui
 permet au fichier unique de tourner hors ligne. Le reste de la politique garde
 sa valeur — rien ne peut être chargé depuis un autre domaine.
 

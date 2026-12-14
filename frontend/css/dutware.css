@@ -1,5 +1,5 @@
 /* ============================================================
-   TUGENDE! — design system
+   DUTWARE! — design system
    Tokens · type scale · button system · glass surfaces · HUD
    ============================================================ */
 :root{
@@ -346,7 +346,7 @@ input[type=range]{touch-action:manipulation}
    la carte de lecon au-dessus des deux groupes. */
 /* `.tactile` est pose par le JS depuis TOUCH, la meme variable qui decide
    d'afficher les touches. Une requete media independante se desynchronisait
-   d'elle : voir le commentaire au-dessus de TOUCH dans tugende_game.js. */
+   d'elle : voir le commentaire au-dessus de TOUCH dans dutware_game.js. */
 :root.tactile #speedo{left:calc(16px + var(--safe-l));right:auto;
   bottom:calc(96px + var(--safe-b));padding:7px 16px;font-size:19px}
 :root.tactile #lesson{bottom:calc(176px + var(--safe-b))}
@@ -1488,4 +1488,23 @@ input[type=range]{touch-action:manipulation}
   #hearts{left:0;right:0;margin-inline:auto;width:max-content;
     top:max(calc(27px + var(--safe-t)), calc(var(--ribbon-h,0px) + 23px))}
   #hearts.withtimer{top:max(calc(70px + var(--safe-t)), calc(var(--ribbon-h,0px) + 66px))}
+}
+
+/* ============ telephone portrait : petits textes hors des boutons ============
+   La consigne de securite etait coincee entre DUTWARE! et les boutons
+   d'examen, et les sous-titres (« 20 Q · 20 min… », « rien a revoir »)
+   serraient les rangees a 4 px l'une de l'autre : on visait mal. La
+   consigne passe AU-DESSUS du bouton de depart, les sous-titres sont
+   retires sur telephone (le bouton Mes erreurs reste grise quand il n'y a
+   rien a revoir), et chaque rangee de boutons a de vrais espaces. */
+/* En portrait la console est en display:contents : ses enfants sont des
+   elements directs de #menu, d'ou l'ordre pose aussi sur la barre du bas,
+   et le vide (margin-top:auto) ouvert au-dessus de la consigne. */
+@media (max-width:620px) and (orientation:portrait){
+  #menu .console .safetyline{order:1;margin:auto auto 0}
+  #menu .console .bigbtn{order:2;margin-top:10px}
+  #menu .console .study{order:3;margin-top:16px}
+  #menu .stubs{order:4;margin-top:14px}
+  .console .studybtn small{display:none}
+  .console .studybtn{min-height:46px}
 }

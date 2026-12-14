@@ -1,4 +1,4 @@
-# TUGENDE ! — Crédits et licences
+# DUTWARE ! — Crédits et licences
 
 Ce fichier recense tout ce que le jeu embarque et qui ne vient pas de nous.
 Il doit accompagner toute distribution du jeu.
@@ -14,7 +14,7 @@ Il doit accompagner toute distribution du jeu.
 
 Licence **MIT**. Elle oblige à joindre la notice ci-dessous à toute
 distribution — c'est la seule obligation légale de ce fichier. La notice voyage
-déjà dans `dist/TUGENDE.html`, portée par l'en-tête de `three.min.js`.
+déjà dans `dist/DUTWARE.html`, portée par l'en-tête de `three.min.js`.
 
 ```
 Copyright © 2010-2021 three.js authors
@@ -84,7 +84,7 @@ Le point doit être réglé avant toute mise en ligne publique : autorisation
 
 ### Musique — provenance à documenter
 
-`assets/audio/tugende_drive.mp3` (6,4 Mo à la source, 2,1 Mo encodés dans le
+`assets/audio/dutware_drive.mp3` (6,4 Mo à la source, 2,1 Mo encodés dans le
 jeu) ne porte **aucune trace de son origine** : ni auteur, ni licence, ni
 fichier d'accompagnement. Tant que sa provenance n'est pas établie, elle pose
 le même risque que les images.

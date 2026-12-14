@@ -1,4 +1,4 @@
-# TUGENDE !
+# DUTWARE !
 
 Jeu 3D d'apprentissage du code de la route au Rwanda.
 On conduit une voiture et on répond aux questions en choisissant la bonne voie.
@@ -12,7 +12,7 @@ Pas de framework, pas de `npm install`, pas d'étape de compilation.
 
 Double-cliquez sur **`jouer.command`**.
 
-C'est tout. Le jeu est un fichier HTML autonome (`dist/TUGENDE.html`) : il
+C'est tout. Le jeu est un fichier HTML autonome (`dist/DUTWARE.html`) : il
 fonctionne hors ligne, sans serveur et sans connexion.
 
 ---
@@ -26,12 +26,12 @@ TUGENDE/
 ├── serveur-dev.command    ← double-clic : serveur local pour développer
 │
 ├── dist/                  ← LE LIVRABLE
-│   └── TUGENDE.html          fichier unique, autonome (~5,9 Mo)
+│   └── DUTWARE.html          fichier unique, autonome (~5,9 Mo)
 │
 ├── frontend/              ← LES SOURCES DU JEU
 │   ├── shell.html            gabarit HTML + interface
-│   ├── css/tugende.css       styles, HUD, menus, garage
-│   ├── js/tugende_game.js    le cœur du jeu (~6 900 lignes)
+│   ├── css/dutware.css       styles, HUD, menus, garage
+│   ├── js/dutware_game.js    le cœur du jeu (~6 900 lignes)
 │   ├── data/questions_db.js  395 questions FR / EN / RW
 │   ├── vendor/               three.min.js, GLTFLoader.js
 │   └── generated/            assets_b64.js — NE PAS ÉDITER À LA MAIN
@@ -49,7 +49,7 @@ TUGENDE/
 │   └── opt/                  variantes allégées (optimisées)
 │
 └── tools/                 ← CHAÎNE DE FABRICATION
-    ├── build.py              assemble dist/TUGENDE.html
+    ├── build.py              assemble dist/DUTWARE.html
     ├── pack_assets.py        modèles 3D → generated/assets_b64.js
     ├── quantize_glb.py       allège les sommets (appelé par pack_assets.py)
     ├── verifier_quantification.py  contrôle les modèles avant le build
@@ -61,7 +61,7 @@ TUGENDE/
 
 ## Modifier le jeu
 
-1. Éditez un fichier dans **`frontend/`** (le plus souvent `js/tugende_game.js`).
+1. Éditez un fichier dans **`frontend/`** (le plus souvent `js/dutware_game.js`).
 2. Double-cliquez sur **`build.command`** — ou en terminal :
 
 ```bash
@@ -105,12 +105,12 @@ Le projet est préconfiguré (dossier `.vscode/`). Trois raccourcis suffisent :
 | Raccourci | Effet |
 |---|---|
 | **F5** | Construit, lance le serveur et ouvre le jeu dans Chrome avec le débogueur |
-| **Cmd + Shift + B** | Reconstruit `dist/TUGENDE.html` |
+| **Cmd + Shift + B** | Reconstruit `dist/DUTWARE.html` |
 | **Cmd + Shift + P** → *Run Task* | Toutes les tâches : build, ré-empaqueter les modèles, serveur, arrêt |
 
 ### Le cycle de travail
 
-1. Modifiez un fichier dans `frontend/` (le plus souvent `js/tugende_game.js`)
+1. Modifiez un fichier dans `frontend/` (le plus souvent `js/dutware_game.js`)
 2. **Cmd + Shift + B**
 3. Rechargez l'onglet
 
@@ -119,11 +119,11 @@ pas besoin de Cmd+Shift+R comme avec l'ouverture par double-clic.
 
 ### Débogage
 
-Avec **F5**, les points d'arrêt posés dans `frontend/js/tugende_game.js`
+Avec **F5**, les points d'arrêt posés dans `frontend/js/dutware_game.js`
 fonctionnent directement, et `console.log` s'affiche dans le panneau *Debug
 Console* de VS Code.
 
-> `dist/TUGENDE.html` fait 5,9 Mo sur peu de lignes : ne l'ouvrez pas dans
+> `dist/DUTWARE.html` fait 5,9 Mo sur peu de lignes : ne l'ouvrez pas dans
 > l'éditeur, il fige VS Code. Il est déjà exclu de la recherche par
 > `.vscode/settings.json`. Travaillez toujours dans `frontend/`.
 
@@ -170,7 +170,7 @@ par double-clic.
   est en anglais** et seuls les énoncés, les réponses, les leçons et le slogan
   restent en kinyarwanda — choix de l'utilisateur, l'interface traduite étant
   difficile à suivre. Les 187 traductions sont conservées : voir `RW_GARDE` et
-  `langueUI()` dans `frontend/js/tugende_game.js`
+  `langueUI()` dans `frontend/js/dutware_game.js`
 
 ---
 
@@ -201,8 +201,8 @@ dans le stockage local, avec la taille d'écran et l'appareil, et les signale à
 l'écran au moment où elles surviennent.
 
 ```js
-TUGENDE_DIAG()        // le journal, en JSON
-TUGENDE_DIAG_RESET()  // le vider
+DUTWARE_DIAG()        // le journal, en JSON
+DUTWARE_DIAG_RESET()  // le vider
 ```
 
 Rien n'est envoyé nulle part : le journal reste sur l'appareil.

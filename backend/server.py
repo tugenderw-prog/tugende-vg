@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Serveur de developpement local pour TUGENDE.
+"""Serveur de developpement local pour DUTWARE.
 
-IMPORTANT : le jeu n'a PAS besoin de ce serveur pour fonctionner. dist/TUGENDE.html
+IMPORTANT : le jeu n'a PAS besoin de ce serveur pour fonctionner. dist/DUTWARE.html
 est autonome et se lance par double-clic, hors ligne. Ce serveur sert uniquement
 au developpement :
 
@@ -72,7 +72,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path in ("/", "/index.html"):
-            self.path = "/dist/TUGENDE.html"
+            self.path = "/dist/DUTWARE.html"
         if self.path == "/favicon.ico":          # evite un 404 a chaque chargement
             self.send_response(204)
             self.end_headers()
@@ -95,7 +95,7 @@ def main():
         # flush explicite : VS Code detecte que la tache de fond est prete en
         # lisant cette banniere. Sans flush, stdout est bufferise quand la
         # sortie n'est pas un terminal et la tache parait bloquee.
-        print(f"TUGENDE sert depuis {ROOT}", flush=True)
+        print(f"DUTWARE sert depuis {ROOT}", flush=True)
         print(f"  jeu      : {url}", flush=True)
         print(f"  arreter  : Ctrl+C", flush=True)
         try:

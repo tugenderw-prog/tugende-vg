@@ -1,4 +1,4 @@
-# TUGENDE — Roadmap de lancement
+# DUTWARE — Roadmap de lancement
 
 > Règle : une case ne se coche qu'après **vérification**, pas à l'écriture du
 > code. Ne jamais modifier rétroactivement l'historique des phases.
@@ -48,8 +48,8 @@
 - [ ] Configurer Python/Pillow
 - [ ] Configurer `dist/web`
 - [ ] Déployer une première version
-- [ ] Tester TUGENDE sur téléphone
-- [ ] Tester TUGENDE sur ordinateur
+- [ ] Tester DUTWARE sur téléphone
+- [ ] Tester DUTWARE sur ordinateur
 - [ ] Tester PWA
 - [ ] Tester service worker
 - [ ] Tester cache
@@ -65,7 +65,7 @@
 - [ ] Configurer URLs
 - [ ] Créer table `profiles`
 - [ ] Configurer RLS
-- [ ] Connecter TUGENDE à Supabase
+- [ ] Connecter DUTWARE à Supabase
 
 ---
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Assemble dist/web/ : la version installable de TUGENDE!
+"""Assemble dist/web/ : la version installable de DUTWARE!
 
-Le fichier unique dist/TUGENDE.html reste la reference hors ligne (double-clic).
+Le fichier unique dist/DUTWARE.html reste la reference hors ligne (double-clic).
 Cette sortie-ci vise le partage par lien : une page servie sur le web, avec un
 manifeste et un service worker, qu'on ajoute a l'ecran d'accueil et qui
 fonctionne ensuite sans reseau.
@@ -22,7 +22,7 @@ FE   = ROOT / "frontend"
 OUT  = ROOT / "dist" / "web"
 
 PARTS = {
-    "/*__CSS__*/":        FE / "css/tugende.css",
+    "/*__CSS__*/":        FE / "css/dutware.css",
     "/*__THREE__*/":      FE / "vendor/three.min.js",
     "/*__GLTFLOADER__*/": FE / "vendor/GLTFLoader.js",
     "/*__ASSETS__*/":     FE / "generated/assets_b64.js",
@@ -30,7 +30,7 @@ PARTS = {
     "/*__CARAUDIO__*/":   FE / "js/car_audio.js",
     "/*__QIMAGES__*/":    FE / "generated/question_images_b64.js",
     "/*__QUESTIONS__*/":  FE / "data/questions_db.js",
-    "/*__GAME__*/":       FE / "js/tugende_game.js",
+    "/*__GAME__*/":       FE / "js/dutware_game.js",
 }
 
 VERT, VERT_FONCE, CREME, OR, ROUGE = (58,125,68), (39,85,47), (250,247,239), (242,169,59), (200,40,30)
@@ -105,8 +105,8 @@ def main():
     # --- manifeste ---
     import json
     manifest = {
-        "name": "TUGENDE! — Code de la route du Rwanda",
-        "short_name": "TUGENDE!",
+        "name": "DUTWARE! — Code de la route du Rwanda",
+        "short_name": "DUTWARE!",
         "description": "Apprends le code de la route rwandais en conduisant : "
                        "choisis la voie de la bonne réponse.",
         "start_url": ".",
@@ -129,7 +129,7 @@ def main():
         '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n'
         '<meta name="apple-mobile-web-app-capable" content="yes">\n'
         '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n'
-        '<meta name="apple-mobile-web-app-title" content="TUGENDE!">\n'
+        '<meta name="apple-mobile-web-app-title" content="DUTWARE!">\n'
         '<meta name="description" content="Apprends le code de la route rwandais en conduisant.">\n'
     )
     out = out.replace("</head>", tete + "</head>", 1)
@@ -137,7 +137,7 @@ def main():
     # --- enregistrement du service worker ---
     # Bloc injecte UNIQUEMENT dans la version web : service worker, banniere de
     # mise a jour, et le style de cette banniere. Rien de tout ceci n'existe
-    # dans dist/TUGENDE.html, qui n'a ni reseau ni service worker.
+    # dans dist/DUTWARE.html, qui n'a ni reseau ni service worker.
     reg = """<style>
 /* Banniere « nouvelle version ». HAUT-centre, et jamais pendant une partie
    (voir le garde plus bas) : c'est la seule zone qui ne recouvre aucun
@@ -231,7 +231,7 @@ def main():
         });
       });
     }).catch(function(e){
-      console.warn('[TUGENDE] service worker refuse :',e);
+      console.warn('[DUTWARE] service worker refuse :',e);
     });
   });
 })();
@@ -248,12 +248,12 @@ def main():
     version = hashlib.sha1(out.encode("utf-8")).hexdigest()[:10]
 
     # --- service worker ---
-    sw = f"""/* TUGENDE! — cache hors ligne
+    sw = f"""/* DUTWARE! — cache hors ligne
    Strategie « cache d'abord » : le jeu est entierement statique, donc une fois
    les fichiers pris ils n'ont plus de raison de changer avant la version
    suivante. Le nom du cache porte l'empreinte du build : publier une nouvelle
    version purge automatiquement l'ancienne. */
-const CACHE='tugende-{version}';
+const CACHE='dutware-{version}';
 // './index.html' n'est PAS liste : il designe le meme document que './', et le
 // cache en gardait donc deux copies — 3,1 Mo de place perdue sur l'appareil de
 // chaque joueur. Une navigation directe vers /index.html hors ligne retombe sur

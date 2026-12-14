@@ -1,7 +1,7 @@
-# Session summary — 2026-12-13: Tugende moved from Netlify to Cloudflare
+# Session summary — 2026-12-13: Dutware moved from Netlify to Cloudflare
 
 ## Context
-- Tugende was hosted on Netlify: https://lighthearted-licorice-d4f91a.netlify.app (marked "private").
+- Dutware was hosted on Netlify: https://lighthearted-licorice-d4f91a.netlify.app (marked "private").
 - The Netlify team ran out of credits: site still live, but deploys and the Netlify Agent are paused.
 - A Netlify agent run "Build a dashboard" (admin analytics) was INTERRUPTED and never deployed.
 - Decision: stop using Netlify's agent; build with Claude Code, host on Cloudflare.
@@ -16,17 +16,17 @@
   (Cloudflare account "tugenderw"; static-asset requests are free.)
 
 ## Do NOT deploy
-- `dist/TUGENDE.html` / "TUGENDE — jeu actuel.html" = offline single-file version
+- `dist/DUTWARE.html` / "DUTWARE — jeu actuel.html" = offline single-file version
   (6.2 MB, no PWA/offline cache/headers). Web deploys use `dist/web` only.
 - Never upload the repo root: it contains `.env` (ElevenLabs key), `.git`, sources.
 
 ## Next steps
 1. Test the live URL (desktop + phone, 3D decor loads, music, Add to Home screen).
-2. Rename the Worker `tiny-feather-7494` -> `tugende` (Settings) BEFORE sharing the link.
+2. Rename the Worker `tiny-feather-7494` -> `dutware` (Settings) BEFORE sharing the link.
 3. Update flow: rebuild (`python3 tools/build_web.py`) -> copy dist/web into the upload
    folder -> Cloudflare "New deployment". Optional later: connect Git so Cloudflare builds
    automatically (settings in docs/DEPLOY.md).
-4. Optional: custom domain (e.g. tugende.rw) under Domains.
+4. Optional: custom domain (e.g. dutware.rw) under Domains.
 5. Admin analytics dashboard (players, sessions/day, scores, most-failed questions,
    drop-off per level) — to build with Claude Code + Supabase.
    WARNING: current CSP in deploy/cloudflare/_headers has `connect-src 'self' blob: data:`;

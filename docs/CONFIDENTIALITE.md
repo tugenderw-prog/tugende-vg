@@ -1,10 +1,10 @@
-# TUGENDE ! — Politique de confidentialité
+# DUTWARE ! — Politique de confidentialité
 
 *Dernière mise à jour : 7 décembre 2026*
 
 ## En une phrase
 
-TUGENDE ne collecte aucune donnée, n'envoie rien sur Internet, et ne contient
+DUTWARE ne collecte aucune donnée, n'envoie rien sur Internet, et ne contient
 ni traceur ni publicité. Tout ce que le jeu retient reste sur votre appareil.
 
 ---

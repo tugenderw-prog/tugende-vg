@@ -1,4 +1,4 @@
-# TUGENDE — État réel du projet
+# DUTWARE — État réel du projet
 
 > Document de référence factuel. **Toutes les informations ci-dessous ont été
 > vérifiées** par l'audit du projet et par des tests exécutés. Rien n'est
@@ -34,8 +34,8 @@ remplacés au build.
 
 | Fichier | Taille |
 |---|---|
-| `frontend/js/tugende_game.js` | 5 994 lignes — tout le moteur |
-| `frontend/css/tugende.css` | 903 lignes |
+| `frontend/js/dutware_game.js` | 5 994 lignes — tout le moteur |
+| `frontend/css/dutware.css` | 903 lignes |
 | `frontend/shell.html` | 383 lignes |
 | `frontend/js/car_audio.js` | 225 lignes |
 | `backend/server.py` | 74 lignes |
@@ -100,7 +100,7 @@ section 19.
 
 | | |
 |---|---|
-| Livrable | `dist/TUGENDE.html` |
+| Livrable | `dist/DUTWARE.html` |
 | Poids | **8 020 Ko** |
 | Lancement | double-clic, aucun serveur, aucun réseau |
 | Build | `python3 tools/build.py` |
@@ -144,7 +144,7 @@ nouvelle publication purge automatiquement l'ancien cache.
 
 Commits :
 
-1. `6be9cd6` — Premier commit : TUGENDE!
+1. `6be9cd6` — Premier commit : DUTWARE!
 2. `90156fe` — Préparation au déploiement : configuration Cloudflare Pages
 
 Identité configurée **au niveau du dépôt seulement** (pas globalement).
@@ -277,7 +277,7 @@ gabarit.
 
 Vérifications passées :
 
-- Absente de `dist/TUGENDE.html` et de `dist/web/index.html` (0 occurrence)
+- Absente de `dist/DUTWARE.html` et de `dist/web/index.html` (0 occurrence)
 - Absente de **tous les objets** des deux commits
 - En dur dans aucun fichier source
 - `.env.example` ne contient qu'un placeholder
@@ -344,7 +344,7 @@ build web. **À régénérer par précaution** — action utilisateur.
 | # | Faille | Gravité | Correction | Vérification |
 |---|---|---|---|---|
 | 1 | `backend/server.py` écoutait sur **toutes les interfaces** et servait tout le projet : `.env` (clé ElevenLabs), `.git/`, `.claude/` téléchargeables par n'importe quel appareil du Wi-Fi, index des dossiers visible | **Haute** | Écoute sur `127.0.0.1` par défaut (`HOST=0.0.0.0` pour un test volontaire sur téléphone, avec avertissement) ; refus 404 de tout chemin contenant un élément commençant par `.`, des dossiers `backend/ tools/ docs/ deploy/`, des fichiers `.py` / `.command` ; plus d'index de dossier. Filtre appliqué après décodage `%xx`, pour GET et HEAD | Avant : `/.env` → 200 depuis l'IP LAN. Après : 404 en local, injoignable depuis le LAN ; `/%2Eenv`, `/dist/../.env`, `/..%2F.env` → 404 ; le jeu reste en 200 |
-| 2 | Sauvegarde du garage (`tugende_car`) non validée : un index hors bornes faisait planter le jeu au démarrage (`CAROPTS.paint[99][1]`) | Moyenne | `loadCarConfig` remet chaque champ invalide à sa valeur par défaut | Chrome headless sur `dist/TUGENDE.html` avec sauvegarde corrompue : 0 erreur, valeurs par défaut restaurées |
+| 2 | Sauvegarde du garage (`tugende_car`) non validée : un index hors bornes faisait planter le jeu au démarrage (`CAROPTS.paint[99][1]`) | Moyenne | `loadCarConfig` remet chaque champ invalide à sa valeur par défaut | Chrome headless sur `dist/DUTWARE.html` avec sauvegarde corrompue : 0 erreur, valeurs par défaut restaurées |
 | 3 | Valeurs lues dans `localStorage` (stats, XP, scores d'examen) insérées telles quelles via `innerHTML` → injection HTML possible si le stockage est altéré | Moyenne | Passage par `esc()` dans le garage, la grille des routes et le panneau de compte ; `esc()` échappe aussi `'` | Charge `<img onerror>` dans `tugende_stats` : rendue en texte, non exécutée |
 | 4 | Sel des mots de passe locaux généré par `Math.random()` (prévisible) | Faible | `crypto.getRandomValues` (128 bits, disponible en `file://`), `Math.random` en repli seulement. Comptes existants inchangés | Sel de 32 caractères hex produit en headless |
 | 5 | Script de la bannière de mise à jour (web) : `localStorage` non protégé, pouvait bloquer l'enregistrement du service worker si le stockage est refusé | Faible | `try/catch` + recherche de langue par `hasOwnProperty` | Build web OK |
@@ -355,7 +355,7 @@ build web. **À régénérer par précaution** — action utilisateur.
 - **Clé ElevenLabs à régénérer** : elle a été exposée sur le réseau local tant que le serveur de dev tournait. Action utilisateur.
 - **Mots de passe locaux** : protection « entre membres d'une même famille » seulement. Hash et sel sont lisibles dans `localStorage`, 2 000 itérations de SHA-256 ne résistent pas à une attaque hors ligne sérieuse. Remplacement prévu par Supabase Auth (Phases 3-4).
 - **CSP avec `'unsafe-inline'`** : inhérent au fichier unique inline.
-- **`dist/TUGENDE.html` sans CSP** : pas d'en-têtes en `file://`.
+- **`dist/DUTWARE.html` sans CSP** : pas d'en-têtes en `file://`.
 - **Build web** : `python3` par défaut sur cette machine est 3.14 sans Pillow ; le build web a été lancé avec `python3.9`.
 
 ---
@@ -382,7 +382,7 @@ Du build (`tools/pack_assets.py`) : `berline`, `sports_car`, `racing`, `suv`
 (anciennes voitures remplacées par le kit Kenney), les 8 pièces `road_*`,
 les 3 lampadaires `lamp_*`, `car_wheel`, `driveway`, et l'atlas `road_atlas`.
 94 → **77 modèles** ; `assets_b64.js` 3 302 → 3 058 Ko ;
-`dist/TUGENDE.html` 8 022 → 7 801 Ko ; `dist/web/index.html` 5 136 → 4 915 Ko.
+`dist/DUTWARE.html` 8 022 → 7 801 Ko ; `dist/web/index.html` 5 136 → 4 915 Ko.
 
 Du disque (récupérables dans l'historique Git) : `assets/models/vehicles/`,
 `assets/models/buildings/`, `assets/models/kenney_roads/`, les versions `opt/`
@@ -429,10 +429,10 @@ Retiré :
 
 | Élément | Détail |
 |---|---|
-| Objet `Voice` | 41 lignes, `frontend/js/tugende_game.js` |
+| Objet `Voice` | 41 lignes, `frontend/js/dutware_game.js` |
 | `showKaze()` | fonction fantôme et son minuteur `_introKazeT` |
 | Textes i18n | `kazeIntro`, `kazeEnd`, `barks` ; `kazeLane` renommé `laneEnds` |
-| CSS `#kaze` | 5 règles mortes, `frontend/css/tugende.css` |
+| CSS `#kaze` | 5 règles mortes, `frontend/css/dutware.css` |
 | `frontend/generated/voice_b64.js` | 300 Ko, orphelin depuis le retrait de la voix |
 | `assets/audio/voice/` | 528 Ko |
 | Outils | `generate_voice.py`, `elevenlabs_tts.py`, `import_voice.py` |
@@ -465,7 +465,7 @@ qu'elles valent pour toute reprise future :
 | Godot, jeu nu (G1) | 49,97 Mo | **18,19 Mo** |
 | dont moteur seul (`wasm` + `js`) | 37,95 Mo | 6,82 Mo |
 | Godot avec le décor MegaKit | 108,19 Mo | non mesuré |
-| **TUGENDE Three.js, jeu complet** | 7,62 Mo | **4,89 Mo** |
+| **DUTWARE Three.js, jeu complet** | 7,62 Mo | **4,89 Mo** |
 
 Le plancher de 6,82 Mo du moteur Godot dépasse à lui seul le jeu web entier, et
 il ne se dilue pas. Second blocage : **Godot ne lit pas l'AAC**, format de la
@@ -528,7 +528,7 @@ base64 embarqué), **aucun 404**.
 ### Copie périmée hors projet
 
 `~/Documents/my wda/TUGENDE_site/index.html` pointe vers
-`~/Documents/my wda/TUGENDE.html`, un build de **juillet 2026** qui contient
+`~/Documents/my wda/DUTWARE.html`, un build de **juillet 2026** qui contient
 encore la voix Kaze. Il n'appartient pas au projet et n'est pas reconstruit.
 C'est très probablement la version d'où venait la capture d'écran signalant
 « Kaze voice (synthetic) ».
@@ -592,7 +592,7 @@ pour 168 774 sommets, contre ~5 s gagnees sur un lien a 1 Mb/s.
 | | Avant | Apres |
 |---|---|---|
 | Premiere visite, sur le fil | 5,02 Mo | **4,39 Mo** |
-| `dist/TUGENDE.html` | 7 798 Ko | 6 949 Ko |
+| `dist/DUTWARE.html` | 7 798 Ko | 6 949 Ko |
 | `assets_b64.js` | 3 062 Ko | 2 207 Ko |
 
 | Controle | Resultat |
@@ -798,7 +798,7 @@ obligation legale du lot.
 - `docs/CONFIDENTIALITE.md` et `docs/CONDITIONS.md` ecrits.
 
 **Deux risques consignes dans `CREDITS.md`.** Les 124 images du livre officiel,
-deja connues. Et `tugende_drive.mp3`, qui ne porte **aucune trace de son
+deja connues. Et `dutware_drive.mp3`, qui ne porte **aucune trace de son
 origine** : ni auteur, ni licence, ni fichier d'accompagnement. Tant que sa
 provenance n'est pas etablie, elle pose le meme probleme que les images.
 
@@ -922,8 +922,8 @@ declenche soixante fois par seconde, et sans lui l'ecran se couvrirait de
 messages identiques.
 
 ```js
-TUGENDE_DIAG()        // le journal, en JSON
-TUGENDE_DIAG_RESET()  // le vider
+DUTWARE_DIAG()        // le journal, en JSON
+DUTWARE_DIAG_RESET()  // le vider
 ```
 
 Rien n'est envoye nulle part, conformement a la politique de confidentialite.
@@ -1123,7 +1123,7 @@ toujours utilise, est intact.
 ### Reste a faire
 
 1. Redeployer pour le correctif du manifeste.
-2. Renommer le Worker `tiny-feather-7494` en `tugende` avant de partager le lien.
+2. Renommer le Worker `tiny-feather-7494` en `dutware` avant de partager le lien.
 3. Tableau de bord d'analyse (Supabase) : **la CSP actuelle bloquerait tout**.
    `connect-src 'self' blob: data:` doit accueillir l'URL Supabase. Cle `anon`
    uniquement cote client, jamais `service_role`.
@@ -1315,3 +1315,19 @@ Quatre causes cumulees au « ca ne baisse pas vraiment » :
 Mesure en sortie (RMS) : musique 100 % 0,0903 / 50 % 0,0237 (-12 dB) /
 20 % 0,0039 (-27 dB) / 0 % silence. Reglages existants convertis une fois
 (marqueur `courbe`) pour qu'aucun joueur n'entende de saut de volume.
+
+---
+
+## 32. Nouveau nom : DUTWARE! — 14 decembre 2026
+
+Le nom TUGENDE etait deja pris. Toute la marque devient **DUTWARE!**
+(titre, logo, bouton, plaque, textes dans les 3 langues, manifeste, cache,
+fichiers `dutware_game.js`, `dutware.css`, `dist/DUTWARE.html`, docs).
+
+**Volontairement inchange :**
+- les cles de sauvegarde `tugende_*` dans localStorage : les renommer
+  effacerait la progression, la langue, la voiture et les reglages des joueurs ;
+- le dossier `~/Desktop/TUGENDE` (chemin local, invisible des joueurs) ;
+- le compte GitHub `tugenderw-prog`, le depot `tugende-vg` et l'adresse
+  Cloudflare `tugende-vg.tugenderw.workers.dev` : a renommer par le
+  proprietaire dans GitHub / Cloudflare.

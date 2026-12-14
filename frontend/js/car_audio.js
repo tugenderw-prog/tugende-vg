@@ -1,5 +1,5 @@
 /* =========================================================================
-   TUGENDE — audio moteur dynamique
+   DUTWARE — audio moteur dynamique
    =========================================================================
    Le son ne se contente pas de tourner en boucle : un regime moteur (RPM)
    virtuel est simule, alimente par l'accelerateur, la vitesse et la boite de
@@ -65,7 +65,7 @@ const CarAudio=(()=>{
   function renoncer(motif){
     FILES.forEach(n=>missing.add(n));
     loaded=true;
-    console.info('[TUGENDE] audio moteur : '+motif+' — moteur de synthese '
+    console.info('[DUTWARE] audio moteur : '+motif+' — moteur de synthese '
       +'utilise. Voir assets/audio/car/LISEZMOI.txt');
     if(running)startVoices();
   }
@@ -93,7 +93,7 @@ const CarAudio=(()=>{
     await Promise.all(FILES.filter(n=>!buffers[n]).map(decode));
     loaded=true;
     if(missing.size)
-      console.info('[TUGENDE] audio moteur : %d/%d fichier(s) absent(s) (%s) — '
+      console.info('[DUTWARE] audio moteur : %d/%d fichier(s) absent(s) (%s) — '
         +'moteur de synthese utilise en secours. Voir assets/audio/car/LISEZMOI.txt',
         missing.size,FILES.length,[...missing].join(', '));
     if(running)startVoices();       // le moteur tournait deja : on branche les vraies voix

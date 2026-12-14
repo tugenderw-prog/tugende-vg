@@ -1,5 +1,5 @@
 /* ============================================================================
-   TUGENDE! — Vertical Slice (web build)
+   DUTWARE! — Vertical Slice (web build)
    3D driving-theory game for Rwanda — lane choice as answer.
    Implements the Vertical Slice Design Document v1.0 on the Milestone-1
    movement model (cruise 47 km/h, lane width 3.2 m, chase cam 4.6/1.9 FOV 58).
@@ -89,9 +89,9 @@ const I18N = {
   legal:{en:'Legal notice',fr:'Mentions légales',rw:'Ibisobanuro by’amategeko'},
   lgWarnH:{en:'Not an official document',fr:'Ce jeu n’est pas un document officiel',
     rw:'Uyu mukino si inyandiko yemewe'},
-  lgWarnP:{en:'TUGENDE is a training game. It does not come from the Rwanda National Police or any public authority, and is not approved by them. Passing here does not mean passing the real exam: the questions come from the official book but the rewriting is human, and the Kinyarwanda has not yet been checked by a native speaker. Where the game and the official book disagree, the book is right. On the road, only the highway code applies.',
-    fr:'TUGENDE est un jeu d’entraînement. Il n’émane ni de la Police nationale rwandaise ni d’aucune autorité publique, et n’est pas approuvé par elles. Réussir ici ne garantit pas de réussir l’examen réel : les questions viennent du livre officiel mais leur reprise est humaine, et le kinyarwanda n’a pas encore été relu par un locuteur natif. En cas de divergence, le livre officiel fait foi, pas le jeu. Sur la route, seul le code s’applique.',
-    rw:'TUGENDE ni umukino wo kwitoza. Ntiwakozwe na Polisi y’u Rwanda cyangwa urundi rwego rwa Leta, kandi nta rwego rwawemeje. Gutsinda hano ntibivuga ko uzatsinda ikizamini nyacyo: ibibazo bikomoka ku gitabo cyemewe, ariko byanditswe n’abantu, kandi ikinyarwanda ntikirasuzumwa n’umunyarwanda w’umwimerere. Iyo umukino n’igitabo cyemewe bidahuje, igitabo ni cyo gukurikiza. Ku muhanda, amategeko y’umuhanda ni yo akurikizwa.'},
+  lgWarnP:{en:'DUTWARE is a training game. It does not come from the Rwanda National Police or any public authority, and is not approved by them. Passing here does not mean passing the real exam: the questions come from the official book but the rewriting is human, and the Kinyarwanda has not yet been checked by a native speaker. Where the game and the official book disagree, the book is right. On the road, only the highway code applies.',
+    fr:'DUTWARE est un jeu d’entraînement. Il n’émane ni de la Police nationale rwandaise ni d’aucune autorité publique, et n’est pas approuvé par elles. Réussir ici ne garantit pas de réussir l’examen réel : les questions viennent du livre officiel mais leur reprise est humaine, et le kinyarwanda n’a pas encore été relu par un locuteur natif. En cas de divergence, le livre officiel fait foi, pas le jeu. Sur la route, seul le code s’applique.',
+    rw:'DUTWARE ni umukino wo kwitoza. Ntiwakozwe na Polisi y’u Rwanda cyangwa urundi rwego rwa Leta, kandi nta rwego rwawemeje. Gutsinda hano ntibivuga ko uzatsinda ikizamini nyacyo: ibibazo bikomoka ku gitabo cyemewe, ariko byanditswe n’abantu, kandi ikinyarwanda ntikirasuzumwa n’umunyarwanda w’umwimerere. Iyo umukino n’igitabo cyemewe bidahuje, igitabo ni cyo gukurikiza. Ku muhanda, amategeko y’umuhanda ni yo akurikizwa.'},
   lgPrivH:{en:'Your data stays on your device',fr:'Vos données restent sur votre appareil',
     rw:'Amakuru yawe asigara kuri iyi mashini'},
   lgPrivP:{en:'The game collects nothing and sends nothing. No account, no cookie, no tracker, no advertising. Your progress, your profiles and your settings are stored in this browser only, and reach no one — not us, not anyone else. The flip side: clearing this site’s data erases everything, and nobody can restore it.',
@@ -162,7 +162,7 @@ const I18N = {
   streakHud:{en:'streak',fr:'série',rw:'urukurikirane'},
   replay:{en:'Replay',fr:'Rejouer',rw:'Subiramo'},
   menuLbl:{en:'Menu',fr:'Menu',rw:'Ahabanza'},
-  tutTitle:{en:'Welcome to TUGENDE!',fr:'Bienvenue dans TUGENDE !',rw:'Murakaza neza kuri TUGENDE!'},
+  tutTitle:{en:'Welcome to DUTWARE!',fr:'Bienvenue dans DUTWARE !',rw:'Murakaza neza kuri DUTWARE!'},
   /* --- tutoriel interactif de premiere prise en main --- */
   tutWelcomeSub:{en:'Learn the controls by driving — about a minute.',
                  fr:'Apprends les commandes en conduisant — une minute environ.',
@@ -272,8 +272,8 @@ const I18N = {
               rw:'Konti yaremwe — iterambere ribikwa.'},
   accGuestPlay:{en:'Continue without an account',fr:'Continuer sans compte',
                 rw:'Komeza udafite konti'},
-  accWelcome:{en:'Welcome to TUGENDE!',fr:'Bienvenue sur TUGENDE !',
-              rw:'Murakaza neza kuri TUGENDE!'},
+  accWelcome:{en:'Welcome to DUTWARE!',fr:'Bienvenue sur DUTWARE !',
+              rw:'Murakaza neza kuri DUTWARE!'},
   accWelcomeSub:{en:'Create a free account to save your progress.',
                  fr:'Crée un compte gratuitement pour sauvegarder ta progression.',
                  rw:'Rema konti y’ubuntu ubike iterambere ryawe.'},
@@ -403,7 +403,7 @@ const T = k => {
    chose au lieu de croire a un simple ralentissement.
 
    Rien n'est envoye nulle part : le journal reste sur l'appareil, comme le
-   reste. Il se lit avec TUGENDE_DIAG() depuis une console de bureau, ou se
+   reste. Il se lit avec DUTWARE_DIAG() depuis une console de bureau, ou se
    recopie depuis la capture d'ecran du message.                            */
 (function(){
   const CLE='tug_diag';
@@ -426,11 +426,11 @@ const T = k => {
     (e.filename||'').split('/').pop()+':'+(e.lineno||'')));
   addEventListener('unhandledrejection',e=>noter('promesse',e.reason,''));
   /** Journal complet, en texte. A appeler depuis la console. */
-  window.TUGENDE_DIAG=function(){
+  window.DUTWARE_DIAG=function(){
     try{ return localStorage.getItem(CLE)||'[]'; }catch(e){ return '[]'; }
   };
   /** Vide le journal. */
-  window.TUGENDE_DIAG_RESET=function(){
+  window.DUTWARE_DIAG_RESET=function(){
     try{ localStorage.removeItem(CLE); derniere=''; return 'journal vide'; }catch(e){ return 'echec'; }
   };
 })();
@@ -857,12 +857,33 @@ function qidMap(){
 const LANES_PATTERN=[2,2,2,3,3,3,3,4,4,4];
 /* Fabrique une question jouable a partir d'une entree de la banque.
    Les options sont rebrassees a chaque tirage : la bonne voie ne se memorise pas. */
+/* Options qui renvoient aux AUTRES options : « A et B sont correctes »,
+   « Toutes les reponses sont correctes »… Les portiques sont etiquetes A, B,
+   C, D par voie : une fois les options rebrassees et reduites a 2 ou 3, ces
+   renvois pointaient sur les mauvais portiques, ou sur des options absentes
+   (130 questions sur 395 a lettres, 31 de plus en « toutes »). Pour
+   celles-la on garde les quatre options, dans l'ordre du livre. */
+const OPT_LIEES=/\b[A-D]\s*(,|and|&|et|na|or|ou)\s*[A-D]\b|\b(answers?|responses?|r\u00e9ponses?|ibisubizo)\s+[A-D]\b|\ball (the )?(above|responses|answers)|toutes les r\u00e9ponses|ibisubizo byose|\bboth\b/i;
+function optionsLiees(src){
+  return ['en','fr','rw'].some(l=>(src.a[l]||[]).some(o=>OPT_LIEES.test(o||'')));
+}
 function dbQuestion(src,L){
-  const idxs=[src.c];
-  const others=[0,1,2,3].filter(i=>i!==src.c);
-  for(let i=others.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[others[i],others[j]]=[others[j],others[i]];}
-  while(idxs.length<L)idxs.push(others.pop());
-  for(let i=idxs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idxs[i],idxs[j]]=[idxs[j],idxs[i]];}
+  const n=src.a.en.length;
+  let idxs;
+  if(optionsLiees(src)){
+    idxs=[...Array(n).keys()];                 // ordre d'origine, toutes les options
+    L=n;
+  }else{
+    idxs=[src.c];
+    // une option en double (meme texte) n'occupe qu'un portique
+    const vus=new Set([src.a.en[src.c]]);
+    const others=[...Array(n).keys()].filter(i=>{
+      if(i===src.c||vus.has(src.a.en[i]))return false;vus.add(src.a.en[i]);return true;});
+    for(let i=others.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[others[i],others[j]]=[others[j],others[i]];}
+    while(idxs.length<L&&others.length)idxs.push(others.pop());
+    L=idxs.length;
+    for(let i=idxs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idxs[i],idxs[j]]=[idxs[j],idxs[i]];}
+  }
   return {lanes:L,cat:catOf(src.q.en),sign:null,img:src.img||null,stage:null,
     q:src.q,_id:qidOf(src),
     opts:idxs.map(i=>({en:src.a.en[i],fr:src.a.fr[i],rw:src.a.rw[i]})),
@@ -1359,7 +1380,7 @@ const CAROPTS={
 };
 const CAR_DEFAULTS={vehicle:0,paint:0,wheel:0,plate:0,badge:true,horn:1,charm:0};
 let carConfig=Object.assign({},CAR_DEFAULTS);
-let carPlateText='TUGENDE';
+let carPlateText='DUTWARE';
 function loadCarConfig(){
   // on repart des valeurs par defaut : sinon, en changeant de profil, le
   // garage du precedent deteindrait sur le nouveau.
@@ -2333,7 +2354,7 @@ async function loadModels(){
         if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.userData.keep=true);
       });
       MODELS[key]={scene:gltf.scene,animations:gltf.animations||[]};
-    }catch(e){console.warn('[TUGENDE] asset non charge:',key,e);}
+    }catch(e){console.warn('[DUTWARE] asset non charge:',key,e);}
   }
   if(bar)bar.style.width='100%';
 }
@@ -2388,7 +2409,7 @@ function cityGeometry(key){
     geo.translate(0,d[1]/2,0);             // assise a y=0, comme les vrais modeles
     if(_cityMissing.indexOf(key)<0){
       _cityMissing.push(key);
-      console.warn('[TUGENDE] modele ville absent -> gabarit :',key);
+      console.warn('[DUTWARE] modele ville absent -> gabarit :',key);
     }
   }
   geo.computeBoundingBox();
@@ -2574,7 +2595,7 @@ function buildKitVehicle(spec){
   const gb=new THREE.Box3().setFromObject(carBody);
   if(Math.abs(gb.min.y)>0.02)carBody.position.y-=gb.min.y;
 
-  // Plaque TUGENDE et badges L : places sur la boite de la CARROSSERIE seule.
+  // Plaque DUTWARE et badges L : places sur la boite de la CARROSSERIE seule.
   // Les roues sont exclues (sinon les decals descendent sous le vehicule) et
   // plus rien d'autre n'est attache a carBody a ce stade, donc la boite colle
   // exactement a la tole -- c'est ce qui decollait la plaque auparavant.
@@ -2939,7 +2960,7 @@ function buildF1(){
 // `paint.col0/col1` = colonne de l'atlas a repeindre, MESUREE sur chaque modele
 // (cf. carPaintTexture). `drive` porte les valeurs propres a la categorie.
 const VEHICLES=[
-  {id:'sedan',name:{en:'Sedan',fr:'Berline',rw:'Imodoka'},plate:'TUGENDE',unlock:0,
+  {id:'sedan',name:{en:'Sedan',fr:'Berline',rw:'Imodoka'},plate:'DUTWARE',unlock:0,
    model:'car_sedan',
    nodes:{ignore:[]},
    paint:{col0:432,col1:447,def:0x2E6E8E},
@@ -2952,7 +2973,7 @@ const VEHICLES=[
    stats:{maxKph:150,rampKph:80,laneTime:0.16},cam:{dist:6.8,h:2.65},
    bars:{speed:0.55,grip:0.65,accel:0.55}},
 
-  {id:'sport',name:{en:'Sport',fr:'Sport',rw:'Sport'},plate:'TUGENDE',unlock:4,
+  {id:'sport',name:{en:'Sport',fr:'Sport',rw:'Sport'},plate:'DUTWARE',unlock:4,
    model:'car_sport',
    nodes:{ignore:[]},
    paint:{col0:432,col1:447,def:0xC8281E},
@@ -2965,7 +2986,7 @@ const VEHICLES=[
    stats:{maxKph:260,rampKph:125,laneTime:0.13},cam:{dist:6.4,h:2.4},
    bars:{speed:1.0,grip:0.5,accel:1.0}},
 
-  {id:'suv',name:{en:'SUV',fr:'SUV',rw:'SUV'},plate:'TUGENDE',unlock:1,
+  {id:'suv',name:{en:'SUV',fr:'SUV',rw:'SUV'},plate:'DUTWARE',unlock:1,
    model:'car_suv',
    nodes:{ignore:['wheel-back']},        // roue de secours du hayon : ne roule pas
    paint:{col0:240,col1:255,def:0xF2F2F2},
@@ -2978,7 +2999,7 @@ const VEHICLES=[
    stats:{maxKph:170,rampKph:66,laneTime:0.19},cam:{dist:7.3,h:3.05},
    bars:{speed:0.65,grip:0.75,accel:0.45}},
 
-  {id:'van',name:{en:'Van',fr:'Van',rw:'Van'},plate:'TUGENDE',unlock:2,
+  {id:'van',name:{en:'Van',fr:'Van',rw:'Van'},plate:'DUTWARE',unlock:2,
    model:'car_van',
    nodes:{ignore:[]},
    paint:{col0:496,col1:511,def:0xE8E4D8},
@@ -2992,7 +3013,7 @@ const VEHICLES=[
    bars:{speed:0.4,grip:0.85,accel:0.3}},
 
   // --- competition : debloquees tard, tres nerveuses ---
-  {id:'race',name:{en:'Race',fr:'Course',rw:'Isiganwa'},plate:'TUGENDE',unlock:8,
+  {id:'race',name:{en:'Race',fr:'Course',rw:'Isiganwa'},plate:'DUTWARE',unlock:8,
    model:'car_race',
    nodes:{ignore:[]},
    paint:{col0:432,col1:447,def:0xC4262E},
@@ -3001,7 +3022,7 @@ const VEHICLES=[
    stats:{maxKph:290,rampKph:140,laneTime:0.11},cam:{dist:6.2,h:2.25},
    bars:{speed:1.0,grip:0.4,accel:1.0}},
 
-  {id:'racefut',name:{en:'Concept',fr:'Concept',rw:'Concept'},plate:'TUGENDE',unlock:12,
+  {id:'racefut',name:{en:'Concept',fr:'Concept',rw:'Concept'},plate:'DUTWARE',unlock:12,
    model:'car_racefut',
    nodes:{ignore:[]},
    paint:{col0:432,col1:447,def:0x2E6E8E},
@@ -6809,7 +6830,7 @@ function applyAccountTexts(){
 function gotoMenu(){
   G.state='menu';
   // l'examen et la revision sont des parenthèses : on rend au joueur le mode
-  // qu'il avait choisi dans le selecteur, sinon le bouton TUGENDE! relancerait
+  // qu'il avait choisi dans le selecteur, sinon le bouton DUTWARE! relancerait
   // un examen sans l'avoir demande
   if(modeCfg().isExam||modeCfg().isReview){
     const m=localStorage.getItem('tug_mode');

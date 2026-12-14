@@ -1,5 +1,5 @@
 # =====================================================================
-#  TUGENDE! — redirections (Cloudflare Pages)
+#  DUTWARE! — redirections (Cloudflare Pages)
 #  Copie dans dist/web/ par tools/build_web.py.
 # =====================================================================
 #
@@ -9,7 +9,7 @@
 #
 #      /*   /index.html   200
 #
-#  TUGENDE est une page unique, sans routage cote client : cette regle
+#  DUTWARE est une page unique, sans routage cote client : cette regle
 #  ne servirait a rien et ferait des degats : une requete vers un fichier
 #  absent recevrait les 5 Mo de index.html avec un code 200 au lieu d'un
 #  404 franc, et un decodeur audio ou d'image se retrouverait a analyser
@@ -22,4 +22,4 @@
 #  Plus tard, si vous ajoutez un domaine personnalise et voulez une
 #  seule adresse canonique, decommentez et adaptez :
 #
-#  https://tugende.pages.dev/*  https://tugende.rw/:splat  301
+#  https://dutware.pages.dev/*  https://dutware.rw/:splat  301

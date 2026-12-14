@@ -1,19 +1,19 @@
-# TUGENDE ! — Conditions d'utilisation
+# DUTWARE ! — Conditions d'utilisation
 
 *Dernière mise à jour : 7 décembre 2026*
 
-## Ce qu'est TUGENDE
+## Ce qu'est DUTWARE
 
-TUGENDE est un jeu d'entraînement au code de la route rwandais. On y conduit
+DUTWARE est un jeu d'entraînement au code de la route rwandais. On y conduit
 une voiture et on répond aux questions en choisissant une voie.
 
 Le jeu est fourni gratuitement et s'utilise sans compte.
 
 ---
 
-## Ce que TUGENDE n'est pas
+## Ce que DUTWARE n'est pas
 
-**TUGENDE n'est pas un document officiel.** Il n'émane ni de la Police
+**DUTWARE n'est pas un document officiel.** Il n'émane ni de la Police
 nationale rwandaise, ni du ministère des Infrastructures, ni d'aucune autorité
 publique, et n'est ni approuvé ni validé par elles.
 
@@ -36,7 +36,7 @@ route, ce sont le code et la signalisation qui s'appliquent.
 
 ## Utilisation
 
-Vous pouvez utiliser TUGENDE librement pour vous entraîner, seul ou avec
+Vous pouvez utiliser DUTWARE librement pour vous entraîner, seul ou avec
 d'autres, y compris dans un cadre d'enseignement.
 
 Il vous est demandé de ne pas :

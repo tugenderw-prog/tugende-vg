@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Embarque la musique de fond dans le jeu (fichier unique, hors ligne).
 
-Source  : assets/audio/tugende_drive.mp3
+Source  : assets/audio/dutware_drive.mp3
 Produit : frontend/generated/music_b64.js
 
 Le MP3 d'origine (stereo 186 kbps, 6 Mo) est reencode en AAC mono 64 kbps :
@@ -17,7 +17,7 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / "assets/audio/tugende_drive.mp3"
+SRC = ROOT / "assets/audio/dutware_drive.mp3"
 OUT = ROOT / "frontend/generated/music_b64.js"
 BITRATE = 64000            # mono : suffisant pour une musique de fond
 CHANNELS = 1

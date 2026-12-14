@@ -2,8 +2,8 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "TUGENDE : construire",
-      "detail": "Assemble frontend/ -> dist/TUGENDE.html",
+      "label": "DUTWARE : construire",
+      "detail": "Assemble frontend/ -> dist/DUTWARE.html",
       "type": "shell",
       "command": "python3 tools/build.py",
       "options": {
@@ -21,7 +21,7 @@
       "problemMatcher": []
     },
     {
-      "label": "TUGENDE : re-empaqueter les modeles 3D",
+      "label": "DUTWARE : re-empaqueter les modeles 3D",
       "detail": "assets/models/*.glb -> frontend/generated/assets_b64.js, puis construit",
       "type": "shell",
       "command": "python3 tools/pack_assets.py && python3 tools/build.py",
@@ -36,7 +36,7 @@
       "problemMatcher": []
     },
     {
-      "label": "TUGENDE : serveur de dev",
+      "label": "DUTWARE : serveur de dev",
       "detail": "Sert le jeu sur http://localhost:8000 sans cache",
       "type": "shell",
       "command": "python3 backend/server.py 8000",
@@ -57,23 +57,23 @@
         },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": "TUGENDE sert depuis",
+          "beginsPattern": "DUTWARE sert depuis",
           "endsPattern": "arreter"
         }
       }
     },
     {
-      "label": "TUGENDE : construire puis servir",
+      "label": "DUTWARE : construire puis servir",
       "detail": "Enchaine le build et le serveur — c'est la tache utilisee par F5",
       "dependsOrder": "sequence",
       "dependsOn": [
-        "TUGENDE : construire",
-        "TUGENDE : serveur de dev"
+        "DUTWARE : construire",
+        "DUTWARE : serveur de dev"
       ],
       "problemMatcher": []
     },
     {
-      "label": "TUGENDE : arreter le serveur",
+      "label": "DUTWARE : arreter le serveur",
       "detail": "Libere le port 8000 a la fin d'une session de debogage",
       "type": "shell",
       "command": "pkill -f 'backend/server.py' || true",

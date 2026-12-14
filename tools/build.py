@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble dist/TUGENDE.html depuis les sources du frontend.
+"""Assemble dist/DUTWARE.html depuis les sources du frontend.
 
 Le jeu livre est UN SEUL fichier HTML autonome : shell.html sert de gabarit et
 chaque bloc /*__NOM__*/ y est remplace par le contenu du fichier source
@@ -11,11 +11,11 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FE   = ROOT / "frontend"
-OUT  = ROOT / "dist" / "TUGENDE.html"
+OUT  = ROOT / "dist" / "DUTWARE.html"
 
 # bloc du gabarit  ->  fichier source
 PARTS = {
-    "/*__CSS__*/":        FE / "css/tugende.css",
+    "/*__CSS__*/":        FE / "css/dutware.css",
     "/*__THREE__*/":      FE / "vendor/three.min.js",
     "/*__GLTFLOADER__*/": FE / "vendor/GLTFLoader.js",
     "/*__ASSETS__*/":     FE / "generated/assets_b64.js",
@@ -24,7 +24,7 @@ PARTS = {
     "/*__CARAUDIO__*/":   FE / "js/car_audio.js",
     "/*__QIMAGES__*/":    FE / "generated/question_images_b64.js",
     "/*__QUESTIONS__*/":  FE / "data/questions_db.js",
-    "/*__GAME__*/":       FE / "js/tugende_game.js",
+    "/*__GAME__*/":       FE / "js/dutware_game.js",
 }
 
 

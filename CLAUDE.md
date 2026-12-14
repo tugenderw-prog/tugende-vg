@@ -1,13 +1,13 @@
-# TUGENDE — Instructions permanentes
+# DUTWARE — Instructions permanentes
 
-> **À chaque nouvelle session : lire `CLAUDE.md` et `TUGENDE_ROADMAP.md` avant
+> **À chaque nouvelle session : lire `CLAUDE.md` et `DUTWARE_ROADMAP.md` avant
 > de commencer une tâche importante.**
 
 ---
 
 ## Projet
 
-TUGENDE est un jeu éducatif 3D permettant de réviser le code de la route
+DUTWARE est un jeu éducatif 3D permettant de réviser le code de la route
 rwandais.
 
 ### Stack actuelle
@@ -172,7 +172,7 @@ Une fonctionnalité est terminée uniquement lorsqu'elle a été :
 
 ## GESTION DES SESSIONS ET DU ROADMAP
 
-**À chaque nouvelle session, lire `CLAUDE.md` et `TUGENDE_ROADMAP.md` avant de
+**À chaque nouvelle session, lire `CLAUDE.md` et `DUTWARE_ROADMAP.md` avant de
 commencer une tâche importante.**
 
 Lorsqu'une phase est terminée :

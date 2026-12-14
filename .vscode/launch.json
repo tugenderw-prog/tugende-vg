@@ -2,23 +2,23 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Jouer a TUGENDE (Chrome)",
+      "name": "Jouer a DUTWARE (Chrome)",
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:8000/",
       "webRoot": "${workspaceFolder}",
-      "preLaunchTask": "TUGENDE : construire puis servir",
-      "postDebugTask": "TUGENDE : arreter le serveur",
+      "preLaunchTask": "DUTWARE : construire puis servir",
+      "postDebugTask": "DUTWARE : arreter le serveur",
       "userDataDir": true,
       "smartStep": true
     },
     {
-      "name": "Jouer a TUGENDE (Edge)",
+      "name": "Jouer a DUTWARE (Edge)",
       "type": "msedge",
       "request": "launch",
       "url": "http://localhost:8000/",
       "webRoot": "${workspaceFolder}",
-      "preLaunchTask": "TUGENDE : construire puis servir",
+      "preLaunchTask": "DUTWARE : construire puis servir",
       "userDataDir": true
     }
   ]
