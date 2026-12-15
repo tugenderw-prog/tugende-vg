@@ -41,12 +41,12 @@
   <div class="tag" id="menutag">Drive. Decide. Pass.</div>
   <div class="console">
   <div class="modepick">
-    <div class="modelbl" id="mode_lbl">Mode de jeu</div>
+    <div class="modelbl" id="mode_lbl">Game mode</div>
     <div class="modes" id="modes">
-      <button class="modebtn" data-m="journey"><b id="m_journey">Voyage</b></button>
-      <button class="modebtn" data-m="time"><b id="m_time">Contre la montre</b></button>
-      <button class="modebtn" data-m="survival"><b id="m_survival">Survie</b></button>
-      <button class="modebtn" data-m="zen"><b id="m_zen">Entraînement</b></button>
+      <button class="modebtn" data-m="journey"><b id="m_journey">Journey</b></button>
+      <button class="modebtn" data-m="time"><b id="m_time">Time trial</b></button>
+      <button class="modebtn" data-m="survival"><b id="m_survival">Survival</b></button>
+      <button class="modebtn" data-m="zen"><b id="m_zen">Practice</b></button>
     </div>
     <div class="modedesc" id="mode_desc"></div>
   </div>
@@ -54,15 +54,15 @@
   <p class="safetyline" id="menu_safety"></p>
   <!-- preparation de l'examen : distincte du jeu libre -->
   <div class="study">
-    <div class="studylbl" id="study_lbl">Préparer l’examen</div>
+    <div class="studylbl" id="study_lbl">Prepare the exam</div>
     <div class="studyrow">
       <button class="btn studybtn" id="btn_exam">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg>
-        <span><b id="exam_lbl">EXAMEN BLANC</b><small id="exam_sub"></small></span>
+        <span><b id="exam_lbl">MOCK EXAM</b><small id="exam_sub"></small></span>
       </button>
       <button class="btn studybtn" id="btn_review">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l3 2"/></svg>
-        <span><b id="review_lbl">MES ERREURS</b><small id="review_sub"></small></span>
+        <span><b id="review_lbl">MY MISTAKES</b><small id="review_sub"></small></span>
       </button>
     </div>
   </div>
@@ -78,7 +78,7 @@
     </button>
     <button class="btn stub" id="stub_account">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span id="stub_account_lbl">Profil</span>
+      <span id="stub_account_lbl">Account</span>
     </button>
     <button class="btn stub" id="stub_settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><path d="M14 2v4M8 10v4M16 18v4"/></svg>
@@ -281,6 +281,15 @@
       <input type="range" id="vol_effects" min="0" max="100" step="1"></div>
     <div class="volrow"><label id="lbl_vmusic" for="vol_music">Music</label>
       <input type="range" id="vol_music" min="0" max="100" step="1"></div>
+    <!-- qualite graphique : Auto / Basse / Moyenne / Haute -->
+    <div class="setrow setqual"><span id="lbl_qualite">Graphics quality</span>
+      <div class="opts" id="setqual">
+        <button class="chip" id="chip_q_auto" data-q="auto">Auto</button>
+        <button class="chip" id="chip_q_low" data-q="low">Low</button>
+        <button class="chip" id="chip_q_medium" data-q="medium">Medium</button>
+        <button class="chip" id="chip_q_high" data-q="high">High</button>
+      </div>
+    </div>
     <div class="setrow"><span id="lbl_cinema">Cinematic FX</span>
       <div class="opts"><button class="chip" id="chip_cinema">On</button></div>
     </div>

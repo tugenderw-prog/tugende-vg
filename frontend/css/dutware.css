@@ -1513,3 +1513,94 @@ input[type=range]{touch-action:manipulation}
    invisible le plus souvent, une case a cocher si Cloudflare a un doute. */
 .acaptcha{display:flex;justify-content:center;min-height:0;margin:4px 0 2px}
 .acaptcha[hidden]{display:none}
+
+/* ===================== PERFORMANCE : flous et qualite =====================
+   Mesure (?debug=1, 1440x900) : le flou d'arriere-plan (backdrop-filter) etait
+   le poste le plus cher du jeu — menu a 35 FPS avec, 60 sans. Onze panneaux
+   plein ecran gardaient leur flou meme CACHES (opacite 0) : le navigateur le
+   recalculait a chaque image, sur tous les ecrans, conduite comprise.
+
+   1. Un panneau cache ne floute plus rien.
+   2. En qualite Basse et Moyenne, aucun flou du tout : le verre devient un
+      aplat un peu plus opaque, pour que le texte reste aussi lisible. */
+.overlay:not(.show),.overlay:not(.show) *{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-qualite="low"] *,html[data-qualite="medium"] *{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-qualite="low"],html[data-qualite="medium"]{
+  --glass-dark:rgba(22,17,10,.64)}
+
+/* reglage de qualite : quatre puces, elles passent a la ligne si besoin */
+.setqual{flex-wrap:wrap;row-gap:var(--s2)}
+.setqual .opts{flex-wrap:wrap}
+.setqual .chip{padding:10px 13px}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+
+/* ================= MENU : LA SCENE D'ABORD (15 decembre) =================
+   Constat : un voile noir montait du bas sur 68 % de l'ecran, jusqu'a 94 %
+   d'opacite, plus un degrade sur tout #menu. Le decor et la voiture — ce
+   qu'on vient voir — etaient a moitie eteints.
+
+   Nouveau parti, par forme d'ecran :
+   - ORDINATEUR : une colonne compacte a gauche, un voile lateral leger
+     derriere elle seulement ; la voiture roule dans la moitie droite.
+   - TELEPHONE PORTRAIT : logo en haut, voiture dans le haut de l'ecran,
+     commandes groupees en bas sur un voile court.
+   - TELEPHONE PAYSAGE : colonne a droite (bloc precedent), voile allege,
+     zones de securite (encoche) respectees.
+   La lisibilite tient aux ombres portees du texte, deja en place. */
+#menu{background:none}
+#menu::before{height:46%;
+  background:linear-gradient(to top,
+    rgba(7,5,2,.62) 0%,rgba(7,5,2,.40) 40%,rgba(7,5,2,.12) 75%,transparent 100%)}
+
+/* ---- ordinateur et tablette en paysage ---- */
+@media (min-width:900px) and (min-aspect-ratio:11/10) and (min-height:501px){
+  #menu{align-items:flex-start;justify-content:center;
+    padding:calc(var(--s5) + var(--safe-t)) var(--s4) calc(var(--s4) + var(--safe-b))
+            calc(clamp(32px,5vw,80px) + var(--safe-l))}
+  #menu::before{top:0;bottom:0;height:auto;width:min(620px,52vw);right:auto;
+    background:linear-gradient(to right,
+      rgba(7,5,2,.58) 0%,rgba(7,5,2,.42) 45%,rgba(7,5,2,.14) 78%,transparent 100%)}
+  #menu .logo{font-size:clamp(48px,5.4vw,78px);text-align:left;align-self:flex-start}
+  #menu .tag{align-self:flex-start;text-align:left;margin:var(--s2) 0 var(--s4)}
+  #menu .console{margin:0;width:min(440px,40vw);max-width:none}
+  .console .modes{grid-template-columns:repeat(2,1fr)}
+  #menu .console .modepick{align-items:stretch}
+  #menu .console .modelbl,#menu .console .studylbl,#menu .console .modedesc,
+  #menu .console .safetyline{text-align:left;margin-left:0;margin-right:0}
+  #menu .console .studylbl{display:block;align-self:flex-start}
+  #menu .console .study{align-items:stretch}
+  #menu .console .modedesc{justify-content:flex-start}
+  #menu .console .safetyline{opacity:.86}
+  .console .study{margin-top:var(--s3);padding-top:var(--s3)}
+  #menu .stubs{width:min(440px,40vw);justify-content:flex-start;flex-wrap:nowrap;
+    gap:8px;margin-top:var(--s3)}
+  #menu .stubs .btn{flex:1 1 0;min-width:0;min-height:44px;padding:8px 6px;
+    font-size:11.5px;letter-spacing:.06em}
+  /* la vignette de profil passe en haut a DROITE : la gauche est a la colonne */
+  #playerchip{left:auto;right:calc(var(--s3) + var(--safe-r))}
+}
+
+/* ---- telephone en portrait : tout en bas, la voiture en haut ---- */
+@media (max-width:620px) and (orientation:portrait){
+  #menu{justify-content:flex-start}
+  /* les modes reviennent avec le reste des commandes, en bas : meme rang
+     (order) que la consigne, qui les suit donc ; le vide passe au-dessus */
+  #menu .console .modepick{order:1;margin-top:auto}
+  #menu .console .safetyline{margin:8px auto 0}
+  #menu .console .bigbtn{margin-top:10px}
+  #menu::before{height:52%;
+    background:linear-gradient(to top,
+      rgba(7,5,2,.70) 0%,rgba(7,5,2,.50) 45%,rgba(7,5,2,.16) 78%,transparent 100%)}
+  #menu .tag{margin-bottom:0}
+}
+
+/* ---- telephone couche : voile lateral allege ---- */
+@media (orientation:landscape) and (max-height:500px){
+  #menu::before{
+    background:linear-gradient(to left,
+      rgba(7,5,2,.66) 0%,rgba(7,5,2,.52) 36%,rgba(7,5,2,.16) 56%,transparent 70%)}
+}
+/* lien « Mentions legales » des reglages : cible tactile de 44 px minimum */
+#set_legal{min-height:44px;display:inline-flex;align-items:center;justify-content:center}

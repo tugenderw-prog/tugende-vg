@@ -102,6 +102,12 @@ const I18N = {
     fr:'Moteur 3D : three.js, © 2010-2021 three.js authors, licence MIT. Modèles 3D : Kenney (kenney.nl), CC0 1.0 — kits Nature, City Commercial, City Suburban et Car. Les polices viennent de votre appareil. Le contenu des questions est dérivé du livre officiel du code de la route rwandais.',
     rw:'Moteri ya 3D: three.js, © 2010-2021 three.js authors, uruhushya MIT. Ibishushanyo bya 3D: Kenney (kenney.nl), CC0 1.0 — Nature, City Commercial, City Suburban na Car. Inyuguti zikomoka kuri iyi mashini. Ibibazo bikomoka ku gitabo cyemewe cy’amategeko y’umuhanda mu Rwanda.'},
   cinema:{en:'Cinematic FX',fr:'Effets cinéma',rw:'Ibyerekana sinema'},
+  qualite:{en:'Graphics quality',fr:'Qualité graphique',rw:'Ubwiza bw’amashusho'},
+  qAuto:{en:'Auto',fr:'Auto',rw:'Byikora'},
+  qLow:{en:'Low',fr:'Basse',rw:'Hasi'},
+  qMedium:{en:'Medium',fr:'Moyenne',rw:'Hagati'},
+  qHigh:{en:'High',fr:'Haute',rw:'Hejuru'},
+  qHighOnly:{en:'High quality only',fr:'Qualité haute seulement',rw:'Ku bwiza bwo hejuru gusa'},
   /* --- modes de jeu --- */
   modeLbl:{en:'Game mode',fr:'Mode de jeu',rw:'Uburyo bwo gukina'},
   m_journey:{en:'Journey',fr:'Voyage',rw:'Urugendo'},
@@ -1803,7 +1809,7 @@ const FX={
     renderer.render(this.qScene,this.qCam);
   },
   render(sc,cam,dt,bloomOverride){
-    if(!this.enabled||!this.ready){renderer.setRenderTarget(null);renderer.render(sc,cam);return;}
+    if(!this.enabled||!this.ready||!Qualite.p.fx){renderer.setRenderTarget(null);renderer.render(sc,cam);return;}
     this.setSize(innerWidth,innerHeight);
     renderer.setRenderTarget(this.sceneRT);
     renderer.render(sc,cam);
@@ -1830,6 +1836,118 @@ const FX={
     renderer.setRenderTarget(null);
   },
 };
+/* ========================= QUALITE GRAPHIQUE ==============================
+   Quatre choix dans les reglages : Auto, Basse, Moyenne, Haute. Le choix est
+   garde sur l'appareil (localStorage).
+
+   Ce que coute vraiment une image, mesure avec ?debug=1 (voir Dbg) :
+   - le flou CSS (backdrop-filter) des panneaux : le plus cher de tous ;
+   - le nombre de pixels (densite d'ecran) : le jeu est limite par le
+     remplissage, pas par le nombre d'objets ;
+   - les ombres (une deuxieme passe de la scene) ;
+   - la post-production « cinema » (cinq passes plein ecran).
+   Chaque niveau regle ces quatre postes, plus la portee de vue.
+
+   Auto part de Moyenne sur telephone et de Haute sur ordinateur, puis
+   DESCEND d'un cran si le jeu reste trop lent quelques secondes. Il ne
+   remonte jamais pendant la session : un yo-yo entre deux niveaux se verrait
+   bien plus qu'un niveau un peu bas. */
+const NIVEAUX={
+  low:   {pr:1,   ombres:false,carte:1024,douce:false,fx:false,flou:false,vue:0.62,brume:1.22,loin:900},
+  medium:{pr:1.5, ombres:true, carte:1024,douce:false,fx:false,flou:false,vue:0.85,brume:1,   loin:3000},
+  high:  {pr:2,   ombres:true, carte:2048,douce:true, fx:true, flou:true, vue:1,   brume:1,   loin:3000},
+};
+const ORDRE_QUALITE=['low','medium','high'];
+const Qualite={
+  choix:(()=>{const v=localStorage.getItem('dw_qualite');
+    return ['auto','low','medium','high'].indexOf(v)>=0?v:'auto';})(),
+  niveau:'high',p:NIVEAUX.high,
+  depart(){
+    // un niveau deja descendu par Auto pendant cette session est repris tel quel
+    const deja=sessionStorage.getItem('dw_qualite_auto');
+    if(NIVEAUX[deja])return deja;
+    return TOUCH?'medium':'high';
+  },
+  init(){
+    this.niveau=this.choix==='auto'?this.depart():this.choix;
+    this.appliquer();
+  },
+  choisir(c){
+    this.choix=c;localStorage.setItem('dw_qualite',c);
+    sessionStorage.removeItem('dw_qualite_auto');
+    this.niveau=c==='auto'?(TOUCH?'medium':'high'):c;
+    this.appliquer();
+    AutoQualite.attendre(5000);
+  },
+  descendre(){
+    const i=ORDRE_QUALITE.indexOf(this.niveau);
+    if(i<=0)return false;
+    this.niveau=ORDRE_QUALITE[i-1];
+    sessionStorage.setItem('dw_qualite_auto',this.niveau);
+    this.appliquer();
+    return true;
+  },
+  appliquer(){
+    const p=this.p=NIVEAUX[this.niveau];
+    // le CSS lit ce drapeau : flous et verre depoli seulement en Haute
+    document.documentElement.dataset.qualite=this.niveau;
+    if(!renderer)return;
+    const pr=Math.min(devicePixelRatio||1,p.pr);
+    if(Math.abs(renderer.getPixelRatio()-pr)>0.01){
+      renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);
+      FX.setSize(innerWidth,innerHeight);
+    }
+    const ombresAvant=renderer.shadowMap.enabled,typeAvant=renderer.shadowMap.type;
+    renderer.shadowMap.enabled=p.ombres;
+    renderer.shadowMap.type=p.douce?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
+    if(sun){
+      if(sun.shadow.mapSize.x!==p.carte){
+        sun.shadow.mapSize.set(p.carte,p.carte);
+        if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}  // recree a la bonne taille
+      }
+      sun.shadow.radius=p.douce?1.8:1;
+    }
+    // activer/couper les ombres change le code des shaders : il faut les recompiler
+    if(ombresAvant!==p.ombres||typeAvant!==renderer.shadowMap.type){
+      const maj=o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.needsUpdate=true;});};
+      if(scene)scene.traverse(maj);
+      if(garageScene)garageScene.traverse(maj);
+    }
+    // portee de vue : la brume cache la coupure ; le dome du ciel reste dedans
+    if(camera){camera.far=p.loin;camera.updateProjectionMatrix();}
+    if(window._sky)window._sky.scale.setScalar(Math.min(1,p.loin*0.9/1400));
+    if(scene&&scene.fog)applyMood(mood);
+    if($('chip_q_auto'))majChipsQualite();
+  },
+};
+/* Auto : mesure les FPS en temps mur, par fenetres de 1,5 s, onglet visible
+   seulement (en arriere-plan le navigateur bride les images, la mesure ne
+   veut plus rien dire). Trois fenetres lentes d'affilee = un cran de moins,
+   puis un delai avant de juger le nouveau niveau. */
+const AutoQualite={
+  t0:0,n:0,lentes:0,jusqua:0,
+  attendre(ms){this.jusqua=performance.now()+(ms||5000);this.t0=0;this.n=0;this.lentes=0;},
+  tick(){
+    if(Qualite.choix!=='auto')return;
+    const now=performance.now();
+    if(!this.jusqua)this.jusqua=now+9000;                  // demarrage : decodage + premier monde
+    if(document.visibilityState!=='visible'){this.attendre(4000);return;}
+    if(G.paused||(G.state!=='menu'&&G.state!=='drive'&&G.state!=='garage')){this.t0=0;return;}
+    if(now<this.jusqua){this.t0=0;return;}
+    if(!this.t0){this.t0=now;this.n=0;return;}
+    this.n++;
+    const el=now-this.t0;
+    if(el<1500)return;
+    const fps=this.n*1000/el;this.t0=now;this.n=0;
+    const seuil=TOUCH?27:48;                               // telephone : 30 vise ; PC : 60 vise
+    this.lentes=fps<seuil?this.lentes+1:0;
+    if(this.lentes>=3){
+      if(Qualite.descendre())this.attendre(6000);
+      else this.lentes=0;
+    }
+  },
+};
+
 /* Cadrage de la voiture sur l'ecran d'accueil.
    Le reglage d'origine etait taille pour un ecran large : en portrait,
    l'ouverture horizontale est bien plus etroite et la voiture, posee loin
@@ -1843,13 +1961,20 @@ function menuFraming(){
   // En portrait on incline la camera vers le bas : l'horizon remonte vers 34 %,
   // ce qui degage une bande centrale ou la voiture se lit entierement, entre le
   // logo (en haut) et les boutons (en bas). En large, cadrage d'origine intact.
+  if(DEBUG&&window.DW_CADRAGE)return Object.assign({side:0,up:2,back:-7,lookX:0,lookY:0.9,fov:54},window.DW_CADRAGE);
+  // 15 decembre : en large, la colonne de commandes est a GAUCHE ; la camera
+  // passe a gauche de la voiture et vise a sa gauche, si bien que la voiture
+  // se place dans la moitie DROITE de l'image, entiere, route en fuite.
+  // Telephone couche (hauteur <= 500 px) : la colonne est a DROITE (voir le
+  // CSS), donc cadrage miroir — la voiture passe dans la moitie gauche.
+  const miroir=(innerHeight<=500&&a>1)?-1:1;
   return {
-    side : lerp(-1.30,-4.6,k),
-    up   : lerp( 1.80, 2.3,k),
-    back : lerp(-9.00,-7.2,k),
-    lookX: lerp( 0.10, 1.2,k),
-    lookY: lerp(-2.90, 0.9,k),
-    fov  : lerp( 58,   54, k),
+    side : lerp(-1.30, 3.2*miroir,k),
+    up   : lerp( 1.80, 1.6,k),
+    back : lerp(-9.00,-6.4,k),
+    lookX: lerp( 0.10,-2.6*miroir,k),
+    lookY: lerp(-3.70, 0.7,k),          // portrait : voiture plus haut, au-dessus des modes
+    fov  : lerp( 58,   50, k),
   };
 }
 function initThree(){
@@ -1941,6 +2066,7 @@ function initThree(){
   buildVehicle();
   FX.init();
   applyMood(0);
+  Qualite.init();
   // Sur mobile, l'apparition/disparition de la barre d'URL declenche une
   // rafale de resize : sans ce regroupement on reallouait le framebuffer et
   // les cibles de rendu des dizaines de fois pendant l'animation.
@@ -1967,7 +2093,7 @@ function applyMood(m){
   lerpColor(hemi.groundColor,_c1.set(A.hemiGr),_c2.set(B.hemiGr),k);
   hemi.intensity=lerp(A.hemiInt,B.hemiInt,k);
   lerpColor(scene.fog.color,_c1.set(A.fog),_c2.set(B.fog),k);
-  scene.fog.density=lerp(A.fogD,B.fogD,k);
+  scene.fog.density=lerp(A.fogD,B.fogD,k)*Qualite.p.brume;
   lerpColor(skyMat.uniforms.top.value,_c1.set(A.skyTop),_c2.set(B.skyTop),k);
   lerpColor(skyMat.uniforms.bot.value,_c1.set(A.skyBot),_c2.set(B.skyBot),k);
   // disque solaire + etoiles dans le shader de ciel
@@ -3158,6 +3284,7 @@ function buildVehicle(){
 /* ------------------------- world construction -------------------------- */
 function disposeGroup(gr){
   gr.traverse(o=>{
+    if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();   // texture d'os
     if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose();
     if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
       if(m.userData&&m.userData.keep)return;
@@ -3661,7 +3788,7 @@ function updateChunkLOD(){
     const c=lodChunks[i],u=c.userData;
     const dx=cx-u.cx,dz=cz-u.cz;
     const d=Math.sqrt(dx*dx+dz*dz)-u.rad;
-    c.visible=d<u.view;
+    c.visible=d<u.view*Qualite.p.vue;
     c.castShadow=d<u.shadow;               // la camera d'ombre ne couvre que +/-32
   }
 }
@@ -4262,7 +4389,17 @@ function roadMargin(x,z,s0){
   return Math.sqrt(best)-halfWidthAt(track,route,bs);
 }
 function buildAnimalsGLB(rnd){
-  for(const m of animMixers){if(m._root&&m._root.parent)m._root.parent.remove(m._root);}
+  /* Fuite memoire corrigee (mesuree : +28 textures GPU a chaque route).
+     Chaque animal clone recoit son propre squelette, et chaque squelette
+     cree une petite texture d'os (16x16) sur la carte graphique. On retirait
+     l'animal de la scene sans jamais liberer ce squelette : la texture
+     restait en memoire video pour toujours. */
+  for(const m of animMixers){
+    if(!m._root)continue;
+    m.stopAllAction();
+    m._root.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();});
+    if(m._root.parent)m._root.parent.remove(m._root);
+  }
   animMixers=[];
   const specs=[
     {model:'cow',  scale:0.30, clip:'Eating', herd:[2,4]},
@@ -5657,11 +5794,80 @@ function updateFx(dt){
   }
 }
 
+/* Facteur de lissage independant du nombre d'images : k est la part
+   parcourue en UNE image a 60 FPS ; a 30 FPS on en parcourt d'autant plus. */
+function kDt(k,dt){return 1-Math.pow(1-k,dt*60);}
+
+/* ======================= PANNEAU DE MESURE (?debug=1) ===================
+   N'existe que si l'adresse contient ?debug=1. Affiche ce que coute chaque
+   image : FPS, temps d'image, temps CPU du code du jeu, appels de dessin,
+   triangles, geometries / textures en memoire, densite de pixels.
+   renderer.info est remis a zero a la main au debut de l'image : sans cela il
+   ne compterait que la DERNIERE passe de la post-production (un quad). */
+const DEBUG=/[?&]debug=1(&|$)/.test(location.search);
+const Dbg={
+  el:null,n:0,t0:0,cpu:0,cpuMax:0,dtMax:0,lastFrame:0,stats:{},
+  debut(){
+    if(!renderer)return;
+    if(renderer.info.autoReset)renderer.info.autoReset=false;
+    renderer.info.reset();
+    this._c=performance.now();
+  },
+  fin(){
+    if(!renderer)return;
+    const now=performance.now();
+    const c=now-this._c;this.cpu+=c;if(c>this.cpuMax)this.cpuMax=c;
+    if(this.lastFrame){const d=now-this.lastFrame;if(d>this.dtMax)this.dtMax=d;}
+    this.lastFrame=now;
+    this.n++;
+    if(!this.t0)this.t0=now;
+    const el=now-this.t0;
+    if(el<1000)return;
+    const i=renderer.info;
+    this.stats={
+      etat:G.state+(G.state==='drive'?' r'+routeIndex+' '+(paysage&&paysage.id):''),
+      fps:Math.round(this.n*1000/el),ms:+(el/this.n).toFixed(1),msMax:+this.dtMax.toFixed(1),
+      cpu:+(this.cpu/this.n).toFixed(2),cpuMax:+this.cpuMax.toFixed(1),
+      calls:i.render.calls,tris:i.render.triangles,
+      geo:i.memory.geometries,tex:i.memory.textures,prog:(i.programs||[]).length,
+      pr:+renderer.getPixelRatio().toFixed(2),
+      px:Math.round(innerWidth*renderer.getPixelRatio())+'x'+Math.round(innerHeight*renderer.getPixelRatio()),
+      fx:FX.enabled?'on':'off',ombres:renderer.shadowMap.enabled?'on':'off',
+      qualite:typeof Qualite!=='undefined'?Qualite.niveau+(Qualite.choix==='auto'?' (auto)':''):'-',
+    };
+    this.n=0;this.t0=now;this.cpu=0;this.cpuMax=0;this.dtMax=0;
+    if(!this.el){
+      this.el=document.createElement('pre');this.el.id='dbg';
+      this.el.style.cssText='position:fixed;left:6px;top:6px;z-index:99999;margin:0;padding:6px 8px;'+
+        'font:11px/1.35 ui-monospace,Menlo,monospace;color:#d8ffd8;background:rgba(0,0,0,.62);'+
+        'border-radius:6px;pointer-events:none;white-space:pre';
+      document.body.appendChild(this.el);
+    }
+    const s=this.stats;
+    this.el.textContent=
+      s.etat+'\n'+s.fps+' fps   '+s.ms+' ms (max '+s.msMax+')\n'+
+      'cpu '+s.cpu+' ms (max '+s.cpuMax+')\n'+
+      'calls '+s.calls+'   tris '+(s.tris/1000).toFixed(0)+'k\n'+
+      'geo '+s.geo+'  tex '+s.tex+'  prog '+s.prog+'\n'+
+      'pr '+s.pr+'  '+s.px+'\n'+'fx '+s.fx+'  ombres '+s.ombres+'  q '+s.qualite;
+  },
+};
+if(DEBUG)window.DW_DEBUG={stats:()=>Dbg.stats,startRoute:n=>startRoute(n),G:()=>G,
+  renderer:()=>renderer,scene:()=>scene};
+
 /* ============================== MAIN LOOP =============================== */
 let lastT=0;
 function frame(tms){
   requestAnimationFrame(frame);
+  if(DEBUG)Dbg.debut();
+  frameCoeur(tms);
+  if(DEBUG)Dbg.fin();
+}
+function frameCoeur(tms){
   const time=tms/1000;
+  // Onglet cache : on ne calcule ni ne dessine rien. Au retour, lastT=0 evite
+  // un pas de temps geant (dt est de toute facon plafonne a 50 ms).
+  if(document.hidden){lastT=0;return;}
   let dt=clamp(time-lastT||0.016,0.0004,0.05);lastT=time;
 
   // Paused: freeze the whole simulation (car, AI, timer, clouds, birds) but keep
@@ -5767,16 +5973,17 @@ function frame(tms){
     carBody.rotation.z=clamp(-latV*0.045,-0.07,0.07);
     // suspension: nose dips under braking / lifts under accel, and reacts to road bumps
     const roadBump=(Math.sin(G.s*0.72)*0.008+Math.sin(G.s*2.6+1.3)*0.004)*clamp(G.speed/SPD_NORMAL,0.2,1.4);
-    carBody.rotation.x=lerp(carBody.rotation.x,clamp((G.targetSpeed-G.speed)*0.01,-0.045,0.06),0.15);
-    carBody.position.y=lerp(carBody.position.y,clamp((G.speed-G.targetSpeed)*0.006,-0.03,0.02)+roadBump,0.2);
+    // Lissages exprimes « par image a 60 FPS » : kDt les rend identiques a 30 ou 120 FPS.
+    carBody.rotation.x=lerp(carBody.rotation.x,clamp((G.targetSpeed-G.speed)*0.01,-0.045,0.06),kDt(0.15,sdt));
+    carBody.position.y=lerp(carBody.position.y,clamp((G.speed-G.targetSpeed)*0.006,-0.03,0.02)+roadBump,kDt(0.2,sdt));
     wheels.forEach(w=>{w.rotation.x+=G.speed*sdt/0.33;});
     // front wheels steer with the lane change
     const steerTarget=clamp(latV*0.05,-0.5,0.5);
-    steerAngle=lerp(steerAngle,steerTarget,0.2);
+    steerAngle=lerp(steerAngle,steerTarget,kDt(0.2,sdt));
     frontWheels.forEach(w=>{w.rotation.y=steerAngle;});
     // brake lights glow when braking or decelerating
     const braking=inputBrake||G.speed>G.targetSpeed+0.6;
-    if(carTailMat)carTailMat.emissiveIntensity=lerp(carTailMat.emissiveIntensity,braking?2.4:0.7,0.2);
+    if(carTailMat)carTailMat.emissiveIntensity=lerp(carTailMat.emissiveIntensity,braking?2.4:0.7,kDt(0.2,sdt));
 
     // questions + actors + fx
     if(!G.finished){updateQuestions(prevS);if(G.tutorialActive)updateTutorial(sdt);}
@@ -5864,6 +6071,7 @@ function frame(tms){
     camera.lookAt(0,-0.62,0);
     FX.speed=0;FX.punch=0;
     FX.render(garageScene,camera,dt,0.95);                  // studio : reflets bien juteux
+    AutoQualite.tick();
     return;                                                 // studio scene only
   }
   // sun follows car for shadows
@@ -5909,31 +6117,12 @@ function frame(tms){
   FX.speed=(G.state==='drive')?clamp(G.speed/CRUISE,0,2.2):0;
   FX.punch=Math.max(0,FX.punch-dt*2.2);
   FX.render(scene,camera,dt);
-  fpsWatch();
+  AutoQualite.tick();
 }
-// Garde-fou perf : si la machine s'effondre durablement, on coupe la post-prod.
-// On mesure en temps mur (pas en dt cumule, qui est plafonne) et seulement onglet
-// visible : sinon le bridage de requestAnimationFrame en arriere-plan couperait
-// les effets alors que la machine va tres bien.
-let _fpsT0=0,_fpsN=0,_fpsBad=0,_fpsGrace=0;
-function fxGrace(ms){_fpsGrace=performance.now()+(ms||5000);_fpsT0=0;_fpsN=0;_fpsBad=0;}
-function fpsWatch(){
-  if(!FX.enabled)return;
-  const now=performance.now();
-  if(!_fpsGrace)_fpsGrace=now+9000;                    // demarrage : decodage assets + 1er monde
-  // Onglet en arriere-plan : requestAnimationFrame est bride a ~1 Hz, la mesure
-  // ne veut plus rien dire -> on suspend et on laisse un delai au retour.
-  if(document.visibilityState!=='visible'){_fpsT0=0;_fpsN=0;_fpsBad=0;_fpsGrace=now+4000;return;}
-  if(now<_fpsGrace){_fpsT0=0;_fpsN=0;return;}
-  if(!_fpsT0){_fpsT0=now;_fpsN=0;return;}
-  _fpsN++;
-  const el=now-_fpsT0;
-  if(el<1500)return;
-  const fps=_fpsN*1000/el;_fpsT0=now;_fpsN=0;
-  _fpsBad=fps<14?_fpsBad+1:0;                          // seuil bas : on ne coupe qu'en vraie detresse
-  if(_fpsBad>=5){FX.enabled=false;_fpsBad=0;applyLangTexts();}
-}
-addEventListener('visibilitychange',()=>fxGrace(4000));
+// Garde-fou perf : remplace par AutoQualite (plus haut). fxGrace reste le
+// point d'appel des moments qui font un a-coup normal (construction du monde).
+function fxGrace(ms){AutoQualite.attendre(ms||5000);}
+addEventListener('visibilitychange',()=>AutoQualite.attendre(4000));
 
 /* ============================== RESULTS ================================= */
 function showResults(){
@@ -6038,6 +6227,7 @@ function openRoutePick(){
     grid.appendChild(cell);
   }
   $('rp_title').textContent=T('pickRoute');
+  $('rp_close').textContent=T('close');          // restait « Fermer » quelle que soit la langue
   $('routepick').classList.add('show');
 }
 function shuffledRoute1(){
@@ -7297,11 +7487,31 @@ function applyLangTexts(){
   $('chip_sound').classList.toggle('on',AudioSys.enabled);
   $('chip_music').textContent=Music.enabled?T('on'):T('off');
   $('chip_music').classList.toggle('on',Music.enabled);
-  $('chip_cinema').textContent=FX.enabled?T('on'):T('off');
-  $('chip_cinema').classList.toggle('on',FX.enabled);
+  $('lbl_qualite').textContent=T('qualite');
+  majChipsQualite();
   applyAccountTexts();
   applyTutorialTexts();
   refreshStudyButtons();
+}
+/* Reglage de qualite : le choix est en surbrillance ; en Auto, le niveau
+   reellement utilise est rappele entre parentheses. Les effets cinema ne
+   tournent qu'en Haute : ailleurs leur bouton est grise. */
+function majChipsQualite(){
+  const nom={low:'qLow',medium:'qMedium',high:'qHigh'};
+  ['auto','low','medium','high'].forEach(q=>{
+    const ch=$('chip_q_'+q);if(!ch)return;
+    ch.textContent=q==='auto'
+      ?T('qAuto')+(Qualite.choix==='auto'?' ('+T(nom[Qualite.niveau])+')':'')
+      :T(nom[q]);
+    ch.classList.toggle('on',Qualite.choix===q);
+    ch.setAttribute('aria-pressed',Qualite.choix===q?'true':'false');
+  });
+  const cin=$('chip_cinema');if(!cin)return;
+  const permis=Qualite.p.fx;
+  cin.disabled=!permis;
+  cin.textContent=(FX.enabled&&permis)?T('on'):T('off');
+  cin.classList.toggle('on',FX.enabled&&permis);
+  cin.title=permis?'':T('qHighOnly');
 }
 /* Les deux boutons portent l'etat reel du joueur : record d'examen d'un cote,
    erreurs en attente de l'autre. Sans ce chiffre, « Mes erreurs » n'est
@@ -7441,6 +7651,9 @@ async function boot(){
       el.addEventListener('input',()=>{AudioSys.unlock();AudioMix.set(k,el.value/100);});});
   AudioMix.apply();
   initTouchControls();
+  document.querySelectorAll('#setqual .chip').forEach(ch=>{
+    ch.addEventListener('click',()=>{Qualite.choisir(ch.dataset.q);majChipsQualite();});
+  });
   $('chip_cinema').addEventListener('click',()=>{
     FX.enabled=!FX.enabled;
     localStorage.setItem('tug_fx',FX.enabled?'1':'0');
