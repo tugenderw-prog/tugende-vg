@@ -3389,7 +3389,9 @@ function buildWorld(rt){
   buildBirds(rnd);
   buildStages(rt);
   buildFxPools();
-  // apres la construction : decor lointain, memoire GPU, shaders
+  // apres la construction : fusion du decor (mobile), decor lointain,
+  // memoire GPU, shaders
+  Fusion.fusionner();
   Lointain.preparer();
   libererModelesInutiles();
   prechaufferShaders(scene);
@@ -3412,9 +3414,10 @@ function buildWorld(rt){
    visibilite. Sur ordinateur en Moyenne / Haute, le rayon est infini : rien
    ne change. */
 const Lointain={
-  objets:[],inst:[],t:0,
+  objets:[],inst:[],grands:[],t:0,
+  _fr:new THREE.Frustum(),_m:new THREE.Matrix4(),
   preparer(){
-    this.objets=[];this.inst=[];
+    this.objets=[];this.inst=[];this.grands=[];
     if(!worldGroup)return;
     // exclus : troncons (deja geres), usagers des questions (gerent leur
     // visibilite), fleches et onde de reponse (deplacees a l'instant ou l'on
@@ -3424,7 +3427,7 @@ const Lointain={
     const sp=new THREE.Sphere(),bx=new THREE.Box3();
     worldGroup.updateMatrixWorld(true);
     for(const o of worldGroup.children){
-      if(exclus.has(o))continue;
+      if(exclus.has(o)||o.userData.fusion)continue;
       if(o.isInstancedMesh){
         if(o.count<1)continue;
         const n=o.count;
@@ -3432,15 +3435,30 @@ const Lointain={
           col:o.instanceColor?o.instanceColor.array.slice(0,n*3):null,sig:-1,
           // arbres qui se balancent : le vent ecrit dans leurs instances par
           // indice d'origine -> liste complete tant que le balancement est actif
-          arbre:arbres.has(o)});
+          arbre:arbres.has(o),vue:o.userData.vue||0});
         continue;
       }
       bx.setFromObject(o);if(bx.isEmpty())continue;
       bx.getBoundingSphere(sp);
-      if(sp.radius>40)continue;                 // route, terrain, reperes lointains
+      if(sp.radius>40){                         // route, terrain, reperes lointains
+        // sur telephone : boite testee a chaque image contre le champ de la
+        // camera. Leur sphere englobante (plus d'un kilometre pour une
+        // tuile de terrain) contient presque toujours la camera : sans cela,
+        // dix tuiles sur douze etaient dessinees, dont celles de derriere.
+        if(MOBILE&&o.isMesh&&!o.isInstancedMesh&&o.visible)this.grands.push({o,b:bx.clone()});
+        continue;
+      }
       // decalage par rapport a la position de l'objet : un objet deplace en
       // cours de jeu (fleches de bonne reponse, onde d'erreur...) est suivi
       this.objets.push({o,dx:sp.center.x-o.position.x,dz:sp.center.z-o.position.z,r:sp.radius});
+    }
+    // troncons (dont les tuiles de terrain) : leur portee est fixee par
+    // updateChunkLOD a chaque image, juste avant ; le champ de la camera
+    // s'y ajoute (« et »), sur telephone
+    if(MOBILE)for(const c of lodChunks){
+      bx.setFromObject(c);if(bx.isEmpty())continue;
+      bx.getBoundingSphere(sp);
+      if(sp.radius>40)this.grands.push({o:c,b:bx.clone(),lod:true});
     }
     for(const m of animMixers){
       if(!m._root)continue;
@@ -3449,6 +3467,17 @@ const Lointain={
       this.objets.push({o,dx:sp.center.x-o.position.x,dz:sp.center.z-o.position.z,r:sp.radius});
     }
     this.majour();
+  },
+  /* Appele juste avant chaque rendu (champ de la camera a jour). */
+  cadrer(cam){
+    if(!this.grands.length)return;
+    cam.updateMatrixWorld();
+    this._m.multiplyMatrices(cam.projectionMatrix,this._m.copy(cam.matrixWorld).invert());
+    this._fr.setFromProjectionMatrix(this._m);
+    for(const e of this.grands){
+      const dedans=this._fr.intersectsBox(e.b);
+      e.o.visible=e.lod?e.o.visible&&dedans:dedans;
+    }
   },
   tick(dt){
     this.t-=dt;if(this.t>0)return;
@@ -3461,9 +3490,18 @@ const Lointain={
       const dx=e.o.position.x+e.dx-cx,dz=e.o.position.z+e.dz-cz,lim=R+e.r;
       e.o.visible=dx*dx+dz*dz<lim*lim;
     }
+    // cellules fusionnees : meme regle que les troncons (updateChunkLOD) —
+    // portee du troncon d'origine, plafonnee au rayon sauf pour le terrain
+    for(const e of Fusion.cellules){
+      const v=e.view,vu=Qualite.p.vue;
+      const lim=(v>=1000?v*vu:(v?Math.min(v*vu,R):R))+e.r;
+      const dx=e.dx-cx,dz=e.dz-cz;
+      e.o.visible=dx*dx+dz*dz<lim*lim;
+    }
     for(const e of this.inst){
       const m=e.m,src=e.src,dst=m.instanceMatrix.array,col=e.col;
-      const Ri=e.arbre&&Qualite.p.balance?1e9:R,R2=(Ri+20)*(Ri+20);
+      // instances issues d'un troncon (fusion) : portee de ce troncon
+      const Ri=e.arbre&&Qualite.p.balance?1e9:(e.vue?Math.min(e.vue*Qualite.p.vue,R):R),R2=(Ri+20)*(Ri+20);
       let k=0,sig=0;
       for(let i=0;i<e.n;i++){
         const j=i*16,dx=src[j+12]-cx,dz=src[j+14]-cz;
@@ -3484,6 +3522,236 @@ const Lointain={
       m.instanceMatrix.needsUpdate=true;
       if(col)m.instanceColor.needsUpdate=true;
     }
+  },
+};
+
+/* ======================== FUSION DU DECOR (mobile) ========================
+   Sur telephone, le cout restant venait du NOMBRE d'objets : chaque objet
+   (ou chaque InstancedMesh, ou chaque troncon) = un appel de dessin, meme
+   quand dix d'entre eux partagent exactement le meme materiau. Mesure sur la
+   route 1 en conduite : 103 appels pour le seul decor, 53 materiaux.
+
+   Apres la construction du monde, on regroupe le decor FIXE par materiau et
+   par cellule de terrain de 250 m : tous les objets d'une cellule qui
+   partagent le meme materiau deviennent UN seul maillage (les instances sont
+   « cuites » dans la geometrie). Le GPU dessine les memes triangles, en
+   beaucoup moins d'appels.
+
+   On ne fusionne QUE des objets qui partagent deja le meme objet materiau :
+   un materiau modifie en cours de jeu (lampadaires qui s'allument, panneaux
+   de reponse qui s'affichent) continue d'agir sur tout ce qui l'utilise.
+   Restent a part : les usagers des questions (ils bougent), les panneaux de
+   reponse, les fleches et l'onde de reponse, les animaux, les objets a
+   couleur par instance, et tout objet seul dans sa cellule.
+   Ordinateur : rien ne change (ombres par troncon, arbres au vent). */
+const Fusion={
+  CELLULE:250,
+  cellules:[],                    // {o,dx,dz,r,view} : visibilite geree par Lointain
+  fusionner(){
+    this.cellules=[];
+    if(!MOBILE||!worldGroup)return;
+    const t0=performance.now();
+    worldGroup.updateMatrixWorld(true);
+    const versMonde=new THREE.Matrix4().copy(worldGroup.matrixWorld).invert();
+    // ---- exclusions ----
+    const exclus=new Set([...chevrons,rippleMesh]);
+    const arbres=new Set(treeMeshes);
+    const identite=new THREE.Matrix4();
+    actors.forEach(a=>a.mesh&&a.mesh.traverse(o=>exclus.add(o)));
+    animMixers.forEach(m=>m._root&&m._root.traverse(o=>exclus.add(o)));   // animaux animes
+    gantryPanels.forEach(gp=>gp.panels.forEach(p=>exclus.add(p.mesh)));
+    const vueDe=new Map();                          // objet -> portee de son troncon
+    lodChunks.forEach(c=>c.traverse(o=>vueDe.set(o,c.userData.view)));
+    // portee d'un objet : celle de son troncon, ou celle heritee lors d'une fusion
+    const vueObj=o=>vueDe.has(o)?vueDe.get(o):(o.userData.vue||0);
+    const sigGeo=g=>{
+      // les groupes de faces (BoxGeometry en a six) ne servent qu'a un
+      // tableau de materiaux, exclu plus bas : on les ignore
+      if(!g||!g.attributes.position)return null;
+      if(g.morphAttributes&&Object.keys(g.morphAttributes).length)return null;
+      if(g.drawRange.count!==Infinity||g.drawRange.start)return null;
+      const k=[];
+      for(const n of Object.keys(g.attributes).sort()){
+        const a=g.attributes[n];if(a.normalized||a.isInterleavedBufferAttribute)return null;
+        k.push(n+a.itemSize);
+      }
+      return k.join(',');
+    };
+    const candidats=[];
+    worldGroup.traverse(o=>{
+      const raison=r=>{if(DEBUG)o.userData.fz=r;};
+      if(!o.isMesh||o.isSkinnedMesh)return;
+      if(exclus.has(o))return raison('exclu');
+      if(!o.visible&&!vueDe.has(o))return raison('cache');   // cache volontairement
+      let p=o.parent;while(p&&p!==worldGroup){if(exclus.has(p))return raison('parent exclu');p=p.parent;}
+      if(Array.isArray(o.material)||!o.material)return raison('multi-materiau');
+      if(!sigGeo(o.geometry))return raison('geometrie');
+      raison('candidat');
+      candidats.push(o);
+    });
+    const retires=new Set();
+    let avant=0,apres=0;
+
+    /* 1) INSTANCES : un InstancedMesh est deja UN appel, on ne le decoupe
+       jamais. Mais le monde en contient souvent plusieurs avec la meme
+       geometrie et le meme materiau (un par troncon, par biome ou par passage
+       de construction) : ils deviennent un seul InstancedMesh. La portee du
+       troncon d'origine est conservee : Lointain cache alors chaque instance
+       au-dela de cette portee, comme le troncon le faisait pour le groupe. */
+    const parIM=new Map();
+    for(const o of candidats){
+      if(!o.isInstancedMesh||o.instanceColor)continue;
+      const view=vueDe.has(o)?vueDe.get(o):0;
+      if(view>=1000)continue;                       // troncons de terrain : gardes tels quels
+      const cle=o.geometry.uuid+'|'+o.material.uuid+'|'+view+'|'+o.renderOrder+'|'+o.castShadow+'|'+o.receiveShadow;
+      let L=parIM.get(cle);if(!L)parIM.set(cle,L=[]);L.push(o);
+    }
+    const mi=new THREE.Matrix4(),mr=new THREE.Matrix4();
+    const nouveauIM=new Map();                      // ancien InstancedMesh -> {im, base}
+    const restants=[];
+    for(const L of parIM.values()){
+      avant+=L.length;apres++;
+      // arbres : le vent ecrit des positions absolues -> seulement si chaque
+      // InstancedMesh d'origine est deja dans le repere du monde
+      const arbre=L.some(o=>arbres.has(o));
+      if(arbre&&L.some(o=>!mr.multiplyMatrices(versMonde,o.matrixWorld).equals(identite))){restants.push(...L);continue;}
+      if(L.length<2){restants.push(L[0]);continue;}
+      const n=L.reduce((a,o)=>a+o.count,0);
+      const im=new THREE.InstancedMesh(L[0].geometry,L[0].material,n);
+      im.castShadow=L[0].castShadow;im.receiveShadow=L[0].receiveShadow;im.renderOrder=L[0].renderOrder;
+      im.frustumCulled=false;                       // instances eparses : la sphere de la geometrie ne les couvre pas
+      im.userData.vue=vueDe.has(L[0])?vueDe.get(L[0]):0;
+      let k=0;
+      for(const o of L){
+        nouveauIM.set(o,{im,base:k});
+        mr.multiplyMatrices(versMonde,o.matrixWorld);
+        for(let i=0;i<o.count;i++){o.getMatrixAt(i,mi);mi.premultiply(mr);im.setMatrixAt(k++,mi);}
+        o.parent&&o.parent.remove(o);retires.add(o);
+      }
+      im.instanceMatrix.needsUpdate=true;
+      worldGroup.add(im);
+      if(L.some(o=>arbres.has(o)))arbres.add(im);
+      restants.push(im);                            // candidat a la cuisson (1 bis)
+    }
+    // vent : chaque branche pointe vers le nouvel InstancedMesh, au nouvel indice
+    for(const t of treeSway){
+      const nv=nouveauIM.get(t.mesh);
+      if(nv){t.mesh=nv.im;t.idx+=nv.base;}
+    }
+    treeMeshes=[...new Set(treeMeshes.map(m=>nouveauIM.has(m)?nouveauIM.get(m).im:m))];
+
+    /* 1 bis) InstancedMesh restants qui partagent un materiau mais pas la
+       geometrie (immeubles : une geometrie par modele, 1 a 9 exemplaires
+       chacun). Ils ne peuvent pas devenir un seul InstancedMesh : leurs
+       exemplaires sont « cuits » dans les cellules de l'etape 2. Seulement
+       s'ils sont au moins trois : sinon le decoupage en cellules couterait
+       plus d'appels qu'il n'en economise.
+       Arbres : cuits seulement si le vent est coupe (Bas / Moyen, le reglage
+       par defaut sur telephone). En Eleve, ils gardent leurs instances pour
+       se balancer. Passer en Eleve en pleine route laisse les arbres cuits
+       immobiles jusqu'a la route suivante. */
+    const parMat=new Map(),cuits=[];
+    for(const o of restants){
+      if(o.count<1||(arbres.has(o)&&Qualite.p.balance))continue;
+      const view=vueObj(o);
+      const cle=o.material.uuid+'|'+sigGeo(o.geometry)+'|'+view+'|'+o.renderOrder;
+      let L=parMat.get(cle);if(!L)parMat.set(cle,L=[]);L.push(o);
+    }
+    for(const L of parMat.values())if(L.length>=3)cuits.push(...L);
+
+    /* 2) MAILLAGES SIMPLES : regroupes par materiau et par cellule de 250 m. */
+    const groupes=new Map(),sp=new THREE.Sphere(),C=this.CELLULE;
+    const ranger=(o,m,exemplaire)=>{               // m : matrice dans le repere du monde
+      const g=o.geometry;
+      if(!g.boundingSphere)g.computeBoundingSphere();
+      sp.copy(g.boundingSphere).applyMatrix4(m);
+      if(!exemplaire&&sp.radius>60)return;          // route, grands rubans : deja un seul appel
+      const view=vueObj(o);
+      const cle=o.material.uuid+'|'+sigGeo(g)+'|'+view+'|'+o.renderOrder+'|'+
+        Math.floor(sp.center.x/C)+','+Math.floor(sp.center.z/C);
+      let G=groupes.get(cle);
+      if(!G){G={mat:o.material,view,ordre:o.renderOrder,ombre:false,recoit:false,items:[]};groupes.set(cle,G);}
+      G.items.push({o,g,m:m.clone(),exemplaire});
+      G.ombre=G.ombre||o.castShadow;G.recoit=G.recoit||o.receiveShadow;
+    };
+    for(const o of candidats){
+      if(o.isInstancedMesh)continue;
+      ranger(o,mi.multiplyMatrices(versMonde,o.matrixWorld),false);
+    }
+    for(const o of cuits){
+      mr.multiplyMatrices(versMonde,o.matrixWorld);
+      for(let i=0;i<o.count;i++){o.getMatrixAt(i,mi);mi.premultiply(mr);ranger(o,mi,true);}
+      o.parent&&o.parent.remove(o);retires.add(o);
+    }
+    for(const G of groupes.values()){
+      avant+=G.items.length;apres++;
+      if(G.items.length<2){
+        // exemplaire cuit seul dans sa cellule : son InstancedMesh est retire,
+        // il redevient un maillage simple a sa place
+        const it=G.items[0];
+        if(it.exemplaire){
+          const m=new THREE.Mesh(it.g,G.mat);
+          m.matrixAutoUpdate=false;m.matrix.copy(it.m);
+          it.m.decompose(m.position,m.quaternion,m.scale);
+          m.castShadow=G.ombre;m.receiveShadow=G.recoit;m.renderOrder=G.ordre;
+          worldGroup.add(m);
+        }
+        continue;
+      }
+      const geo=this.geometrie(G.items);
+      const m=new THREE.Mesh(geo,G.mat);
+      m.castShadow=G.ombre;m.receiveShadow=G.recoit;m.renderOrder=G.ordre;
+      geo.computeBoundingSphere();
+      const bs=geo.boundingSphere;
+      m.userData.fusion=true;
+      worldGroup.add(m);
+      this.cellules.push({o:m,dx:bs.center.x,dz:bs.center.z,r:bs.radius,view:G.view});
+      for(const it of G.items){if(!it.exemplaire){it.o.parent&&it.o.parent.remove(it.o);retires.add(it.o);}}
+    }
+    // listes du jeu : plus de reference aux objets retires
+    lodChunks=lodChunks.filter(c=>!retires.has(c));
+    treeMeshes=treeMeshes.filter(m=>!retires.has(m));
+    treeSway=treeSway.filter(t=>!retires.has(t.mesh));
+    // geometries qui ne servent plus a personne : liberees
+    const utilisees=new Set();
+    worldGroup.traverse(o=>{if(o.geometry)utilisees.add(o.geometry);});
+    for(const o of retires){
+      const g=o.geometry;
+      if(g&&!g.userData.keep&&!utilisees.has(g)){g.dispose();utilisees.add(g);}
+    }
+    this.stats={avant,apres,ms:Math.round(performance.now()-t0)};
+  },
+  /* Assemble les geometries (positions et normales passees dans le repere
+     du monde ; uv, couleurs... recopiees telles quelles). */
+  geometrie(items){
+    const g0=items[0].g,noms=Object.keys(g0.attributes);
+    let nv=0,ni=0;
+    for(const it of items){const c=it.g.attributes.position.count;nv+=c;ni+=it.g.index?it.g.index.count:c;}
+    const out=new THREE.BufferGeometry();
+    const tampons={};
+    for(const n of noms)tampons[n]=new Float32Array(nv*g0.attributes[n].itemSize);
+    const idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
+    const v=new THREE.Vector3(),nm=new THREE.Matrix3();
+    let ov=0,oi=0;
+    for(const it of items){
+      const g=it.g,cnt=g.attributes.position.count;
+      nm.getNormalMatrix(it.m);
+      for(const n of noms){
+        const a=g.attributes[n],k=a.itemSize,t=tampons[n];
+        for(let i=0;i<cnt;i++){
+          const j=(ov+i)*k;
+          if(n==='position'){v.set(a.getX(i),a.getY(i),a.getZ(i)).applyMatrix4(it.m);t[j]=v.x;t[j+1]=v.y;t[j+2]=v.z;}
+          else if(n==='normal'){v.set(a.getX(i),a.getY(i),a.getZ(i)).applyMatrix3(nm).normalize();t[j]=v.x;t[j+1]=v.y;t[j+2]=v.z;}
+          else{t[j]=a.getX(i);if(k>1)t[j+1]=a.getY(i);if(k>2)t[j+2]=a.getZ(i);if(k>3)t[j+3]=a.getW(i);}
+        }
+      }
+      if(g.index){const ix=g.index;for(let i=0;i<ix.count;i++)idx[oi+i]=ix.getX(i)+ov;oi+=ix.count;}
+      else{for(let i=0;i<cnt;i++)idx[oi+i]=ov+i;oi+=cnt;}
+      ov+=cnt;
+    }
+    for(const n of noms)out.setAttribute(n,new THREE.BufferAttribute(tampons[n],g0.attributes[n].itemSize));
+    out.setIndex(new THREE.BufferAttribute(idx,1));
+    return out;
   },
 };
 
@@ -6153,7 +6421,7 @@ function dbgRepartition(){
   });
   return Object.entries(grp).sort((a,b)=>b[1].calls-a[1].calls);
 }
-if(DEBUG)window.DW_DEBUG={stats:()=>Dbg.stats,camera:()=>camera,rapport:()=>Dbg.rapport(),repartition:dbgRepartition,
+if(DEBUG)window.DW_DEBUG={stats:()=>Dbg.stats,camera:()=>camera,fusion:()=>Fusion.stats,rapport:()=>Dbg.rapport(),repartition:dbgRepartition,
   startRoute:n=>startRoute(n),G:()=>G,renderer:()=>renderer,scene:()=>scene};
 
 /* ============================== MAIN LOOP =============================== */
@@ -6173,7 +6441,7 @@ function frameCoeur(tms){
 
   // Paused: freeze the whole simulation (car, AI, timer, clouds, birds) but keep
   // rendering the static frame so the pause menu sits over a still world.
-  if(G.paused){ FX.speed=0;FX.punch=0;FX.render(scene,camera,dt); return; }
+  if(G.paused){ FX.speed=0;FX.punch=0;Lointain.cadrer(camera);FX.render(scene,camera,dt); return; }
 
   const sdt=dt; // player controls the pace — no automatic time-dilation
 
@@ -6421,6 +6689,7 @@ function frameCoeur(tms){
   // pilotage des effets ecran : vitesse -> etirement radial + franges, impact -> punch
   FX.speed=(G.state==='drive')?clamp(G.speed/CRUISE,0,2.2):0;
   FX.punch=Math.max(0,FX.punch-dt*2.2);
+  Lointain.cadrer(camera);
   FX.render(scene,camera,dt);
   AutoQualite.tick();
 }
