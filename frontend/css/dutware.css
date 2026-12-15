@@ -1617,3 +1617,21 @@ html.tactile *,html.tactile *::before,html.tactile *::after{
 html.tactile{--glass-dark:rgba(22,17,10,.64)}
 html.tactile #menu.show .logo,html.tactile #menu.show .bigbtn{animation:none!important}
 html.tactile #floattimer.show.low{animation:ftfloat 3.4s ease-in-out infinite}
+
+/* ============ correction (#lesson) : bouton Passer lisible, carte compacte ============
+   Le bouton « Passer » etait clair sur fond clair (texte creme sur la carte
+   papier) : quasi invisible. Il passe a l'encre de la charte.
+   Sur telephone, la carte prenait un tiers de l'ecran : image, texte et
+   bouton etaient trois colonnes, le texte se retrouvait dans une colonne
+   etroite et s'allongeait sur sept lignes. Elle devient une bande pleine
+   largeur : petite image, texte en 14 px, bouton compact a droite. */
+#lessonskip{color:var(--ink);background:rgba(34,48,58,.06);border-color:rgba(34,48,58,.30)}
+#lessonskip:hover{background:rgba(34,48,58,.12);border-color:rgba(34,48,58,.5)}
+@media (max-width:620px){
+  :root.tactile #lesson{width:calc(100vw - 24px - var(--safe-l) - var(--safe-r));max-width:none;
+    gap:10px;padding:10px 10px 12px 12px;align-items:center;box-sizing:border-box}
+  :root.tactile #lesson img{width:44px;height:44px}
+  :root.tactile #lesson .txt{font-size:14px;line-height:1.35;flex:1;min-width:0}
+  :root.tactile #lessonskip{margin:0;flex:none;min-height:44px;padding:0 12px;
+    font-size:11px;letter-spacing:.08em}
+}

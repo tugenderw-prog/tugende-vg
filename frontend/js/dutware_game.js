@@ -799,21 +799,27 @@ const ROUTE1_QUESTIONS = [
   opts:[{en:'50 km/h',fr:'50 km/h',rw:'50 km/h'},{en:'80 km/h',fr:'80 km/h',rw:'80 km/h'}],correct:0,
   lesson:{en:'Round sign, red border, number inside — that is a maximum speed. In town, that is usually 50.',
           fr:'Panneau rond, bordure rouge, chiffre au centre — c’est une vitesse maximale. En ville, c’est généralement 50.',
-          rw:'Icyapa cy’uruziga rufite umupaka utukura n’umubare imbere — ni umuvuduko ntarengwa. Mu mujyi akenshi ni 50.'}},
+          rw:'Icyapa cy’uruziga rufite umupaka utukura n’umubare imbere — ni umuvuduko ntarengwa. Mu mujyi akenshi ni 50.'},
+  // version courte, affichee sur telephone (le kinyarwanda est deja court)
+  lessonCourt:{en:'Round sign, red border, number = speed limit. In town: usually 50.',fr:'Rond, bordure rouge, chiffre = vitesse maximale. En ville : souvent 50.'}},
  {lanes:2,cat:'safety',sign:'zebra',stage:'zebra',
   q:{en:'Children are waiting to cross. You should—',fr:'Des enfants attendent pour traverser. Vous devez—',rw:'Abana bategereje kwambuka. Ugomba—'},
   opts:[{en:'Slow and prepare to stop',fr:'Ralentir et se préparer à s’arrêter',rw:'Kugabanya umuvuduko witegure guhagarara'},
         {en:'Maintain speed, they will wait',fr:'Garder sa vitesse, ils attendront',rw:'Gukomeza umuvuduko, bazategereza'}],correct:0,
   lesson:{en:'Pedestrians at a marked crossing always have priority once they are waiting to cross.',
           fr:'Les piétons à un passage marqué ont toujours la priorité dès qu’ils attendent pour traverser.',
-          rw:'Abanyamaguru bategereje ku kambukiro bafite uburenganzira bwo kwambuka mbere.'}},
+          rw:'Abanyamaguru bategereje ku kambukiro bafite uburenganzira bwo kwambuka mbere.'},
+  // version courte, affichee sur telephone (le kinyarwanda est deja court)
+  lessonCourt:{en:'Pedestrians waiting at a crossing have priority.',fr:'Piétons qui attendent au passage : ils ont la priorité.'}},
  {lanes:2,cat:'signs',sign:'noentry',stage:'sidestreet',
   q:{en:'This sign means—',fr:'Ce panneau signifie—',rw:'Iki cyapa kivuga—'},
   opts:[{en:'No entry this way',fr:'Sens interdit',rw:'Kwinjira birabujijwe'},
         {en:'One-way, this direction only',fr:'Sens unique, dans ce sens',rw:'Inzira y’icyerekezo kimwe'}],correct:0,
   lesson:{en:'A solid red circle with a white bar is “no entry” — nobody may enter from this side.',
           fr:'Un cercle rouge plein avec une barre blanche signifie « sens interdit » — personne ne peut entrer par ce côté.',
-          rw:'Uruziga rutukura rufite akarongo kera hagati bivuga ko kwinjira bibujijwe kuri uru ruhande.'}},
+          rw:'Uruziga rutukura rufite akarongo kera hagati bivuga ko kwinjira bibujijwe kuri uru ruhande.'},
+  // version courte, affichee sur telephone (le kinyarwanda est deja court)
+  lessonCourt:{en:'Red circle, white bar = no entry.',fr:'Cercle rouge, barre blanche = sens interdit.'}},
  {lanes:3,cat:'priority',sign:'sideroad',stage:'sideroad',
   q:{en:'A car is joining from the side road. Who has priority?',fr:'Une voiture arrive de la route secondaire. Qui a la priorité ?',rw:'Imodoka iri kuva mu muhanda muto. Ni nde ubanza?'},
   opts:[{en:'I do, I’m on the main road',fr:'Moi, je suis sur la route principale',rw:'Ni njye, ndi mu muhanda munini'},
@@ -821,7 +827,9 @@ const ROUTE1_QUESTIONS = [
         {en:'We each take turns',fr:'Chacun son tour',rw:'Dusimburana'}],correct:0,
   lesson:{en:'On an unmarked junction where one road is clearly the through road, the main road keeps priority.',
           fr:'À une intersection non signalée où une route est clairement principale, la route principale garde la priorité.',
-          rw:'Aho umuhanda munini uhurira n’umuto nta byapa, uwo mu muhanda munini ni we ubanza.'}},
+          rw:'Aho umuhanda munini uhurira n’umuto nta byapa, uwo mu muhanda munini ni we ubanza.'},
+  // version courte, affichee sur telephone (le kinyarwanda est deja court)
+  lessonCourt:{en:'No signs, but a clear main road: the main road goes first.',fr:'Sans panneau, mais route clairement principale : elle passe d’abord.'}},
  {lanes:3,cat:'safety',sign:null,stage:'motomerge',
   q:{en:'The moto is signaling to merge. You should—',fr:'La moto signale qu’elle veut s’insérer. Vous devez—',rw:'Moto irerekana ko ishaka kwinjira. Ugomba—'},
   opts:[{en:'Ease off and let it in',fr:'Ralentir et la laisser passer',rw:'Kugabanya umuvuduko uyihe inzira'},
@@ -829,7 +837,9 @@ const ROUTE1_QUESTIONS = [
         {en:'Flash to warn it off',fr:'Faire des appels de phares pour la dissuader',rw:'Kuyimurikira ngo itinye'}],correct:0,
   lesson:{en:'A signaling vehicle is telling you its intention — the correct response is to allow the merge, not contest it.',
           fr:'Un véhicule qui clignote annonce son intention — la bonne réponse est de le laisser s’insérer, pas de le bloquer.',
-          rw:'Ikinyabiziga cyerekana icyerekezo — igisubizo cyiza ni ukukiha inzira.'}},
+          rw:'Ikinyabiziga cyerekana icyerekezo — igisubizo cyiza ni ukukiha inzira.'},
+  // version courte, affichee sur telephone (le kinyarwanda est deja court)
+  lessonCourt:{en:'A vehicle signalling to merge: let it in.',fr:'Un véhicule clignote pour s’insérer : laisse-le passer.'}},
  {lanes:3,cat:'signs',sign:'roundabout',stage:'roundabout',
   q:{en:'This sign warns you that—',fr:'Ce panneau vous avertit que—',rw:'Iki cyapa kikuburira ko—'},
   opts:[{en:'A roundabout is ahead',fr:'Un rond-point est proche',rw:'Hari isangano ry’uruziga imbere'},
@@ -837,7 +847,9 @@ const ROUTE1_QUESTIONS = [
         {en:'A hospital is ahead',fr:'Un hôpital est proche',rw:'Hari ibitaro imbere'}],correct:0,
   lesson:{en:'The three-arrow circular symbol is the standard roundabout warning sign — it appears before the junction.',
           fr:'Le symbole circulaire à trois flèches est le panneau standard annonçant un rond-point — il apparaît avant le carrefour.',
-          rw:'Ikimenyetso cy’uruziga rufite utwambi dutatu cyerekana isangano ry’uruziga riri imbere.'}},
+          rw:'Ikimenyetso cy’uruziga rufite utwambi dutatu cyerekana isangano ry’uruziga riri imbere.'},
+  // version courte, affichee sur telephone (le kinyarwanda est deja court)
+  lessonCourt:{en:'Circle of three arrows = roundabout ahead.',fr:'Cercle à trois flèches = rond-point à venir.'}},
  {lanes:3,cat:'speed',sign:'speed30',stage:'school',
   q:{en:'Near this school zone, the speed limit—',fr:'Près de cette zone scolaire, la limite de vitesse—',rw:'Hafi y’ishuri, umuvuduko ntarengwa—'},
   opts:[{en:'Is lower than the general urban limit',fr:'Est plus basse que la limite urbaine générale',rw:'Uragabanuka ugereranyije n’uwo mu mujyi'},
@@ -845,7 +857,9 @@ const ROUTE1_QUESTIONS = [
         {en:'No longer applies near schools',fr:'Ne s’applique plus près des écoles',rw:'Ntukurikizwa hafi y’amashuri'}],correct:0,
   lesson:{en:'School zones carry a reduced limit precisely because of the pedestrian risk you just saw at the crossing.',
           fr:'Les zones scolaires ont une limite réduite, précisément à cause du risque piéton que tu viens de voir.',
-          rw:'Hafi y’amashuri umuvuduko uragabanywa kubera abana bambuka umuhanda.'}},
+          rw:'Hafi y’amashuri umuvuduko uragabanywa kubera abana bambuka umuhanda.'},
+  // version courte, affichee sur telephone (le kinyarwanda est deja court)
+  lessonCourt:{en:'School zone: lower limit, children cross here.',fr:'Zone scolaire : vitesse réduite, des enfants traversent.'}},
  {lanes:4,cat:'safety',sign:null,stage:'cyclist',
   q:{en:'There is a solid line and a slow cyclist ahead. You should—',fr:'Ligne continue et cycliste lent devant. Vous devez—',rw:'Hari umurongo udacagaguye n’umunyagare imbere. Ugomba—'},
   opts:[{en:'Wait for a broken line before overtaking',fr:'Attendre une ligne discontinue pour dépasser',rw:'Gutegereza umurongo ucagaguye mbere yo kunyura'},
@@ -854,7 +868,9 @@ const ROUTE1_QUESTIONS = [
         {en:'Flash and expect the cyclist to move over',fr:'Faire un appel de phares pour qu’il s’écarte',rw:'Kumumurikira ngo yikure mu nzira'}],correct:0,
   lesson:{en:'A solid line means overtaking is not permitted here, no matter how slow the vehicle ahead — patience is the rule.',
           fr:'Une ligne continue interdit le dépassement, quelle que soit la lenteur du véhicule devant — la patience est la règle.',
-          rw:'Umurongo udacagaguye uvuga ko kunyura bibujijwe, n’iyo uwuri imbere yagenda buhoro.'}},
+          rw:'Umurongo udacagaguye uvuga ko kunyura bibujijwe, n’iyo uwuri imbere yagenda buhoro.'},
+  // version courte, affichee sur telephone (le kinyarwanda est deja court)
+  lessonCourt:{en:'Solid line: no overtaking, even behind a slow vehicle.',fr:'Ligne continue : pas de dépassement, même derrière un véhicule lent.'}},
  {lanes:4,cat:'priority',sign:'stop',stage:'stopjunction',
   q:{en:'You reach the stop sign. The correct action is to—',fr:'Vous arrivez au panneau stop. L’action correcte est de—',rw:'Ugeze ku cyapa cya STOP. Igikorwa cyiza ni—'},
   opts:[{en:'Stop completely, then proceed when clear',fr:'S’arrêter complètement, puis repartir quand c’est libre',rw:'Guhagarara burundu, ukomeze nta nkomyi'},
@@ -863,7 +879,9 @@ const ROUTE1_QUESTIONS = [
         {en:'Stop only if another vehicle is visible',fr:'S’arrêter seulement si un véhicule est visible',rw:'Guhagarara gusa iyo hari indi modoka'}],correct:0,
   lesson:{en:'A stop sign always requires a full stop — “if clear” or “if visible” both skip the mandatory stop itself.',
           fr:'Un panneau stop exige toujours l’arrêt complet — « si c’est libre » ou « si visible » sautent l’arrêt obligatoire.',
-          rw:'Icyapa cya STOP gisaba guhagarara burundu buri gihe — ntabwo ari “niba ari ubusa” gusa.'}},
+          rw:'Icyapa cya STOP gisaba guhagarara burundu buri gihe — ntabwo ari “niba ari ubusa” gusa.'},
+  // version courte, affichee sur telephone (le kinyarwanda est deja court)
+  lessonCourt:{en:'Stop sign: always a full stop, even if the road is clear.',fr:'Stop : arrêt complet obligatoire, même si la voie est libre.'}},
  {lanes:4,cat:'priority',sign:null,stage:'rightjunction',
   q:{en:'Who goes first?',fr:'Qui passe en premier ?',rw:'Ni nde ubanza?'},
   opts:[{en:'I yield to the moto',fr:'Je cède le passage à la moto',rw:'Ndeka moto ibanze'},
@@ -872,7 +890,9 @@ const ROUTE1_QUESTIONS = [
         {en:'I wave the moto through, though not required',fr:'Je fais signe à la moto, même si ce n’est pas requis',rw:'Mpa moto ikimenyetso n’ubwo bitari itegeko'}],correct:0,
   lesson:{en:'At an unmarked junction, traffic arriving from the right generally has priority — one of the most missed exam rules.',
           fr:'À une intersection non signalée, le véhicule venant de la droite a en général la priorité — une des règles les plus ratées à l’examen.',
-          rw:'Ku isangano ritagira ibyapa, ikinyabiziga kiva iburyo ni cyo gifite uburenganzira bwo kubanza.'}},
+          rw:'Ku isangano ritagira ibyapa, ikinyabiziga kiva iburyo ni cyo gifite uburenganzira bwo kubanza.'},
+  // version courte, affichee sur telephone (le kinyarwanda est deja court)
+  lessonCourt:{en:'No signs at a junction: traffic from the right usually goes first.',fr:'Intersection sans panneau : priorité à droite, en général.'}},
 ];
 
 /* ================== GENERATED ROUTES (questions DB) ===================== */
@@ -5710,7 +5730,11 @@ function showLesson(q){
   const lsrc=questionImageSrc(q);
   if(lsrc){img.src=lsrc;img.style.display='block';}
   else img.style.display='none';
-  const txt=q.lesson?q.lesson[LANG]||q.lesson.en:(T('correctIs')+' '+q.opts[q.correct][LANG]);
+  // Sur telephone, la correction occupait le tiers de l'ecran : on y montre
+  // la version courte quand elle existe (anglais / francais ; le kinyarwanda
+  // est deja court). Sur ordinateur, le texte complet reste.
+  const court=MOBILE&&q.lessonCourt&&q.lessonCourt[LANG];
+  const txt=court||(q.lesson?q.lesson[LANG]||q.lesson.en:(T('correctIs')+' '+q.opts[q.correct][LANG]));
   $('lessontxt').textContent=txt;
   /* Duree proportionnelle a la longueur du texte. Elle valait 3 secondes pour
        toutes les corrections, de « Feu rouge : arret absolu » a des
