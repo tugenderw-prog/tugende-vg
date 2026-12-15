@@ -66,8 +66,16 @@ jeu. Nous ne vendons, ne louons et ne partageons rien.
 ### E-mails
 
 Nous n'envoyons que les e-mails nécessaires au compte : confirmation de
-l'adresse et réinitialisation du mot de passe. Aucune lettre d'information,
-aucune publicité.
+l'adresse, bienvenue (une seule fois), réinitialisation et alerte de
+changement du mot de passe. Ils partent par **Resend** (prestataire d'envoi),
+sans pixel de suivi ni lien traqué. Aucune lettre d'information, aucune
+publicité.
+
+### Vérification anti-robot
+
+À l'ouverture du formulaire d'inscription ou de connexion d'un compte en
+ligne, **Cloudflare Turnstile** vérifie que vous n'êtes pas un robot. Il
+n'est jamais chargé pour un invité.
 
 ---
 

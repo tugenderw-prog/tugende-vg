@@ -14,6 +14,10 @@ compte sur un forfait data.
 import base64
 import hashlib
 import pathlib
+
+sys_path_tools = pathlib.Path(__file__).resolve().parent
+import sys as _sys; _sys.path.insert(0, str(sys_path_tools))
+import public_config  # noqa: E402  (valeurs publiques : config/public.json)
 import re
 import sys
 
@@ -73,7 +77,7 @@ def main():
     for token, path in PARTS.items():
         if token not in out:
             sys.exit(f"le gabarit shell.html ne contient pas {token}")
-        out = out.replace(token, path.read_text(encoding="utf-8"))
+        out = out.replace(token, public_config.injecter(path.read_text(encoding="utf-8")))
 
     # --- musique sortie de la page ---
     src = (FE / "generated/music_b64.js").read_text(encoding="utf-8")
@@ -313,7 +317,7 @@ self.addEventListener('fetch',e=>{{
     for nom in ("_headers", "_redirects"):
         src_conf = conf / nom
         if src_conf.exists():
-            (OUT / nom).write_text(src_conf.read_text(encoding="utf-8"), encoding="utf-8")
+            (OUT / nom).write_text(public_config.injecter(src_conf.read_text(encoding="utf-8")), encoding="utf-8")
             copies.append(nom)
         else:
             print(f"   note : {src_conf.relative_to(ROOT)} absent — non copie")

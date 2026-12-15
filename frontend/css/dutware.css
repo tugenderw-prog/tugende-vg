@@ -1508,3 +1508,8 @@ input[type=range]{touch-action:manipulation}
   .console .studybtn small{display:none}
   .console .studybtn{min-height:46px}
 }
+
+/* Verification anti-robot (Turnstile) dans le formulaire de compte :
+   invisible le plus souvent, une case a cocher si Cloudflare a un doute. */
+.acaptcha{display:flex;justify-content:center;min-height:0;margin:4px 0 2px}
+.acaptcha[hidden]{display:none}

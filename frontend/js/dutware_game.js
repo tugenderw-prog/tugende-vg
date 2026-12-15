@@ -94,9 +94,9 @@ const I18N = {
     rw:'DUTWARE ni umukino wo kwitoza. Ntiwakozwe na Polisi y’u Rwanda cyangwa urundi rwego rwa Leta, kandi nta rwego rwawemeje. Gutsinda hano ntibivuga ko uzatsinda ikizamini nyacyo: ibibazo bikomoka ku gitabo cyemewe, ariko byanditswe n’abantu, kandi ikinyarwanda ntikirasuzumwa n’umunyarwanda w’umwimerere. Iyo umukino n’igitabo cyemewe bidahuje, igitabo ni cyo gukurikiza. Ku muhanda, amategeko y’umuhanda ni yo akurikizwa.'},
   lgPrivH:{en:'Your data',fr:'Vos données',rw:'Amakuru yawe'},
   /* Phase 4 : comptes en ligne. Un invite n'envoie toujours rien. */
-  lgPrivP:{en:'As a guest, the game sends nothing: your progress and settings stay in this browser. If you create an online account, we store your username, e-mail address and progress (level, XP, games, scores) with our host Supabase, on servers in the European Union (Ireland), only to keep your account and sync it between your devices. Your password is never seen or stored by the game. No cookie, no tracker, no advertising, nothing sold or shared. You can delete your account at any time from the Account panel: it is then erased from the server.',
-    fr:'En invité, le jeu n’envoie rien : votre progression et vos réglages restent dans ce navigateur. Si vous créez un compte en ligne, nous conservons votre pseudo, votre adresse e-mail et votre progression (niveau, XP, parties, scores) chez notre hébergeur Supabase, sur des serveurs situés dans l’Union européenne (Irlande), uniquement pour garder votre compte et le synchroniser entre vos appareils. Votre mot de passe n’est jamais vu ni stocké par le jeu. Aucun cookie, aucun traceur, aucune publicité, rien n’est vendu ni partagé. Vous pouvez supprimer votre compte à tout moment depuis le panneau Compte : il est alors effacé du serveur.',
-    rw:'Iyo ukina nk’umushyitsi, umukino ntacyo wohereza: iterambere ryawe n’igenamiterere bisigara muri iyi mushakisha. Nufungura konti kuri interineti, tubika izina ryawe, aderesi imeyili n’iterambere ryawe (urwego, XP, imikino, amanota) kuri Supabase, kuri seriveri ziri mu Burayi (Irilande), kugira ngo konti yawe ibikwe kandi ihuzwe ku bikoresho byawe byose. Ijambobanga ryawe ntiribonwa kandi ntiribikwa n’umukino. Nta cookie, nta gikurikirana, nta kwamamaza, nta kugurisha cyangwa gusangiza abandi. Ushobora gusiba konti yawe igihe cyose mu gice cya Konti: ihita isibwa kuri seriveri.'},
+  lgPrivP:{en:'As a guest, the game sends nothing: your progress and settings stay in this browser. If you create an online account, we store your username, e-mail address and progress (level, XP, games, scores) with our host Supabase, on servers in the European Union (Ireland), only to keep your account and sync it between your devices. Your password is never seen or stored by the game. When you open the sign-up or sign-in form, Cloudflare Turnstile checks that you are not a robot. No cookie, no tracker, no advertising, nothing sold or shared. You can delete your account at any time from the Account panel: it is then erased from the server.',
+    fr:'En invité, le jeu n’envoie rien : votre progression et vos réglages restent dans ce navigateur. Si vous créez un compte en ligne, nous conservons votre pseudo, votre adresse e-mail et votre progression (niveau, XP, parties, scores) chez notre hébergeur Supabase, sur des serveurs situés dans l’Union européenne (Irlande), uniquement pour garder votre compte et le synchroniser entre vos appareils. Votre mot de passe n’est jamais vu ni stocké par le jeu. À l’ouverture du formulaire d’inscription ou de connexion, Cloudflare Turnstile vérifie que vous n’êtes pas un robot. Aucun cookie, aucun traceur, aucune publicité, rien n’est vendu ni partagé. Vous pouvez supprimer votre compte à tout moment depuis le panneau Compte : il est alors effacé du serveur.',
+    rw:'Iyo ukina nk’umushyitsi, umukino ntacyo wohereza: iterambere ryawe n’igenamiterere bisigara muri iyi mushakisha. Nufungura konti kuri interineti, tubika izina ryawe, aderesi imeyili n’iterambere ryawe (urwego, XP, imikino, amanota) kuri Supabase, kuri seriveri ziri mu Burayi (Irilande), kugira ngo konti yawe ibikwe kandi ihuzwe ku bikoresho byawe byose. Ijambobanga ryawe ntiribonwa kandi ntiribikwa n’umukino. Iyo ufunguye ifishi yo kwiyandikisha cyangwa kwinjira, Cloudflare Turnstile igenzura ko utari robo. Nta cookie, nta gikurikirana, nta kwamamaza, nta kugurisha cyangwa gusangiza abandi. Ushobora gusiba konti yawe igihe cyose mu gice cya Konti: ihita isibwa kuri seriveri.'},
   lgCredH:{en:'Credits',fr:'Crédits',rw:'Ibyakoreshejwe'},
   lgCredP:{en:'3D engine: three.js, © 2010-2021 three.js authors, MIT licence. 3D models: Kenney (kenney.nl), CC0 1.0 — Nature, City Commercial, City Suburban and Car kits. Fonts come from your device. Question content is derived from the official Rwandan highway code book.',
     fr:'Moteur 3D : three.js, © 2010-2021 three.js authors, licence MIT. Modèles 3D : Kenney (kenney.nl), CC0 1.0 — kits Nature, City Commercial, City Suburban et Car. Les polices viennent de votre appareil. Le contenu des questions est dérivé du livre officiel du code de la route rwandais.',
@@ -419,6 +419,20 @@ const I18N = {
   accNotOpen:{en:'Online accounts are not open to everyone yet. You can keep playing as a guest.',
     fr:'Les comptes en ligne ne sont pas encore ouverts à tous. Tu peux continuer en invité.',
     rw:'Konti zo kuri interineti ntiziraboneka kuri bose. Ushobora gukomeza nk’umushyitsi.'},
+  accVerSignup:{en:'Confirm your e-mail',fr:'Confirme ton e-mail',rw:'Emeza imeyili yawe'},
+  accVerRecovery:{en:'Reset your password',fr:'Réinitialise ton mot de passe',rw:'Hindura ijambobanga ryawe'},
+  accVerInvite:{en:'Accept the invitation',fr:'Accepte l’invitation',rw:'Emera ubutumire'},
+  accVerEmail:{en:'Confirm your new e-mail',fr:'Confirme ta nouvelle adresse',rw:'Emeza imeyili nshya'},
+  accVerMagic:{en:'Sign in',fr:'Connexion',rw:'Injira'},
+  accVerSub:{en:'Tap Continue to finish.',fr:'Touche Continuer pour terminer.',rw:'Kanda Komeza urangize.'},
+  accContinue:{en:'Continue',fr:'Continuer',rw:'Komeza'},
+  accMailChanged:{en:'E-mail address changed.',fr:'Adresse e-mail modifiée.',rw:'Aderesi imeyili yahinduwe.'},
+  accMailHalf:{en:'Confirmed. Now open the link sent to your other address.',
+    fr:'Confirmé. Ouvre maintenant le lien envoyé à ton autre adresse.',
+    rw:'Byemejwe. Ubu fungura ihuza ryoherejwe kuri aderesi yawe indi.'},
+  accCaptcha:{en:'The anti-robot check is not finished. Wait a moment and try again.',
+    fr:'La vérification anti-robot n’est pas terminée. Attends un instant et réessaie.',
+    rw:'Isuzuma ry’uko utari robo ntirirarangira. Tegereza gato wongere ugerageze.'},
   accOnline:{en:'online account',fr:'compte en ligne',rw:'konti yo kuri interineti'},
 };
 let LANG = localStorage.getItem('tugende_lang') || null;
@@ -6771,12 +6785,46 @@ function openAuth(mode,cible){
   $('auth_cancel').hidden=false;
   $('auth_swap').textContent=T(inscription?'accHaveOne':'accNoneYet');
   $('auth_swap').hidden=!!authTarget||reinit;
+  // anti-robot : inscription, et connexion d'un compte en ligne (pas d'un profil local)
+  if(CLOUD&&(inscription||(mode==='login'&&(!authTarget||authTarget.cloud))))Captcha.montrer();
+  else Captcha.cacher();
   $('auth_forgot').hidden=!(mode==='login'&&(authTarget
     ?(authTarget.password_hash||(CLOUD&&authTarget.cloud))
     :CLOUD));
   $('authbox').classList.add('show');
   setTimeout(()=>{const f=inscription?$('auth_name'):(authTarget||reinit?$('auth_pw'):$('auth_login'));
     f&&f.focus();},260);
+}
+/* Lien e-mail a code : on demande un geste avant de le consommer. */
+let pendingLink=null;
+function showVerify(lien){
+  pendingLink=lien;
+  authMode='verify';authTarget=null;
+  clearAuthErrors();
+  $('auth_form').querySelectorAll('.field').forEach(f=>{f.hidden=true;});
+  Captcha.cacher();
+  $('auth_title').textContent=T({signup:'accVerSignup',recovery:'accVerRecovery',invite:'accVerInvite',
+    email_change:'accVerEmail',magiclink:'accVerMagic'}[lien.type]||'accVerSignup');
+  $('auth_sub').textContent=T('accVerSub');
+  $('auth_go').disabled=false;$('auth_go').textContent=T('accContinue');
+  $('auth_cancel').hidden=false;$('auth_swap').hidden=true;$('auth_forgot').hidden=true;
+  $('authbox').classList.add('show');
+  setTimeout(()=>$('auth_go').focus(),260);
+}
+function submitVerify(){
+  const lien=pendingLink;if(!lien)return closeAuth();
+  const b=$('auth_go');b.disabled=true;b.innerHTML='<span class="spin" aria-hidden="true"></span>';
+  DutwareCloud.verifierCode(lien).then(res=>{
+    pendingLink=null;b.disabled=false;closeAuth();
+    if(res.partiel){toast(T('accMailHalf'));return;}
+    cloudSignedIn(res.user);
+    if(lien.type==='recovery'||lien.type==='invite')setTimeout(()=>openAuth('reset'),400);
+    else if(lien.type==='email_change')setTimeout(()=>toast(T('accMailChanged')),1200);
+    else if(lien.type==='signup')setTimeout(()=>toast(T('accConfirmed')),1200);
+  }).catch(e=>{
+    pendingLink=null;b.disabled=false;closeAuth();
+    toast(cloudMsg(e.code==='offline'?'offline':'link_expired'));
+  });
 }
 function showAuthSent(msg){
   authMode='sent';
@@ -6800,7 +6848,7 @@ function busySubmit(on){
   const b=$('auth_go');if(!b)return;
   b.disabled=on;
   b.innerHTML=on?'<span class="spin" aria-hidden="true"></span>'
-                :esc(T(authMode==='reset'?'accResetGo':authMode==='signup'?'accSignupGo':'accLoginGo'));
+                :esc(T(authMode==='reset'?'accResetGo':authMode==='signup'?'accSignupGo':authMode==='verify'?'accContinue':'accLoginGo'));
 }
 const RE_MAIL=/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 /* Regle de robustesse : 8 caracteres, au moins une lettre et un chiffre.
@@ -6812,6 +6860,7 @@ function pwFaible(pw){
 }
 function submitAuth(){
   if(authMode==='sent'){closeAuth();closeAccount();return;}
+  if(authMode==='verify')return submitVerify();
   if(authMode==='reset')return submitReset();
   clearAuthErrors();
   const pw=$('auth_pw').value;
@@ -6889,8 +6938,51 @@ function cloudMsg(code){
   return T({offline:'accOffline',too_many:'accTooMany',not_confirmed:'accNotConfirmed',
     bad_login:'accBadLogin',session:'accSessionEnded',link_expired:'accLinkExpired',
     link_bad:'accLinkExpired',weak_password:'accPwShort',same_password:'accSamePw',
-    bad_email:'eMail',exists:'eMailUsed',not_open:'accNotOpen'}[code]||'accServerErr');
+    bad_email:'eMail',exists:'eMailUsed',not_open:'accNotOpen',captcha:'accCaptcha'}[code]||'accServerErr');
 }
+/* --------- verification anti-robot : Cloudflare Turnstile ---------------
+   Active seulement si une cle de site est configuree (config/public.json).
+   Le script de Cloudflare n'est charge qu'a l'ouverture d'un formulaire de
+   compte en ligne : un invite qui ne l'ouvre pas ne contacte personne. */
+const Captcha={
+  id:null,jeton:null,charge:null,
+  actif(){return CLOUD&&!!DutwareCloud.turnstile;},
+  charger(){
+    if(this.charge)return this.charge;
+    this.charge=new Promise((ok,ko)=>{
+      const sc=document.createElement('script');
+      sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      sc.async=true;sc.onload=ok;sc.onerror=()=>{this.charge=null;ko(new Error('captcha'));};
+      document.head.appendChild(sc);
+    });
+    return this.charge;
+  },
+  async montrer(){
+    const box=$('auth_captcha');
+    if(!this.actif()){box.hidden=true;return;}
+    box.hidden=false;
+    try{await this.charger();}catch(e){return;}
+    if(this.id!==null){this.reset();return;}
+    this.id=window.turnstile.render(box,{
+      sitekey:DutwareCloud.turnstile,
+      appearance:'interaction-only',theme:'light',size:'flexible',
+      language:LANG==='fr'?'fr':'en',
+      callback:t=>{this.jeton=t;},
+      'expired-callback':()=>{this.jeton=null;},
+      'error-callback':()=>{this.jeton=null;},
+    });
+  },
+  cacher(){$('auth_captcha').hidden=true;},
+  reset(){this.jeton=null;if(this.id!==null&&window.turnstile)window.turnstile.reset(this.id);},
+  /* Jeton a usage unique ; attend quelques secondes s'il n'est pas pret. */
+  async obtenir(){
+    if(!this.actif())return null;
+    for(let i=0;i<40&&!this.jeton;i++)await new Promise(r=>setTimeout(r,250));
+    if(!this.jeton)throw Object.assign(new Error('captcha'),{code:'captcha'});
+    const t=this.jeton;this.jeton=null;
+    return t;
+  },
+};
 /* Inscription en attente de confirmation : on retient sur CET appareil
    quelle progression devra suivre le joueur quand il reviendra confirme. */
 function readPending(){
@@ -6913,12 +7005,12 @@ function submitCloudSignup(pw){
   const act=Profiles.active();
   const from=!act?(guestHasProgress()?null:'none'):(act.cloud?'none':act.id);
   busySubmit(true);
-  DutwareCloud.inscrire(mail,pw,nom,LANG||'en').then(()=>{
+  Captcha.obtenir().then(cap=>DutwareCloud.inscrire(mail,pw,nom,LANG||'en',cap)).then(()=>{
     localStorage.setItem('dw_pending',JSON.stringify({email:mail.toLowerCase(),from,at:Date.now()}));
     busySubmit(false);
     showAuthSent(T('accCheckMail').replace('{mail}',mail));
   }).catch(e=>{
-    busySubmit(false);
+    busySubmit(false);Captcha.reset();
     if(e.code==='bad_email'||e.code==='exists')
       return fieldError('auth_mail','auth_mailerr',cloudMsg(e.code))||$('auth_mail').focus();
     fieldError('auth_pw','auth_pwerr',cloudMsg(e.code));$('auth_pw').focus();
@@ -6927,11 +7019,11 @@ function submitCloudSignup(pw){
 function submitCloudLogin(mail,pw){
   if(!pw)return fieldError('auth_pw','auth_pwerr',T('ePassNeed'))||$('auth_pw').focus();
   busySubmit(true);
-  DutwareCloud.connecter(mail,pw).then(sess=>{
+  Captcha.obtenir().then(cap=>DutwareCloud.connecter(mail,pw,cap)).then(sess=>{
     busySubmit(false);closeAuth();closeAccount();
     cloudSignedIn(sess.user);
   }).catch(e=>{
-    busySubmit(false);
+    busySubmit(false);Captcha.reset();
     fieldError('auth_pw','auth_pwerr',cloudMsg(e.code));
     $('auth_pw').select();$('auth_pw').focus();
   });
@@ -6945,6 +7037,7 @@ function submitReset(){
     return fieldError('auth_pw2','auth_pw2err',T('ePassMatch'))||$('auth_pw2').focus();
   busySubmit(true);
   DutwareCloud.changerMotDePasse(pw).then(()=>{
+    DutwareCloud.deconnecterAutres();   // les autres appareils devront se reconnecter
     busySubmit(false);closeAuth();toast(T('accResetDone'));
   }).catch(e=>{
     busySubmit(false);
@@ -7007,6 +7100,14 @@ function cloudSessionEnded(){
 /* Au demarrage : retour d'un lien e-mail, ou reprise de la session. */
 async function initCloud(){
   if(!CLOUD)return;
+  // 1. lien e-mail a code (modeles Phase 5) : verifie apres un geste
+  const lien=DutwareCloud.lireLienCode();
+  if(lien){
+    if(lien.error){toast(T('accLinkExpired'));return;}
+    setTimeout(()=>showVerify(lien),1700);   // apres l'ecran d'accueil
+    return;
+  }
+  // 2. ancien format (#access_token=…), pour les liens deja envoyes
   let retour=null;
   try{retour=await DutwareCloud.lireRetour();}catch(e){retour={error:'link_bad'};}
   if(retour){
@@ -7038,10 +7139,10 @@ function forgotPassword(){
     if(!RE_MAIL.test(mail||''))
       return fieldError('auth_login','auth_loginerr',T('accNeedMail'))||$('auth_login').focus();
     $('auth_forgot').disabled=true;
-    DutwareCloud.demanderReinitialisation(mail).then(()=>{
+    Captcha.obtenir().then(cap=>DutwareCloud.demanderReinitialisation(mail,cap)).then(()=>{
       $('auth_forgot').disabled=false;showAuthSent(T('accResetSent'));
     }).catch(e=>{
-      $('auth_forgot').disabled=false;
+      $('auth_forgot').disabled=false;Captcha.reset();
       fieldError('auth_pw','auth_pwerr',cloudMsg(e.code));
     });
     return;

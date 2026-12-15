@@ -7,6 +7,10 @@ correspondant. Aucune dependance externe, aucun fetch : le fichier produit se
 lance par simple double-clic, hors ligne.
 """
 import pathlib
+
+sys_path_tools = pathlib.Path(__file__).resolve().parent
+import sys as _sys; _sys.path.insert(0, str(sys_path_tools))
+import public_config  # noqa: E402  (valeurs publiques : config/public.json)
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -41,7 +45,7 @@ def main():
     for token, path in PARTS.items():
         if token not in out:
             sys.exit(f"le gabarit shell.html ne contient pas {token}")
-        out = out.replace(token, path.read_text(encoding="utf-8"))
+        out = out.replace(token, public_config.injecter(path.read_text(encoding="utf-8")))
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(out, encoding="utf-8")

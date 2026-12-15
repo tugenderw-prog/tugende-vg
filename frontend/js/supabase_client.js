@@ -23,8 +23,10 @@
 const DutwareCloud = (function () {
   'use strict';
 
-  const URL_PROJET = 'https://wunxkquqesziznphight.supabase.co';
-  const CLE_PUBLIQUE = 'sb_publishable_GI6yVHPfHraEE_kGCP6O-A_3wQtroc5';
+  // Valeurs remplies au build depuis config/public.json (tools/public_config.py)
+  const URL_PROJET = '__DW_SUPABASE_URL__';
+  const CLE_PUBLIQUE = '__DW_SUPABASE_KEY__';
+  const CLE_TURNSTILE = '__DW_TURNSTILE_SITEKEY__';   // vide = pas de verification anti-robot
   const DELAI_MS = 12000;
   const CLE_SESSION = 'dw_session';
 
@@ -78,6 +80,8 @@ const DutwareCloud = (function () {
     // service e-mail integre de Supabase : n'ecrit qu'aux membres de l'equipe
     // tant qu'aucun serveur d'envoi n'est configure (Phase 5)
     if (c === 'email_address_not_authorized') return 'not_open';
+    if (c === 'captcha_failed') return 'captcha';
+    if (c === 'otp_expired' || c === 'otp_disabled' || c === 'flow_state_expired') return 'link_expired';
     if (c === 'invalid_credentials' || c === 'invalid_grant') return 'bad_login';
     if (c === 'weak_password') return 'weak_password';
     if (c === 'same_password') return 'same_password';
@@ -147,10 +151,17 @@ const DutwareCloud = (function () {
   function adresseRetour() { return location.origin + location.pathname; }
 
   /* ------------------------------------------------------- comptes */
-  async function inscrire(email, motDePasse, pseudo, langue) {
+  /* Jeton Turnstile (anti-robot) : Supabase le verifie lui-meme quand la
+     protection CAPTCHA est activee dans Authentication → Attack Protection. */
+  function avecCaptcha(corps, captcha) {
+    if (captcha) corps.gotrue_meta_security = { captcha_token: captcha };
+    return corps;
+  }
+
+  async function inscrire(email, motDePasse, pseudo, langue, captcha) {
     const r = await requete('/auth/v1/signup?redirect_to=' + encodeURIComponent(adresseRetour()), {
       method: 'POST',
-      body: { email: email, password: motDePasse, data: { username: pseudo, language: langue } },
+      body: avecCaptcha({ email: email, password: motDePasse, data: { username: pseudo, language: langue } }, captcha),
     });
     if (!r.ok) throw erreur(codeErreur(r), r.status);
     // Confirmation obligatoire : pas de session ici. (Supabase repond de la
@@ -160,9 +171,9 @@ const DutwareCloud = (function () {
     return true;
   }
 
-  async function connecter(email, motDePasse) {
+  async function connecter(email, motDePasse, captcha) {
     const r = await requete('/auth/v1/token?grant_type=password', {
-      method: 'POST', body: { email: email, password: motDePasse },
+      method: 'POST', body: avecCaptcha({ email: email, password: motDePasse }, captcha),
     });
     if (!r.ok) throw erreur(codeErreur(r), r.status);
     return ecrireSession(r.data);
@@ -177,9 +188,9 @@ const DutwareCloud = (function () {
     } catch (e) { /* hors ligne : le jeton expirera seul */ }
   }
 
-  async function demanderReinitialisation(email) {
+  async function demanderReinitialisation(email, captcha) {
     const r = await requete('/auth/v1/recover?redirect_to=' + encodeURIComponent(adresseRetour()), {
-      method: 'POST', body: { email: email },
+      method: 'POST', body: avecCaptcha({ email: email }, captcha),
     });
     if (!r.ok) throw erreur(codeErreur(r), r.status);
     return true;
@@ -191,9 +202,9 @@ const DutwareCloud = (function () {
     return true;
   }
 
-  async function renvoyerConfirmation(email) {
+  async function renvoyerConfirmation(email, captcha) {
     const r = await requete('/auth/v1/resend?redirect_to=' + encodeURIComponent(adresseRetour()), {
-      method: 'POST', body: { type: 'signup', email: email },
+      method: 'POST', body: avecCaptcha({ type: 'signup', email: email }, captcha),
     });
     if (!r.ok) throw erreur(codeErreur(r), r.status);
     return true;
@@ -231,6 +242,38 @@ const DutwareCloud = (function () {
     return true;
   }
 
+  /* ----------------------------- lien e-mail a code (token_hash) -------
+     Les e-mails pointent vers le jeu avec ?token_hash=…&type=… . On lit et
+     on efface ces parametres au chargement, SANS rien verifier : le code
+     n'est echange contre une session qu'apres un geste du joueur
+     (verifierCode). Un antivirus qui ouvre le lien ne le consomme donc pas. */
+  const TYPES = { signup: 'email', email: 'email', recovery: 'recovery', invite: 'invite',
+                  magiclink: 'magiclink', email_change: 'email_change' };
+  function lireLienCode() {
+    if (!actif || !location.search) return null;
+    const q = new URLSearchParams(location.search);
+    const th = q.get('token_hash'), type = q.get('type');
+    if (!th) return null;
+    q.delete('token_hash'); q.delete('type');
+    const reste = q.toString();
+    try { history.replaceState(null, '', location.pathname + (reste ? '?' + reste : '') + location.hash); } catch (e) {}
+    if (!TYPES[type] || !/^[A-Za-z0-9_-]{8,128}$/.test(th)) return { type: type || '', error: 'link_bad' };
+    return { type: type, token_hash: th };
+  }
+  async function verifierCode(lien) {
+    const r = await requete('/auth/v1/verify', {
+      method: 'POST', body: { type: TYPES[lien.type], token_hash: lien.token_hash },
+    });
+    if (!r.ok) throw erreur(codeErreur(r) === 'server' ? 'link_expired' : codeErreur(r), r.status);
+    // changement d'e-mail securise : la premiere adresse confirme sans session
+    if (!r.data || !r.data.access_token) return { partiel: true };
+    const s = ecrireSession(r.data);
+    return { user: s.user };
+  }
+  async function deconnecterAutres() {
+    try { await appel('/auth/v1/logout?scope=others', { method: 'POST' }); } catch (e) { /* sans gravite */ }
+  }
+
   /* --------------------------------------- retour d'un lien e-mail ----
      Supabase renvoie le joueur sur le jeu avec, dans le fragment (#), soit
      une session (confirmation d'inscription, reinitialisation), soit une
@@ -266,6 +309,8 @@ const DutwareCloud = (function () {
     demanderReinitialisation: demanderReinitialisation, changerMotDePasse: changerMotDePasse,
     renvoyerConfirmation: renvoyerConfirmation,
     profil: profil, synchroniser: synchroniser, supprimerCompte: supprimerCompte,
-    lireRetour: lireRetour,
+    lireRetour: lireRetour, lireLienCode: lireLienCode, verifierCode: verifierCode,
+    deconnecterAutres: deconnecterAutres,
+    turnstile: CLE_TURNSTILE,
   });
 })();

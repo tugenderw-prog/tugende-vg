@@ -31,9 +31,12 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-SITE = "https://dutware.dutware.workers.dev"
-SUPABASE_URL = "https://wunxkquqesziznphight.supabase.co"
-PUBLIC_KEY = "sb_publishable_GI6yVHPfHraEE_kGCP6O-A_3wQtroc5"
+sys.path.insert(0, str(ROOT / "tools"))
+import public_config  # noqa: E402
+_CONF = public_config.charger()
+SITE = _CONF["siteUrl"]
+SUPABASE_URL = _CONF["supabaseUrl"]
+PUBLIC_KEY = _CONF["supabasePublishableKey"]
 
 # Motifs de cles qui ne doivent jamais etre versionnees ni publiees.
 SECRET_PATTERNS = [

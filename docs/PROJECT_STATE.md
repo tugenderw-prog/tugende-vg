@@ -312,8 +312,20 @@ développé dans ce domaine.
 
 ## 14. État des emails
 
-**Rien n'existe.** Aucun envoi d'email, aucun fournisseur configuré, aucun
-gabarit.
+Fournisseur : **Resend** (pas encore configuré dans Supabase). Domaine : aucun
+pour l'instant → expéditeur de test `onboarding@resend.dev` (ne livre qu'au
+propriétaire du compte Resend). Bascule : `docs/DOMAIN_CHECKLIST.md`.
+
+- Modèles Auth (7) : `supabase/templates/`, générés par `tools/build_emails.py`
+  (une langue par joueur via `.Data.language`). Liens = `{{ .SiteURL }}/?token_hash=…&type=…`,
+  vérifiés par le jeu après « Continuer » (`DutwareCloud.verifierCode`).
+- Bienvenue : fonction Edge `welcome-email` (verify_jwt off ; sûre car
+  `claim_welcome_email()` n'envoie qu'une fois et seulement à un compte confirmé),
+  appelée par le trigger `on_auth_email_confirmed` (pg_net, schéma extensions).
+- Secrets (tableau de bord seulement) : `RESEND_API_KEY`, `EMAIL_FROM`, `SITE_URL`,
+  `EMAIL_REPLY_TO` (facultatif).
+- Valeurs publiques (adresse Supabase, clé publique, clé de site Turnstile) :
+  `config/public.json`, injectées au build par `tools/public_config.py`.
 
 ---
 

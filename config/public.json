@@ -1,0 +1,7 @@
+{
+  "_comment": "Valeurs PUBLIQUES uniquement (elles finissent dans le navigateur). Jamais de cle secrete ici : la cle Resend et le secret Turnstile vivent dans les tableaux de bord Supabase. A changer le jour du domaine : siteUrl (voir docs/DOMAIN_CHECKLIST.md).",
+  "siteUrl": "https://dutware.dutware.workers.dev",
+  "supabaseUrl": "https://wunxkquqesziznphight.supabase.co",
+  "supabasePublishableKey": "sb_publishable_GI6yVHPfHraEE_kGCP6O-A_3wQtroc5",
+  "turnstileSiteKey": ""
+}

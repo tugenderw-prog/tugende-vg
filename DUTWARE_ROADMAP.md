@@ -90,8 +90,14 @@
 ## PHASE 5 — Emails
 **STATUS: IN PROGRESS**
 
-- [ ] Service d'envoi (SMTP) + domaine d'expédition — décision du propriétaire en attente
-- [ ] Email de bienvenue — après le choix du service (déclenché à la confirmation du compte)
+- [x] Service choisi : Resend (15/12/2026). Expéditeur de test onboarding@resend.dev en attendant un domaine
+- [ ] Domaine d'expédition — pas encore acheté : voir docs/DOMAIN_CHECKLIST.md
+- [x] Email de bienvenue — fonction Edge `welcome-email` (déployée), déclenchée par la base à la confirmation ; un seul envoi par compte
+- [ ] Secrets de la fonction (RESEND_API_KEY, EMAIL_FROM, SITE_URL) — à poser par le propriétaire
+- [x] Liens à code (token_hash) : vérifiés après un geste du joueur, les antivirus de messagerie ne les consomment plus
+- [x] Après réinitialisation : les autres sessions sont déconnectées
+- [x] Turnstile (anti-robot) prêt côté jeu — s'active dès qu'une clé est mise dans config/public.json
+- [x] Modèles : lien magique, invitation, changement d'e-mail, code de sécurité ; mode sombre
 - [x] Email de vérification — modèle prêt : supabase/templates/confirmation.html
 - [x] Email de récupération — modèle prêt : supabase/templates/recovery.html
 - [x] Email « mot de passe modifié » (alerte de sécurité) — supabase/templates/password_changed.html
