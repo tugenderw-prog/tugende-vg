@@ -1604,3 +1604,16 @@ html[data-qualite="low"],html[data-qualite="medium"]{
 }
 /* lien « Mentions legales » des reglages : cible tactile de 44 px minimum */
 #set_legal{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+
+/* ======================= MOBILE : rien de couteux =========================
+   Sur tout appareil tactile (classe posee par le jeu, meme decision que les
+   commandes) : aucun flou d'arriere-plan, quel que soit le niveau de
+   qualite, et plus d'animations d'ombre portee en boucle (halo du logo,
+   pulsation du bouton de depart, pulsation du chrono) — chacune forcait le
+   navigateur a repeindre une zone de l'ecran a chaque image, en plus du
+   rendu 3D. Le verre devient un aplat un peu plus opaque. */
+html.tactile *,html.tactile *::before,html.tactile *::after{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.tactile{--glass-dark:rgba(22,17,10,.64)}
+html.tactile #menu.show .logo,html.tactile #menu.show .bigbtn{animation:none!important}
+html.tactile #floattimer.show.low{animation:ftfloat 3.4s ease-in-out infinite}

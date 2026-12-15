@@ -1565,7 +1565,7 @@ let treeSway=[],treeMeshes=[];         // canopy instances that sway in the wind
 const _swQ=new THREE.Quaternion(),_swQ2=new THREE.Quaternion(),_swE=new THREE.Euler();
 const _swV=new THREE.Vector3(),_swS=new THREE.Vector3(),_swM=new THREE.Matrix4();
 function updateTrees(time){
-  if(REDUCED_MOTION||!treeSway.length)return;
+  if(REDUCED_MOTION||!treeSway.length||!Qualite.p.balance)return;
   for(const c of treeSway){
     if(!c.mesh.visible)continue;                 // inutile d'animer un troncon masque
     const a=Math.sin(time*1.15+c.ph)*c.amp;
@@ -1627,6 +1627,39 @@ const PERF=(()=>{
     ? {name:'phone', pixelCap:1,    shadowMap:1024,softShadow:false,shadowScale:0.55,aa:false,decor:1}
     : {name:'tablet',pixelCap:1.25, shadowMap:1536,softShadow:false,shadowScale:0.75,aa:false,decor:1.15};
 })();
+/* ======================= PROFIL MOBILE (15 decembre) ======================
+   Le ralentissement venait surtout des telephones. Sur tout appareil
+   tactile (telephone ou tablette) :
+   - MATERIAUX SIMPLIFIES : MeshStandardMaterial (eclairage physique calcule
+     pour chaque pixel) est remplace par MeshLambertMaterial (eclairage
+     diffus calcule aux sommets). Sur ce decor low-poly mat, l'aspect reste
+     tres proche ; le cout par pixel, lui, baisse nettement — et un GPU de
+     telephone est d'abord limite par les pixels.
+     Le remplacement se fait a la source : tout materiau « Standard » cree
+     ensuite (decor, modeles .glb, voitures) est un Lambert. Les proprietes
+     propres au Standard (rugosite, metal, carte d'environnement...) sont
+     acceptees puis ignorees, pour que le reste du code n'ait rien a savoir.
+   - pas d'ombres temps reel (la voiture garde son ombre « tache ») ;
+   - densite de pixels 1,25 puis 1 si les FPS restent bas (voir NIVEAUX) ;
+   - portee de vue courte, cachee par une brume plus dense (voir Lointain) ;
+   - moins de nuages, d'oiseaux et d'animaux. Les panneaux, portiques et
+     usagers lies aux questions ne sont JAMAIS retires.               */
+const MOBILE=TOUCH;
+if(MOBILE&&THREE.MeshLambertMaterial){
+  const IGNOREES={roughness:1,metalness:0,roughnessMap:null,metalnessMap:null,normalMap:null,
+    normalMapType:0,normalScale:null,bumpMap:null,bumpScale:1,displacementMap:null,
+    displacementScale:1,displacementBias:0,envMapIntensity:1,flatShading:false,vertexTangents:false};
+  class MateriauLeger extends THREE.MeshLambertMaterial{
+    constructor(params){
+      super();
+      Object.assign(this,IGNOREES);          // proprietes connues : pas d'avertissement
+      if(params)this.setValues(params);
+    }
+  }
+  // Le reflet d'environnement couterait autant qu'avant : ignore.
+  Object.defineProperty(MateriauLeger.prototype,'envMap',{get(){return null;},set(){},configurable:true});
+  THREE.MeshStandardMaterial=MateriauLeger;
+}
 let sunGlow=null,clouds=[];
 const _shadowFocus=new THREE.Vector3();
 
@@ -1709,7 +1742,8 @@ function glowTexture(){
    Tout est desactivable (reglages / auto si la machine rame).            */
 const FXQUAD_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
 const FX={
-  enabled:localStorage.getItem('tug_fx')!=='0',
+  // effets cinema : actives par defaut sur ordinateur, eteints sur mobile
+  enabled:(localStorage.getItem('tug_fx')||(TOUCH?'0':'1'))!=='0',
   ready:false,moodBloom:0.8,speed:0,punch:0,
   sceneRT:null,rtA:null,rtB:null,rtC:null,rtD:null,
   qScene:null,qCam:null,quad:null,mBright:null,mBlur:null,mComp:null,w:0,h:0,
@@ -1852,10 +1886,18 @@ const FX={
    DESCEND d'un cran si le jeu reste trop lent quelques secondes. Il ne
    remonte jamais pendant la session : un yo-yo entre deux niveaux se verrait
    bien plus qu'un niveau un peu bas. */
-const NIVEAUX={
-  low:   {pr:1,   ombres:false,carte:1024,douce:false,fx:false,flou:false,vue:0.62,brume:1.22,loin:900},
-  medium:{pr:1.5, ombres:true, carte:1024,douce:false,fx:false,flou:false,vue:0.85,brume:1,   loin:3000},
-  high:  {pr:2,   ombres:true, carte:2048,douce:true, fx:true, flou:true, vue:1,   brume:1,   loin:3000},
+/* rayon : au-dela, decor et panneaux lointains ne sont plus dessines (ils
+   reapparaissent en approchant, caches par la brume) — voir Lointain.
+   balance : les arbres bougent au vent (tampons d'instances renvoyes au GPU
+   a chaque image : coupe sur mobile, sauf en Haute). */
+const NIVEAUX=MOBILE?{
+  low:   {pr:1,   ombres:false,carte:512, douce:false,fx:false,flou:false,vue:0.5, brume:1.8, loin:650, rayon:190,balance:false},
+  medium:{pr:1.25,ombres:false,carte:512, douce:false,fx:false,flou:false,vue:0.6, brume:1.55,loin:800, rayon:230,balance:false},
+  high:  {pr:1.75,ombres:true, carte:1024,douce:false,fx:true, flou:false,vue:0.85,brume:1.1, loin:1600,rayon:520,balance:true},
+}:{
+  low:   {pr:1,   ombres:false,carte:1024,douce:false,fx:false,flou:false,vue:0.62,brume:1.22,loin:900, rayon:520,balance:true},
+  medium:{pr:1.5, ombres:true, carte:1024,douce:false,fx:false,flou:false,vue:0.85,brume:1,   loin:3000,rayon:1e9,balance:true},
+  high:  {pr:2,   ombres:true, carte:2048,douce:true, fx:true, flou:true, vue:1,   brume:1,   loin:3000,rayon:1e9,balance:true},
 };
 const ORDRE_QUALITE=['low','medium','high'];
 const Qualite={
@@ -1917,6 +1959,7 @@ const Qualite={
     if(camera){camera.far=p.loin;camera.updateProjectionMatrix();}
     if(window._sky)window._sky.scale.setScalar(Math.min(1,p.loin*0.9/1400));
     if(scene&&scene.fog)applyMood(mood);
+    Lointain.majour();
     if($('chip_q_auto'))majChipsQualite();
   },
 };
@@ -2047,7 +2090,7 @@ function initThree(){
   // Ciel garni : trois etages de nuages au lieu d'une seule bande. Le nombre
   // suit le profil d'appareil — ce sont des sprites transparents, donc du
   // remplissage pur, le poste le plus cher sur GPU mobile.
-  const NC=PERF.name==='phone'?12:(PERF.name==='tablet'?18:26);
+  const NC=PERF.name==='phone'?5:(PERF.name==='tablet'?9:26);   // mobile : 1 appel de dessin par nuage
   for(let i=0;i<NC;i++){
     const etage=i%3;                                   // bas / moyen / haut
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,
@@ -2388,7 +2431,7 @@ const Birds={
   },
   build(){
     if(this.pool.length||!scene)return;
-    const N=PERF.name==='phone'?5:(PERF.name==='tablet'?9:13);
+    const N=PERF.name==='phone'?3:(PERF.name==='tablet'?6:13);
     for(let i=0;i<N;i++){
       const sp=OISEAUX[i%OISEAUX.length];
       const b=this._make(sp);scene.add(b);this.pool.push(b);
@@ -3326,7 +3369,138 @@ function buildWorld(rt){
   buildBirds(rnd);
   buildStages(rt);
   buildFxPools();
+  // apres la construction : decor lointain, memoire GPU, shaders
+  Lointain.preparer();
+  libererModelesInutiles();
+  prechaufferShaders(scene);
 }
+/* ============================ LOINTAIN ====================================
+   Mesure sur telephone (route 1) : 93 des 154 appels de dessin du monde
+   concernaient des objets a plus de 300 m — invisibles a cette distance sur
+   un ecran de 6 pouces, et de toute facon noyes dans la brume. S'y ajoutaient
+   les arbres et accessoires « instancies » sur toute la route : 94 000
+   triangles traites a chaque image, y compris ceux a 2 km derriere.
+
+   Quatre fois par seconde :
+   - les petits objets fixes du monde (panneaux, portiques, poteaux, animaux)
+     au-dela du rayon du niveau de qualite sont masques ; ils reapparaissent
+     en approchant, bien avant d'etre lisibles ;
+   - les InstancedMesh de toute la route ne gardent que leurs instances
+     proches (la liste complete est conservee a part).
+   Les grands objets (route, terrain, Convention Center au loin) ne sont pas
+   concernes, ni les usagers mobiles des questions, qui gerent leur propre
+   visibilite. Sur ordinateur en Moyenne / Haute, le rayon est infini : rien
+   ne change. */
+const Lointain={
+  objets:[],inst:[],t:0,
+  preparer(){
+    this.objets=[];this.inst=[];
+    if(!worldGroup)return;
+    // exclus : troncons (deja geres), usagers des questions (gerent leur
+    // visibilite), fleches et onde de reponse (deplacees a l'instant ou l'on
+    // repond : un quart de seconde de retard se verrait)
+    const exclus=new Set([...lodChunks,...actors.map(a=>a.mesh),...chevrons,rippleMesh]);
+    const arbres=new Set(treeMeshes);
+    const sp=new THREE.Sphere(),bx=new THREE.Box3();
+    worldGroup.updateMatrixWorld(true);
+    for(const o of worldGroup.children){
+      if(exclus.has(o))continue;
+      if(o.isInstancedMesh){
+        if(o.count<1)continue;
+        const n=o.count;
+        this.inst.push({m:o,n,src:o.instanceMatrix.array.slice(0,n*16),
+          col:o.instanceColor?o.instanceColor.array.slice(0,n*3):null,sig:-1,
+          // arbres qui se balancent : le vent ecrit dans leurs instances par
+          // indice d'origine -> liste complete tant que le balancement est actif
+          arbre:arbres.has(o)});
+        continue;
+      }
+      bx.setFromObject(o);if(bx.isEmpty())continue;
+      bx.getBoundingSphere(sp);
+      if(sp.radius>40)continue;                 // route, terrain, reperes lointains
+      // decalage par rapport a la position de l'objet : un objet deplace en
+      // cours de jeu (fleches de bonne reponse, onde d'erreur...) est suivi
+      this.objets.push({o,dx:sp.center.x-o.position.x,dz:sp.center.z-o.position.z,r:sp.radius});
+    }
+    for(const m of animMixers){
+      if(!m._root)continue;
+      const o=m._root;
+      bx.setFromObject(o);bx.getBoundingSphere(sp);
+      this.objets.push({o,dx:sp.center.x-o.position.x,dz:sp.center.z-o.position.z,r:sp.radius});
+    }
+    this.majour();
+  },
+  tick(dt){
+    this.t-=dt;if(this.t>0)return;
+    this.t=0.25;this.majour();
+  },
+  majour(){
+    if(!camera)return;
+    const R=Qualite.p.rayon,cx=camera.position.x,cz=camera.position.z;
+    for(const e of this.objets){
+      const dx=e.o.position.x+e.dx-cx,dz=e.o.position.z+e.dz-cz,lim=R+e.r;
+      e.o.visible=dx*dx+dz*dz<lim*lim;
+    }
+    for(const e of this.inst){
+      const m=e.m,src=e.src,dst=m.instanceMatrix.array,col=e.col;
+      const Ri=e.arbre&&Qualite.p.balance?1e9:R,R2=(Ri+20)*(Ri+20);
+      let k=0,sig=0;
+      for(let i=0;i<e.n;i++){
+        const j=i*16,dx=src[j+12]-cx,dz=src[j+14]-cz;
+        if(Ri<1e8&&dx*dx+dz*dz>=R2)continue;
+        sig=(sig*31+i)|0;k++;
+      }
+      sig=(sig*31+k)|0;
+      if(sig===e.sig)continue;                  // meme ensemble : rien a renvoyer au GPU
+      e.sig=sig;k=0;
+      for(let i=0;i<e.n;i++){
+        const j=i*16,dx=src[j+12]-cx,dz=src[j+14]-cz;
+        if(Ri<1e8&&dx*dx+dz*dz>=R2)continue;
+        dst.set(src.subarray(j,j+16),k*16);
+        if(col)m.instanceColor.array.set(col.subarray(i*3,i*3+3),k*3);
+        k++;
+      }
+      m.count=k;m.visible=k>0;                  // 0 instance : aucun appel de dessin
+      m.instanceMatrix.needsUpdate=true;
+      if(col)m.instanceColor.needsUpdate=true;
+    }
+  },
+};
+
+/* Prechauffage des shaders : sans lui, chaque materiau nouveau est compile
+   la premiere fois qu'il entre dans le champ — en pleine conduite, d'ou un
+   a-coup de 50 a 300 ms sur telephone. On compile tout pendant la
+   construction du monde (ecran de chargement ou transition) ; compile()
+   parcourt aussi les objets masques (troncons lointains, animaux...). */
+function prechaufferShaders(sc){
+  if(!renderer||!camera||!sc)return;
+  try{renderer.compile(sc,camera);}catch(e){}
+}
+
+/* Memoire GPU : les modeles .glb sont gardes en memoire (ils sont dans le
+   fichier unique du jeu), mais leurs tampons sur la carte graphique ne
+   servent qu'au biome en cours. Apres un changement de route, on libere sur
+   le GPU les geometries et textures de modeles qui ne sont plus dessinees ;
+   si une route suivante en a besoin, elles sont simplement renvoyees. */
+function libererModelesInutiles(){
+  if(!renderer)return;
+  const vus=new Set();
+  const noter=o=>{
+    if(o.geometry)vus.add(o.geometry);
+    if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
+      for(const k in m){const v=m[k];if(v&&v.isTexture)vus.add(v);}});
+  };
+  scene.traverse(noter);
+  if(garageScene)garageScene.traverse(noter);
+  for(const k in MODELS){
+    MODELS[k].scene.traverse(o=>{
+      if(o.geometry&&!vus.has(o.geometry))o.geometry.dispose();
+      if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
+        for(const p in m){const v=m[p];if(v&&v.isTexture&&!vus.has(v))v.dispose();}});
+    });
+  }
+}
+
 function buildStreetlights(){
   // slim lamp posts with warm emissive heads, alternating sides
   // Le pas est calcule UNE fois et sert a la fois a dimensionner les tampons
@@ -3375,6 +3549,10 @@ function buildStreetlights(){
   streetLamps=[lampMat];syncLamps();                        // s'allument a la tombee du jour
 }
 function buildBirds(rnd){
+  // Fuite corrigee (mesuree : +2 geometries a chaque route) : les oiseaux de
+  // la route precedente etaient retires de la scene sans liberer leur forme
+  // ni leur materiau, partages par tout le vol.
+  if(birds.length){birds[0].geometry.dispose();birds[0].material.dispose();}
   for(const b of birds)scene.remove(b);   // clear previous route's birds (they live on scene, not worldGroup)
   birds=[];
   const shape=new THREE.Shape();
@@ -3382,7 +3560,7 @@ function buildBirds(rnd){
   shape.quadraticCurveTo(0.35,0.12,0,0.06);shape.quadraticCurveTo(-0.35,0.12,-1,0);
   const geo=new THREE.ShapeGeometry(shape);
   const mat=new THREE.MeshBasicMaterial({color:0x3A3A42,side:THREE.DoubleSide,fog:true,transparent:true,opacity:0.55});
-  for(let i=0;i<7;i++){
+  for(let i=0;i<(MOBILE?3:7);i++){                         // mobile : 1 appel de dessin par oiseau
     const b=new THREE.Mesh(geo,mat);
     b.scale.setScalar(1.4+rnd()*1.2);
     b.rotation.x=-Math.PI/2.2;
@@ -3763,7 +3941,11 @@ const CITY_GRID=CITY_GRID_KIT*CITY_SCALE;  // = 3.5 unites monde
 const CITY_CHUNK=180;                      // longueur d'un troncon (unites monde)
 const CITY_VIEW=420;                       // portee d'affichage (> portee du brouillard)
 const CITY_SHADOW=70;                      // au-dela, hors camera d'ombre (+/-32)
-const TREE_CHUNK=260;                      // troncons plus larges : moins de meshes
+// Mobile : troncons d'arbres deux fois plus longs. Un troncon = un appel de
+// dessin par variante d'arbre ; mesure sur la route 1 en conduite, 22 appels
+// pour les seuls arbres. Plus de triangles par appel, mais le budget
+// triangles a de la marge ; le budget appels, non.
+const TREE_CHUNK=MOBILE?520:260;           // troncons plus larges : moins de meshes
 const TREE_VIEW=400;
 const TREE_SHADOW=70;
 const GRASS_CHUNK=140;                     // detail de sol : troncons courts
@@ -3788,7 +3970,9 @@ function updateChunkLOD(){
     const c=lodChunks[i],u=c.userData;
     const dx=cx-u.cx,dz=cz-u.cz;
     const d=Math.sqrt(dx*dx+dz*dz)-u.rad;
-    c.visible=d<u.view*Qualite.p.vue;
+    // les tres grandes portees (terrain, >= 1 km) gardent leur reglage : sans
+    // sol au loin, on verrait le ciel sous l'horizon
+    c.visible=d<(u.view>=1000?u.view*Qualite.p.vue:Math.min(u.view*Qualite.p.vue,Qualite.p.rayon));
     c.castShadow=d<u.shadow;               // la camera d'ombre ne couvre que +/-32
   }
 }
@@ -4428,7 +4612,10 @@ function buildAnimalsGLB(rnd){
     const clip=src.animations.find(c=>c.name===sp.clip)||src.animations[0];
     const herd=findSpot(3.2,26);                                // centre du troupeau
     if(!herd)return;
-    const n=sp.herd[0]+Math.floor(rnd()*(sp.herd[1]-sp.herd[0]+1));
+    // mobile : troupeaux reduits — une vache seule (7 appels de dessin par
+    // vache), 1 ou 2 zebres ou moutons (2 appels chacun)
+    const h=MOBILE?(sp.model==='cow'?[1,1]:[1,2]):sp.herd;
+    const n=h[0]+Math.floor(rnd()*(h[1]-h[0]+1));
     placedPts.push(herd);
     for(let k=0;k<n;k++){
       const a=cloneSkinned(src.scene);
@@ -5805,8 +5992,20 @@ function kDt(k,dt){return 1-Math.pow(1-k,dt*60);}
    renderer.info est remis a zero a la main au debut de l'image : sans cela il
    ne compterait que la DERNIERE passe de la post-production (un quad). */
 const DEBUG=/[?&]debug=1(&|$)/.test(location.search);
+/* Emulation d'un telephone sur ordinateur (avec ?debug=1 seulement) :
+   ?dpr=3 fait croire au jeu que l'ecran a une densite de 3, comme un
+   telephone recent ; ?cpu=4 ralentit le processeur d'un facteur 4 en
+   attendant activement apres chaque image (3 fois le temps que l'image a
+   coute). Le GPU d'un telephone ne s'emule pas : on juge aussi sur les
+   appels de dessin, les triangles et le nombre de pixels. */
+const DBG_ARG=k=>{const m=location.search.match(new RegExp('[?&]'+k+'=([0-9.]+)'));return m?+m[1]:0;};
+if(DEBUG&&DBG_ARG('dpr'))Object.defineProperty(window,'devicePixelRatio',{get:()=>DBG_ARG('dpr')});
+const DBG_CPU=DEBUG?Math.max(1,DBG_ARG('cpu')||1):1;
+/* Budget vise sur telephone, affiche en vert / rouge dans le panneau. */
+const BUDGET_TEL={calls:100,tris:150000};
 const Dbg={
   el:null,n:0,t0:0,cpu:0,cpuMax:0,dtMax:0,lastFrame:0,stats:{},
+  hist:[],ouvert:true,gpu:'',
   debut(){
     if(!renderer)return;
     if(renderer.info.autoReset)renderer.info.autoReset=false;
@@ -5815,8 +6014,10 @@ const Dbg={
   },
   fin(){
     if(!renderer)return;
-    const now=performance.now();
-    const c=now-this._c;this.cpu+=c;if(c>this.cpuMax)this.cpuMax=c;
+    let now=performance.now();
+    const c=now-this._c;
+    if(DBG_CPU>1){const fin=now+c*(DBG_CPU-1);while(performance.now()<fin){}now=performance.now();}
+    const cc=now-this._c;this.cpu+=cc;if(cc>this.cpuMax)this.cpuMax=cc;
     if(this.lastFrame){const d=now-this.lastFrame;if(d>this.dtMax)this.dtMax=d;}
     this.lastFrame=now;
     this.n++;
@@ -5824,6 +6025,8 @@ const Dbg={
     const el=now-this.t0;
     if(el<1000)return;
     const i=renderer.info;
+    if(!this.gpu){try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');
+      this.gpu=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);}catch(e){this.gpu='?';}}
     this.stats={
       etat:G.state+(G.state==='drive'?' r'+routeIndex+' '+(paysage&&paysage.id):''),
       fps:Math.round(this.n*1000/el),ms:+(el/this.n).toFixed(1),msMax:+this.dtMax.toFixed(1),
@@ -5832,31 +6035,105 @@ const Dbg={
       geo:i.memory.geometries,tex:i.memory.textures,prog:(i.programs||[]).length,
       pr:+renderer.getPixelRatio().toFixed(2),
       px:Math.round(innerWidth*renderer.getPixelRatio())+'x'+Math.round(innerHeight*renderer.getPixelRatio()),
-      fx:FX.enabled?'on':'off',ombres:renderer.shadowMap.enabled?'on':'off',
+      fx:FX.enabled&&Qualite.p.fx?'on':'off',ombres:renderer.shadowMap.enabled?'on':'off',
       qualite:typeof Qualite!=='undefined'?Qualite.niveau+(Qualite.choix==='auto'?' (auto)':''):'-',
+      tas:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,
+      temps:Math.round(now/1000),
     };
+    this.hist.push(this.stats);if(this.hist.length>600)this.hist.shift();   // 10 min
     this.n=0;this.t0=now;this.cpu=0;this.cpuMax=0;this.dtMax=0;
-    if(!this.el){
-      this.el=document.createElement('pre');this.el.id='dbg';
-      this.el.style.cssText='position:fixed;left:6px;top:6px;z-index:99999;margin:0;padding:6px 8px;'+
-        'font:11px/1.35 ui-monospace,Menlo,monospace;color:#d8ffd8;background:rgba(0,0,0,.62);'+
-        'border-radius:6px;pointer-events:none;white-space:pre';
-      document.body.appendChild(this.el);
-    }
-    const s=this.stats;
-    this.el.textContent=
-      s.etat+'\n'+s.fps+' fps   '+s.ms+' ms (max '+s.msMax+')\n'+
+    if(!this.el)this.creer();
+    this.afficher();
+  },
+  /* Panneau lisible sur telephone : texte 13 px, contraste fort, en haut a
+     droite (le coin gauche est pris par le bouton pause). Un appui replie /
+     deplie ; « Copier » met un rapport complet dans le presse-papiers, a
+     coller dans un message. */
+  creer(){
+    const d=document.createElement('div');d.id='dbg';
+    d.style.cssText='position:fixed;right:max(6px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));'+
+      'z-index:99999;padding:8px 10px;max-width:calc(100vw - 12px);box-sizing:border-box;'+
+      'font:600 13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#eaffea;background:rgba(0,0,0,.82);'+
+      'border-radius:8px;pointer-events:auto;user-select:none;-webkit-user-select:none';
+    d.innerHTML='<pre style="margin:0;font:inherit;white-space:pre"></pre>'+
+      '<div style="display:flex;gap:6px;margin-top:6px">'+
+      '<button type="button" data-a="copier" style="flex:1;min-height:36px;font:inherit;border:0;border-radius:6px;background:#2f7d3c;color:#fff">Copier</button>'+
+      '<button type="button" data-a="replier" style="flex:1;min-height:36px;font:inherit;border:0;border-radius:6px;background:#444;color:#fff">–</button></div>';
+    d.addEventListener('click',e=>{
+      e.stopPropagation();
+      const a=e.target.dataset&&e.target.dataset.a;
+      if(a==='copier')this.copier(e.target);
+      else{this.ouvert=!this.ouvert;this.afficher();}
+    });
+    ['pointerdown','touchstart','mousedown'].forEach(t=>d.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+    document.body.appendChild(d);this.el=d;
+  },
+  afficher(){
+    const s=this.stats,pre=this.el.firstChild,tel=PERF.name==='phone';
+    const ok=(v,m)=>tel?(v<=m?' ✓':' ✗'):'';
+    pre.textContent=this.ouvert?
+      s.etat+'\n'+s.fps+' fps  '+s.ms+' ms (max '+s.msMax+')\n'+
       'cpu '+s.cpu+' ms (max '+s.cpuMax+')\n'+
-      'calls '+s.calls+'   tris '+(s.tris/1000).toFixed(0)+'k\n'+
-      'geo '+s.geo+'  tex '+s.tex+'  prog '+s.prog+'\n'+
-      'pr '+s.pr+'  '+s.px+'\n'+'fx '+s.fx+'  ombres '+s.ombres+'  q '+s.qualite;
+      'calls '+s.calls+ok(s.calls,BUDGET_TEL.calls)+'  tris '+(s.tris/1000).toFixed(0)+'k'+ok(s.tris,BUDGET_TEL.tris)+'\n'+
+      'geo '+s.geo+'  tex '+s.tex+'  prog '+s.prog+(s.tas?'  js '+s.tas+'Mo':'')+'\n'+
+      'pr '+s.pr+'  '+s.px+'\n'+'q '+s.qualite+'  ombres '+s.ombres+'  fx '+s.fx
+      :s.fps+' fps  '+s.calls+'c  '+(s.tris/1000).toFixed(0)+'k';
+    this.el.lastChild.firstChild.style.display=this.ouvert?'':'none';
+  },
+  rapport(){
+    const h=this.hist,moy=k=>h.length?Math.round(h.reduce((a,x)=>a+x[k],0)/h.length):0;
+    const lignes=['DUTWARE debug — '+new Date().toISOString(),
+      'appareil: '+navigator.userAgent,'gpu: '+this.gpu,
+      'ecran: '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio+' profil '+PERF.name,
+      'moyenne '+h.length+' s: '+moy('fps')+' fps, '+moy('calls')+' calls, '+Math.round(moy('tris')/1000)+'k tris',
+      'temps;etat;fps;ms;msMax;cpu;calls;tris;geo;tex;prog;pr;q'];
+    for(const x of h.slice(-120))lignes.push([x.temps,x.etat,x.fps,x.ms,x.msMax,x.cpu,x.calls,x.tris,x.geo,x.tex,x.prog,x.pr,x.qualite].join(';'));
+    return lignes.join('\n');
+  },
+  copier(btn){
+    const t=this.rapport();
+    const fait=()=>{btn.textContent='Copié ✓';setTimeout(()=>{btn.textContent='Copier';},1600);};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(fait,()=>this.secours(t,fait));
+    else this.secours(t,fait);
+  },
+  secours(t,fait){          // vieux navigateurs : zone de texte temporaire
+    const z=document.createElement('textarea');z.value=t;z.style.cssText='position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(z);z.select();try{document.execCommand('copy');fait();}catch(e){}z.remove();
   },
 };
-if(DEBUG)window.DW_DEBUG={stats:()=>Dbg.stats,startRoute:n=>startRoute(n),G:()=>G,
-  renderer:()=>renderer,scene:()=>scene};
+/* Repartition des objets dessines, pour savoir OU vont les appels :
+   regroupe les maillages visibles par leur parent nomme le plus proche. */
+function dbgRepartition(){
+  const fr=new THREE.Frustum(),m=new THREE.Matrix4();
+  camera.updateMatrixWorld();m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);fr.setFromProjectionMatrix(m);
+  const grp={};
+  scene.traverseVisible(o=>{
+    if(!(o.isMesh||o.isSprite||o.isPoints||o.isLine))return;
+    if(o.frustumCulled!==false&&o.geometry&&!o.isSprite){
+      if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
+      const sp=o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);
+      if(!fr.intersectsSphere(sp))return;
+    }
+    let p=o,nom='';while(p&&!nom){nom=p.name||(p.userData&&p.userData.tag)||'';p=p.parent;}
+    if(!nom){                     // sans nom : groupe parent + type + couleur du materiau
+      let t=o;while(t.parent&&t.parent!==scene&&t.parent!==worldGroup)t=t.parent;
+      const mt=Array.isArray(o.material)?o.material[0]:o.material;
+      nom=(t.parent===worldGroup?'monde:':'scene:')+(t.userData.view?'troncon'+t.userData.view:t.type)+
+        (o.isInstancedMesh?' inst':'')+(mt&&mt.color?' #'+mt.color.getHexString():'');
+    }
+    const mats=Array.isArray(o.material)?o.material.length:1;
+    const tri=o.geometry&&o.geometry.index?o.geometry.index.count/3:(o.geometry&&o.geometry.attributes.position?o.geometry.attributes.position.count/3:0);
+    const inst=o.isInstancedMesh?o.count:1;
+    const g=grp[nom]||(grp[nom]={calls:0,tris:0});
+    g.calls+=mats;g.tris+=Math.round(tri*inst);
+  });
+  return Object.entries(grp).sort((a,b)=>b[1].calls-a[1].calls);
+}
+if(DEBUG)window.DW_DEBUG={stats:()=>Dbg.stats,camera:()=>camera,rapport:()=>Dbg.rapport(),repartition:dbgRepartition,
+  startRoute:n=>startRoute(n),G:()=>G,renderer:()=>renderer,scene:()=>scene};
 
 /* ============================== MAIN LOOP =============================== */
-let lastT=0;
+let lastT=0,_hudVitesse='';
 function frame(tms){
   requestAnimationFrame(frame);
   if(DEBUG)Dbg.debut();
@@ -6056,7 +6333,10 @@ function frameCoeur(tms){
     // HUD speed readout
     // En marche arriere le compteur afficherait « -12 » : on montre la valeur
     // absolue precedee d'un R, comme sur un tableau de bord.
-    $('speedval').textContent=(G.speed<-0.2?'R ':'')+Math.round(Math.abs(G.speed)*3.6);
+    // On n'ecrit dans la page QUE si le chiffre change : une ecriture force le
+    // navigateur a recalculer la mise en page, 60 fois par seconde sinon.
+    const vit=(G.speed<-0.2?'R ':'')+Math.round(Math.abs(G.speed)*3.6);
+    if(vit!==_hudVitesse){_hudVitesse=vit;$('speedval').textContent=vit;}
   }
   else if(G.state==='garage'){
     garageT+=dt;
@@ -6099,7 +6379,8 @@ function frameCoeur(tms){
     else if(cp.z-cl.position.z>700)cl.position.z=cp.z+1200;
   }
   // animaux (vache, zebre, mouton) : animation idle en boucle
-  for(const m of animMixers)m.update(dt);
+  Lointain.tick(dt);
+  for(const m of animMixers)if(!m._root||m._root.visible)m.update(dt);   // animal hors de vue : rien a animer
   // birds glide across the sky with a gentle wing flap
   const bt=REDUCED_MOTION?0.3:1;
   for(const b of birds){
@@ -6698,6 +6979,9 @@ function enterGarage(){
   carBody.position.set(0,0,0);carBody.rotation.set(0,0,0);
   frontWheels.forEach(w=>w.rotation.y=0);
   applyCarConfig();
+  // premiere entree : shaders du studio compiles d'un coup, au clic, plutot
+  // qu'au fil des premieres images (a-coups visibles sur telephone)
+  if(!garageScene.userData.prechauffe){garageScene.userData.prechauffe=true;prechaufferShaders(garageScene);}
   G.state='garage';garageT=0;
   $('menu').classList.remove('show');
   buildGarageUI();
