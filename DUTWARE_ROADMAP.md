@@ -101,7 +101,7 @@
 - [x] Email de vérification — modèle prêt : supabase/templates/confirmation.html
 - [x] Email de récupération — modèle prêt : supabase/templates/recovery.html
 - [x] Email « mot de passe modifié » (alerte de sécurité) — supabase/templates/password_changed.html
-- [x] Design des emails — tools/build_emails.py ; une langue par joueur (en/fr/rw), sans image distante ; kinyarwanda à faire relire
+- [x] Design des emails — tools/build_emails.py ; anglais ou français seulement (décision du propriétaire 15/12/2026 ; joueur rw → anglais), sans image distante
 - [x] SMTP Resend configuré par le propriétaire ; 7 modèles + sujets installés et vérifiés dans Supabase ; alerte « mot de passe modifié » activée (15/12/2026)
 - [ ] Tester réception (Gmail, Outlook, téléphone) et la délivrabilité (SPF, DKIM, DMARC)
 

@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
   const dest = Array.isArray(data) ? data[0] : null;
   if (!dest?.email) return reponse(200, "nothing to send");
 
-  const langue = ["en", "fr", "rw"].includes(dest.language) ? dest.language : "en";
+  const langue = dest.language === "fr" ? "fr" : "en"   // e-mails : anglais ou francais seulement;
   const modele = WELCOME[langue];
   const nom = echapper(String(dest.username || "DUTWARE!").slice(0, 24));
   const html = modele.html.replaceAll("{{name}}", nom).replaceAll("{{site}}", echapper(site));

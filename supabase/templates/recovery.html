@@ -39,17 +39,6 @@
 <p style="margin:0 0 6px;font:13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8B7A5E">Si le bouton ne marche pas, copie ce lien dans ton navigateur :</p><p style="margin:0 0 16px;font:13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;word-break:break-all"><a href="{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=recovery" style="color:#3A7D44">{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=recovery</a></p>
 <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #E6DCCB;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4A5560">Tu n’as rien demandé ? Ignore cet e-mail : ton mot de passe ne change pas.</p>
 </div>
-{{ else if eq (printf "%v" .Data.language) "rw" }}
-<div lang="rw">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">Hitamo ijambobanga rishya rya konti yawe ya DUTWARE!.</div>
-<h1 style="margin:0 0 18px;font:800 24px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#22303A">Hitamo ijambobanga rishya</h1>
-<p style="margin:0 0 16px;font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4A5560">Muraho {{ if .Data.username }}{{ .Data.username }}{{ else }}DUTWARE!{{ end }},</p>
-<p style="margin:0 0 16px;font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4A5560">Hari umuntu (wowe, birashoboka) wasabye guhindura ijambobanga rya konti yawe ya DUTWARE!. Kanda kuri buto iri hasi: umukino urafunguka ugusabe ijambobanga rishya.</p>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 22px"><tr><td style="border-radius:12px;background:#3A7D44;border-bottom:4px solid #27552F"><a href="{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=recovery" style="display:inline-block;padding:15px 28px;font:800 17px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ffffff;text-decoration:none;border-radius:12px">Hitamo ijambobanga rishya</a></td></tr></table>
-<p class="dw-muted" style="margin:0 0 16px;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8B7A5E">Iri huza rikoreshwa rimwe gusa, rikarangira mu isaha 1.</p>
-<p style="margin:0 0 6px;font:13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8B7A5E">Niba buto idakora, koporora iri huza uryandike muri mushakisha yawe:</p><p style="margin:0 0 16px;font:13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;word-break:break-all"><a href="{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=recovery" style="color:#3A7D44">{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=recovery</a></p>
-<p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #E6DCCB;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4A5560">Ntacyo wasabye? Irengagize iyi meyili: ijambobanga ryawe ntirihinduka.</p>
-</div>
 {{ else }}
 <div lang="en">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">Choose a new password for your DUTWARE! account.</div>
@@ -66,8 +55,6 @@
 <tr><td style="padding:18px 10px 0">
 {{ if eq (printf "%v" .Data.language) "fr" }}
 <p lang="fr" class="dw-muted" style="margin:0;font:12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8B7A5E">DUTWARE! — jeu d’entraînement au code de la route rwandais. Pas un document officiel de la Police nationale rwandaise. Cet e-mail automatique fait suite à une action sur ton compte ; merci de ne pas y répondre.</p>
-{{ else if eq (printf "%v" .Data.language) "rw" }}
-<p lang="rw" class="dw-muted" style="margin:0;font:12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8B7A5E">DUTWARE! — umukino wo kwitoza amategeko y’umuhanda mu Rwanda. Si inyandiko yemewe ya Polisi y’u Rwanda. Iyi meyili yoherejwe kubera igikorwa cyakozwe kuri konti yawe; ntuyisubize.</p>
 {{ else }}
 <p lang="en" class="dw-muted" style="margin:0;font:12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8B7A5E">DUTWARE! — Rwanda driving-theory training game. Not an official document of the Rwanda National Police. This automatic e-mail was sent because of an action on your account; please do not reply.</p>
 {{ end }}

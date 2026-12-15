@@ -382,12 +382,22 @@ def page(inner, foot):
 """
 
 
+# Langues des e-mails : anglais et francais SEULEMENT (decision du
+# proprietaire, 15/12/2026). Un joueur en kinyarwanda recoit l'anglais.
+# Les textes « rw » ci-dessus sont gardes mais ne sont plus utilises.
+LANGUES = ("en", "fr")
+
+
 def choix(par_langue):
-    """Assemble les trois langues avec les conditions Go."""
+    """Francais si le joueur l'a choisi, sinon anglais (conditions Go)."""
     cond = 'eq (printf "%v" .Data.language) "{}"'
     return ("{{ if " + cond.format("fr") + " }}\n" + par_langue["fr"] +
-            "\n{{ else if " + cond.format("rw") + " }}\n" + par_langue["rw"] +
             "\n{{ else }}\n" + par_langue["en"] + "\n{{ end }}")
+
+
+def sujet(s):
+    """Sujet sans la partie kinyarwanda (« EN · FR · RW » -> « EN · FR »)."""
+    return " · ".join(s.split(" · ")[:2])
 
 
 def main():
@@ -396,12 +406,12 @@ def main():
     if preview:
         PREVIEW.mkdir(parents=True, exist_ok=True)
     for nom, e in EMAILS.items():
-        corps = {l: bloc(l, e[l], e["button_url"]) for l in ("en", "fr", "rw")}
-        pieds = {l: footer(l) for l in ("en", "fr", "rw")}
+        corps = {l: bloc(l, e[l], e["button_url"]) for l in LANGUES}
+        pieds = {l: footer(l) for l in LANGUES}
         (OUT / f"{nom}.html").write_text(page(choix(corps), choix(pieds)), encoding="utf-8")
         print(f"  supabase/templates/{nom}.html")
         if preview:
-            for l in ("en", "fr", "rw"):
+            for l in LANGUES:
                 demo = page(corps[l], pieds[l])
                 demo = (demo.replace("{{ if .Data.username }}{{ .Data.username }}{{ else }}DUTWARE!{{ end }}", "Kalisa")
                             .replace("{{ .ConfirmationURL }}", "https://dutware.dutware.workers.dev/#exemple")
@@ -416,7 +426,7 @@ def main():
     fn.mkdir(parents=True, exist_ok=True)
     import json as _json
     pages = {}
-    for l in ("en", "fr", "rw"):
+    for l in LANGUES:
         h = page(bloc(l, WELCOME[l], "{{site}}"), footer(l))
         h = h.replace("{{ if .Data.username }}{{ .Data.username }}{{ else }}DUTWARE!{{ end }}", "{{name}}")
         assert "{{ ." not in h, "variable Supabase restee dans le modele de bienvenue"
@@ -428,13 +438,13 @@ def main():
         _json.dumps(pages, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
     print("  supabase/functions/welcome-email/template.ts")
     if preview:
-        for l in ("en", "fr", "rw"):
+        for l in LANGUES:
             (PREVIEW / f"welcome_{l}.html").write_text(
                 pages[l]["html"].replace("{{name}}", "Kalisa").replace("{{site}}", CONF["siteUrl"]),
                 encoding="utf-8")
     (OUT / "SUBJECTS.md").write_text(
         "# Sujets des e-mails (a coller dans Supabase → Authentication → Emails)\n\n" +
-        "\n".join(f"- **{n}** : `{e['subject']}`" for n, e in EMAILS.items()) + "\n",
+        "\n".join(f"- **{n}** : `{sujet(e['subject'])}`" for n, e in EMAILS.items()) + "\n",
         encoding="utf-8")
     print("  supabase/templates/SUBJECTS.md")
 

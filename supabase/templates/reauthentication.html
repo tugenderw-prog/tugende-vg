@@ -38,16 +38,6 @@
 <p class="dw-muted" style="margin:0 0 16px;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8B7A5E">Ce code ne sert qu’une fois et expire dans 1 heure.</p>
 <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #E6DCCB;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4A5560">Tu n’as pas demandé de code ? Ignore cet e-mail et pense à changer ton mot de passe.</p>
 </div>
-{{ else if eq (printf "%v" .Data.language) "rw" }}
-<div lang="rw">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">Kode yawe y’umutekano ya DUTWARE!.</div>
-<h1 style="margin:0 0 18px;font:800 24px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#22303A">Kode yawe y’umutekano</h1>
-<p style="margin:0 0 16px;font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4A5560">Muraho {{ if .Data.username }}{{ .Data.username }}{{ else }}DUTWARE!{{ end }},</p>
-<p style="margin:0 0 16px;font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4A5560">Andika iyi kode muri DUTWARE! kugira ngo wemeze ko ari wowe koko:</p>
-<p class="dw-code" style="margin:22px 0;padding:16px 0;text-align:center;border-radius:12px;background:#F2E9DC;font:800 32px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;color:#22303A">{{ .Token }}</p>
-<p class="dw-muted" style="margin:0 0 16px;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8B7A5E">Iyi kode ikoreshwa rimwe gusa, ikarangira mu isaha 1.</p>
-<p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #E6DCCB;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4A5560">Ntiwasabye kode? Irengagize iyi meyili kandi utekereze guhindura ijambobanga.</p>
-</div>
 {{ else }}
 <div lang="en">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">Your DUTWARE! security code.</div>
@@ -63,8 +53,6 @@
 <tr><td style="padding:18px 10px 0">
 {{ if eq (printf "%v" .Data.language) "fr" }}
 <p lang="fr" class="dw-muted" style="margin:0;font:12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8B7A5E">DUTWARE! — jeu d’entraînement au code de la route rwandais. Pas un document officiel de la Police nationale rwandaise. Cet e-mail automatique fait suite à une action sur ton compte ; merci de ne pas y répondre.</p>
-{{ else if eq (printf "%v" .Data.language) "rw" }}
-<p lang="rw" class="dw-muted" style="margin:0;font:12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8B7A5E">DUTWARE! — umukino wo kwitoza amategeko y’umuhanda mu Rwanda. Si inyandiko yemewe ya Polisi y’u Rwanda. Iyi meyili yoherejwe kubera igikorwa cyakozwe kuri konti yawe; ntuyisubize.</p>
 {{ else }}
 <p lang="en" class="dw-muted" style="margin:0;font:12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8B7A5E">DUTWARE! — Rwanda driving-theory training game. Not an official document of the Rwanda National Police. This automatic e-mail was sent because of an action on your account; please do not reply.</p>
 {{ end }}
