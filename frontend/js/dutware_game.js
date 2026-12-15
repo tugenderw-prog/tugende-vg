@@ -912,11 +912,14 @@ function dbOrder(){
   const rnd=mulberry32(20260728);
   const a=QUESTIONS_DB.map((_,i)=>i);
   for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
-  _dbOrder=a;return a;
+  // questions masquees (image du livre introuvable ou fausse, voir
+  // tools/corriger_images_questions.py) : retirees APRES le brassage, pour
+  // que l'ordre des autres ne change pas
+  _dbOrder=a.filter(i=>!QUESTIONS_DB[i].masque);return _dbOrder;
 }
 const Q_PER_ROUTE=10;
 // nombre total de routes : la 1 est scriptee, les suivantes viennent de la banque
-function routeCount(){return 1+Math.floor(QUESTIONS_DB.length/Q_PER_ROUTE);}
+function routeCount(){return 1+Math.floor(dbOrder().length/Q_PER_ROUTE);}
 /* ---------------------------- noms des routes ---------------------------
    Chaque parcours porte le nom d'un vrai lieu du Rwanda plutot qu'un numero.
    Le lieu ne se traduit pas (nom propre) ; seul le mot de voirie change de
@@ -972,7 +975,8 @@ let _qidMap=null;
 function qidMap(){
   if(_qidMap)return _qidMap;
   _qidMap={};
-  QUESTIONS_DB.forEach((src,i)=>{_qidMap[qidOf(src)]=i;});
+  // une question masquee sort aussi du carnet d'erreurs
+  QUESTIONS_DB.forEach((src,i)=>{if(!src.masque)_qidMap[qidOf(src)]=i;});
   return _qidMap;
 }
 const LANES_PATTERN=[2,2,2,3,3,3,3,4,4,4];
@@ -1005,7 +1009,9 @@ function dbQuestion(src,L){
     L=idxs.length;
     for(let i=idxs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idxs[i],idxs[j]]=[idxs[j],idxs[i]];}
   }
-  return {lanes:L,cat:catOf(src.q.en),sign:null,img:src.img||null,stage:null,
+  // imgv : image corrigee a afficher (null = aucune) ; img reste l'identite
+  const img=('imgv' in src)?src.imgv:(src.img||null);
+  return {lanes:L,cat:catOf(src.q.en),sign:null,img,stage:null,
     q:src.q,_id:qidOf(src),
     opts:idxs.map(i=>({en:src.a.en[i],fr:src.a.fr[i],rw:src.a.rw[i]})),
     correct:idxs.indexOf(src.c),lesson:null};

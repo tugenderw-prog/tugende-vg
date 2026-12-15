@@ -125,6 +125,11 @@ def main():
         print("images introuvables ignorees : %d" % skipped_missing)
     print("base de questions            : %d -> %d" % (len(db), len(merged)))
 
+    # corrections manuelles des images (decoupage du PDF imparfait) : sans
+    # cette relance, un nouvel import les effacerait
+    import corriger_images_questions
+    corriger_images_questions.appliquer()
+
 
 if __name__ == "__main__":
     main()

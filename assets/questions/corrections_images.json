@@ -1,0 +1,36 @@
+{
+  "_note": "Corrections des images extraites du livre officiel (decoupage automatique du PDF : images de la question voisine, ou texte au lieu d'une image). Applique par tools/corriger_images_questions.py, relance aussi par import_question_images.py. Le champ img de la base n'est jamais modifie : il fait partie de l'identite de la question (carnet d'erreurs).",
+  "sans_image": {
+    "_pourquoi": "image = du texte ; la question se comprend sans",
+    "questions": ["q239", "q253", "q258", "q311"]
+  },
+  "image_deplacee": {
+    "_pourquoi": "l'image correcte etait attachee a une autre question",
+    "questions": {
+      "q393": "q395",
+      "q251": "q253",
+      "q221": "q223",
+      "q374": "q375",
+      "q241": "q239#",
+      "q201": "q209#"
+    }
+  },
+  "recadrage": {
+    "_pourquoi": "bonne image, mais du texte (reponses en kinyarwanda) colle dessus ; boite en pixels de l'original",
+    "boites": {
+      "q209": [75, 0, 200, 100],
+      "q239": [45, 6, 215, 145],
+      "q286": [0, 122, 504, 278],
+      "q365": [13, 6, 565, 277],
+      "q368": [9, 5, 515, 259],
+      "q369": [5, 9, 584, 326],
+      "q370": [10, 8, 729, 368],
+      "q371": [11, 6, 522, 243],
+      "q372": [15, 25, 566, 265]
+    }
+  },
+  "masquees": {
+    "_pourquoi": "la question a besoin de son image et aucune image correcte n'existe (ou image contraire a la reponse) : retiree du jeu, gardee dans la base",
+    "questions": ["q214", "q219", "q223", "q231", "q243", "q249", "q285", "q289", "q364", "q381", "q386", "q388", "q395", "q397", "q401", "q403"]
+  }
+}
