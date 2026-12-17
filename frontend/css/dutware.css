@@ -436,10 +436,40 @@ input[type=range]{touch-action:manipulation}
   #ribbon #qsign{height:clamp(76px,23vw,92px);max-width:30vw}
   #ribbon #qtext{text-align:left;min-width:0}
 }
-/* Reponses dans le bandeau (voir remplirReponsesBandeau) : petit ecran
-   seulement, la ou le texte des portiques tombe sous 7 px. Lettre = voie,
-   de gauche a droite ; .ici = voie de la voiture ; .ok / .ko = correction. */
+/* Reponses dans le bandeau (voir remplirReponsesBandeau), sur tous les
+   ecrans : le texte des portiques tombe sous 7 px sur telephone, et sur
+   ordinateur pour les reponses longues. Lettre = voie, de gauche a droite ;
+   .ici = voie de la voiture ; .ok / .ko = correction (couleurs du portique). */
 #qopts{display:none}
+#qopts .qopt.ici{border-color:var(--gold);background:rgba(242,169,59,.18)}
+#qopts .qopt.ok{background:#3A7D44;border-color:#fff}
+#qopts .qopt.ok b{background:rgba(255,255,255,.25)}
+#qopts .qopt.ko{background:#C8281E;border-color:#fff}
+#qopts .qopt.ko b{background:rgba(255,255,255,.25)}
+#qopts .qopt.off{opacity:.5}
+/* Ordinateur (tout ce que la regle telephone ci-dessous ne prend pas) : une
+   rangee dans l'ordre des voies, largeur selon la longueur de chaque
+   reponse, image a gauche de l'enonce et des reponses. */
+@media (min-width:761px) and (min-height:501px){
+  #qopts{display:flex;gap:10px;margin-top:14px;font-size:max(15px,calc(18px*var(--fit,1)));
+    font-weight:600;line-height:1.3;text-align:left;letter-spacing:0}
+  #qopts .qopt{flex:var(--g,1) 1 0px;min-width:150px;display:flex;align-items:flex-start;gap:10px;
+    padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);
+    border:2px solid rgba(255,255,255,.12);
+    transition:border-color .15s,background-color .15s,opacity .2s}
+  #qopts .qopt span{min-width:0;overflow-wrap:break-word}
+  #qopts .qopt b{flex:none;display:grid;place-items:center;width:28px;height:28px;
+    border-radius:50%;background:#3A7D44;color:#FAF7EF;font-size:15px;line-height:1}
+  #ribbon #qtext{font-size:max(17px,calc(1em*var(--fit,1)))}
+  /* bandeau plus large qu'avant (les reponses le remplissent) : il ne doit
+     pas passer sous le bouton pause (20 + 46 px) sur une fenetre etroite */
+  #ribbon{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+    max-width:min(1060px,calc(100vw - 156px))}
+  #ribbon .qnum{grid-column:1/-1}
+  #ribbon .qrow{display:contents}
+  #ribbon #qsign{grid-column:1;grid-row:2/4;margin-right:20px}
+  #ribbon #qtext,#qopts{grid-column:2}
+}
 @media (max-width:760px),(max-height:500px){
   #qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
     margin-top:10px;font-size:max(12px,calc(14px*var(--fit,1)));font-weight:600;
@@ -454,12 +484,6 @@ input[type=range]{touch-action:manipulation}
   #qopts .qopt span{min-width:0;overflow-wrap:anywhere}
   #qopts .qopt b{flex:none;display:grid;place-items:center;width:21px;height:21px;
     border-radius:50%;background:#3A7D44;color:#FAF7EF;font-size:12px;line-height:1}
-  #qopts .qopt.ici{border-color:var(--gold);background:rgba(242,169,59,.18)}
-  #qopts .qopt.ok{background:#3A7D44;border-color:#fff}
-  #qopts .qopt.ok b{background:rgba(255,255,255,.25)}
-  #qopts .qopt.ko{background:#C8281E;border-color:#fff}
-  #qopts .qopt.ko b{background:rgba(255,255,255,.25)}
-  #qopts .qopt.off{opacity:.5}
 }
 /* Couche : une seule rangee, une colonne par voie, dans l'ordre de la route */
 @media (max-height:500px) and (orientation:landscape){

@@ -6130,8 +6130,8 @@ function afficherQuestion(i){
    portiques sont trop petits pour etre lus : environ 4 px de texte en
    paysage, 5 a 7 px pour les voies extremes en portrait. On affiche donc les
    memes options dans le bandeau, dans l'ordre des voies (A = voie de gauche),
-   et la voie ou roule la voiture y est surlignee. Le CSS ne les montre que
-   sur petit ecran : sur ordinateur les portiques restent lisibles. */
+   et la voie ou roule la voiture y est surlignee. Sur ordinateur aussi : les
+   reponses longues y tombaient a 2-7 px sur le portique. */
 let _qoptsI=-1,_qoptsVoie=-1;
 function remplirReponsesBandeau(i){
   const box=$('qopts');
