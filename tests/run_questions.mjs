@@ -48,7 +48,7 @@ if(fs.existsSync(out)){
   cfg.modes=cfg.modes.filter(m=>cfg.langs.some(l=>!faites.has(m+'|'+l+'|'+m)));
   if(!cfg.routes.length&&!cfg.tutoriel&&!cfg.modes.length){console.log('rien a faire');process.exit(0);}
 }
-const COLS=['route','qid','num','lang','device','mode','resultat','probleme','image','texte','portique_px'];
+const COLS=['route','qid','num','lang','device','mode','resultat','probleme','image','texte','portique_px','bandeau_px'];
 const csvVal=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
 if(!fs.existsSync(out))fs.writeFileSync(out,COLS.join(',')+'\n');
 const journal=out.replace(/\.csv$/,'.log');
@@ -94,8 +94,12 @@ if(mobile){
 }
 if(args.cpu)await send('Emulation.setCPUThrottlingRate',{rate:+args.cpu});
 await send('Page.navigate',{url});
-await sleep(5000);
-await evaluer(`localStorage.setItem('tugende_lang','en');PStore.set('tugende_tutorial','1');1`);
+// premier chargement : langue choisie et tutoriel marque comme vu, sinon les
+// ecrans de premier lancement bloqueraient les commandes
+for(let i=0;i<90;i++){
+  await sleep(1000);
+  try{if(await evaluer(`typeof PStore!=='undefined'`)){await evaluer(`localStorage.setItem('tugende_lang','en');PStore.set('tugende_tutorial','1');1`);break;}}catch(e){}
+}
 let pret=false;
 for(let essai=0;essai<3&&!pret;essai++){
   await send('Page.navigate',{url});

@@ -207,6 +207,32 @@ function verifierMiseEnPage(s){
     if(!dansEcran(ri,1))p.push('image hors ecran');
     if(!img.complete||!img.naturalWidth)p.push('image non chargee');
   }
+  verifierReponsesBandeau(s);
+}
+/* Petit ecran : les reponses sont recopiees dans le bandeau. Memes textes,
+   meme ordre que les voies, dans la langue courante, lisibles (>= 12 px),
+   entierement a l'ecran, et la voie de la voiture surlignee. */
+function bandeauAvecReponses(){const b=el('qopts');return !!b&&getComputedStyle(b).display!=='none';}
+function verifierReponsesBandeau(s){
+  if(!bandeauAvecReponses())return;
+  const p=s.pb,q=s.q,kids=[...el('qopts').children];
+  s.bandeauRep=true;
+  if(kids.length!==q.lanes){p.push('bandeau : '+kids.length+' reponses pour '+q.lanes+' voies');return;}
+  let min=99;
+  kids.forEach((k,l)=>{
+    const lettre=String.fromCharCode(65+l);
+    if(k.querySelector('b').textContent!==lettre)p.push('bandeau : lettre '+lettre+' fausse');
+    const t=k.querySelector('span');
+    if(t.textContent!==q.opts[l][LANG])p.push('bandeau : reponse '+lettre+' differente du portique');
+    if(LANG!=='en'&&t.textContent===q.opts[l].en&&ecritureLatine(t.textContent)&&q.opts[l][LANG]!==q.opts[l].en)p.push('bandeau : reponse '+lettre+' en anglais');
+    const fs=parseFloat(getComputedStyle(t).fontSize);min=Math.min(min,fs);
+    if(!dansEcran(k.getBoundingClientRect(),1))p.push('bandeau : reponse '+lettre+' hors ecran');
+    if(rogne(t))p.push('bandeau : reponse '+lettre+' coupee');
+  });
+  s.policeBandeau=min;
+  if(min<12)p.push('bandeau : reponses en '+min+' px');
+  const v=Math.max(0,Math.min(q.lanes-1,G.lane));
+  if(!kids[v].classList.contains('ici'))p.push('bandeau : voie de la voiture non surlignee');
 }
 /* Lisibilite des reponses du portique, mesuree a plusieurs distances de
    l'approche (de 60 a 10 m). Chaque reponse doit etre lisible a un moment ou
@@ -251,7 +277,8 @@ function bilanPortique(s){
     }
   }
   s.texteDuPortique=pire;
-  if(faibles.length)s.pb.push('reponse du portique illisible : '+faibles.join(', '));
+  // petit ecran : la lecture se fait dans le bandeau (verifie a part)
+  if(faibles.length&&!s.bandeauRep)s.pb.push('reponse du portique illisible : '+faibles.join(', '));
 }
 function verifierCorrection(s){
   const p=s.pb,q=s.q;
@@ -324,6 +351,12 @@ async function boucleQuestions(contexte,opts){
         if(ok&&G.score<=prec.score)s.pb.push('score inchange apres une bonne reponse');
         if(!ok&&modeCfg().hearts>0&&G.hearts!==Math.max(0,prec.hearts-1))s.pb.push('vie non retiree');
         s.ok=ok;
+        // bandeau : couleurs juste / faux comme sur le portique
+        if(s.bandeauRep&&_qoptsI===s.i){
+          const kids=el('qopts').children;
+          if(!kids[s.q.correct]||!kids[s.q.correct].classList.contains('ok'))s.pb.push('bandeau : bonne reponse non marquee');
+          if(!ok&&!(kids[gp.choix]&&kids[gp.choix].classList.contains('ko')))s.pb.push('bandeau : mauvaise reponse non marquee');
+        }
         bilanPortique(s);
         if(!ok&&modeCfg().lessons){s.attCorrection=true;}
       }
@@ -376,11 +409,11 @@ function ecrire(contexte,suivis,finRow){
     if(!s.vu)pb.push("n'est jamais apparue");
     R.rows.push({route:contexte.route,qid:s.q._id||('r1-'+(s.i+1)),num:s.i+1,lang:LANG,device:contexte.device,mode:contexte.mode,
       resultat:pb.length?'FAIL':'PASS',probleme:pb.join(' | '),image:s.imageCle||'',
-      texte:(s.q.q[LANG]||'').slice(0,120),portique_px:s.texteDuPortique||''});
+      texte:(s.q.q[LANG]||'').slice(0,120),portique_px:s.texteDuPortique||'',bandeau_px:s.policeBandeau||''});
   }
   R.rows.push({route:contexte.route,qid:'FIN',num:'',lang:LANG,device:contexte.device,mode:contexte.mode,
     resultat:finRow.pb.length?'FAIL':'PASS',probleme:finRow.pb.join(' | '),image:'',
-    texte:'fin de partie : '+(G.endReason||'?')+' apres '+finRow.dureeFin+' ms, '+G.answered+' reponses, fps median '+finRow.fps+(finRow.duree?', route jouee en '+finRow.duree+' s':''),portique_px:''});
+    texte:'fin de partie : '+(G.endReason||'?')+' apres '+finRow.dureeFin+' ms, '+G.answered+' reponses, fps median '+finRow.fps+(finRow.duree?', route jouee en '+finRow.duree+' s':''),portique_px:'',bandeau_px:''});
 }
 
 function choisirLangue(l){
