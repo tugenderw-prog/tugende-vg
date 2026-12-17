@@ -1,0 +1,338 @@
+{
+ "_note": "Bonnes reponses alignees sur le livre officiel (Fichier 2 - Provisoire - Reponses.pdf). Le jeu tire une option comme un triplet en/fr/rw de meme indice : dans le livre, l'ordre des options change parfois d'une langue a l'autre, la bonne reponse etait donc fausse dans cette langue. On remet les options de la langue fautive dans l'ordre des deux autres (textes inchanges). Valide par l'utilisateur le 2026-12-17.",
+ "reordonner": [
+  {
+   "id": "1u19nip",
+   "langue": "en",
+   "livre": "n°23 p.8",
+   "avant": [
+    "50 m",
+    "200 m",
+    "100 m",
+    "150 m"
+   ],
+   "apres": [
+    "100 m",
+    "200 m",
+    "50 m",
+    "150 m"
+   ],
+   "bonne": "50 m"
+  },
+  {
+   "id": "zd7xro",
+   "langue": "rw",
+   "livre": "n°25 p.9",
+   "avant": [
+    "Ahanyurwa n’ibinyamitende",
+    "Ahanyurwa n’amagare na velomoteri",
+    "Ahanyurwa n’ingorofani",
+    "Nta gisubizo cy’ukuri kirimo"
+   ],
+   "apres": [
+    "Ahanyurwa n’amagare na velomoteri",
+    "Ahanyurwa n’ingorofani",
+    "Ahanyurwa n’ibinyamitende",
+    "Nta gisubizo cy’ukuri kirimo"
+   ],
+   "bonne": "Ahanyurwa n’ibinyamitende"
+  },
+  {
+   "id": "146z7t3",
+   "langue": "en",
+   "livre": "n°27 p.9",
+   "avant": [
+    "12 years",
+    "10 years",
+    "7 years",
+    "None of them is correct"
+   ],
+   "apres": [
+    "10 years",
+    "12 years",
+    "7 years",
+    "None of them is correct"
+   ],
+   "bonne": "12 years"
+  },
+  {
+   "id": "8fdtrj",
+   "langue": "rw",
+   "livre": "n°67 p.25",
+   "avant": [
+    "ipikipiki idafite akanyabiziga ku ruhande",
+    "velomoteri",
+    "amavatiri y’ifasi",
+    "nta gisubizo cy’ukuri kirimo"
+   ],
+   "apres": [
+    "velomoteri",
+    "ipikipiki idafite akanyabiziga ku ruhande",
+    "amavatiri y’ifasi",
+    "nta gisubizo cy’ukuri kirimo"
+   ],
+   "bonne": "ipikipiki idafite akanyabiziga ku ruhande"
+  },
+  {
+   "id": "rtnld1",
+   "langue": "rw",
+   "livre": "n°80 p.31",
+   "avant": [
+    "mu gihe ibigendera mu muhanda ari byinshi kimwe no mu duce tw'inzira nyabagendwa aho kunyuranaho bibujijwe",
+    "igihe ibigendera mu muhanda ari byinshi",
+    "mu duce tw’inzira nyabagendwa aho kunyuranaho bibujijwe",
+    "nta gisubizo cy’ukuri kirimo"
+   ],
+   "apres": [
+    "igihe ibigendera mu muhanda ari byinshi",
+    "mu duce tw’inzira nyabagendwa aho kunyuranaho bibujijwe",
+    "mu gihe ibigendera mu muhanda ari byinshi kimwe no mu duce tw'inzira nyabagendwa aho kunyuranaho bibujijwe",
+    "nta gisubizo cy’ukuri kirimo"
+   ],
+   "bonne": "mu gihe ibigendera mu muhanda ari byinshi kimwe no mu duce tw'inzira nyabagendwa aho kunyuranaho bibujijwe"
+  },
+  {
+   "id": "1cl4dnk",
+   "langue": "en",
+   "livre": "n°96 p.39",
+   "avant": [
+    "the minister entrusted with transport or his delegate",
+    "National Police",
+    "minister of defense",
+    "tax department"
+   ],
+   "apres": [
+    "National Police",
+    "the minister entrusted with transport or his delegate",
+    "minister of defense",
+    "tax department"
+   ],
+   "bonne": "the minister entrusted with transport or his delegate"
+  },
+  {
+   "id": "1gqmb3v",
+   "langue": "en",
+   "livre": "n°133 p.53",
+   "avant": [
+    "25m",
+    "50m",
+    "35m",
+    "none of the answers is correct"
+   ],
+   "apres": [
+    "50m",
+    "35m",
+    "25m",
+    "none of the answers is correct"
+   ],
+   "bonne": "25m"
+  },
+  {
+   "id": "8k2bdd",
+   "langue": "rw",
+   "livre": "n°171 p.56",
+   "avant": [
+    "toni 24",
+    "toni 10",
+    "toni 16",
+    "toni 53"
+   ],
+   "apres": [
+    "toni 10",
+    "toni 16",
+    "toni 24",
+    "toni 53"
+   ],
+   "bonne": "toni 24"
+  },
+  {
+   "id": "2vuvqo",
+   "langue": "en",
+   "livre": "n°216 p.73",
+   "avant": [
+    "You’ll allow the driver to see you in their mirrors",
+    "You’ll be able to corner more quickly",
+    "You’ll help the large vehicle to stop more easily",
+    "You’ll keep out of the wind better"
+   ],
+   "apres": [
+    "You’ll be able to corner more quickly",
+    "You’ll help the large vehicle to stop more easily",
+    "You’ll allow the driver to see you in their mirrors",
+    "You’ll keep out of the wind better"
+   ],
+   "bonne": "You’ll allow the driver to see you in their mirrors"
+  },
+  {
+   "id": "1hz9286",
+   "langue": "en",
+   "livre": "n°221 p.75",
+   "avant": [
+    "Look in the nearside mirror",
+    "Open the window to look behind",
+    "Open the door to look behind",
+    "Ask someone to guide you"
+   ],
+   "apres": [
+    "Open the window to look behind",
+    "Open the door to look behind",
+    "Look in the nearside mirror",
+    "Ask someone to guide you"
+   ],
+   "bonne": "Look in the nearside mirror"
+  },
+  {
+   "id": "1p5q2ly",
+   "langue": "en",
+   "livre": "n°227 p.78",
+   "avant": [
+    "The brakes don’t work as well",
+    "You’ll be dazzled by other headlights",
+    "It’s more difficulty to see what’s ahead",
+    "The engine will take longer to warm up"
+   ],
+   "apres": [
+    "The brakes don’t work as well",
+    "You’ll be dazzled by other headlights",
+    "The engine will take longer to warm up",
+    "It’s more difficulty to see what’s ahead"
+   ],
+   "bonne": "It’s more difficulty to see what’s ahead"
+  },
+  {
+   "id": "1nmj79c",
+   "langue": "en",
+   "livre": "n°262 p.95",
+   "avant": [
+    "A valid driving license, Proper insurance and Motor-vehicle certificate",
+    "Identity certificate",
+    "Proper insurance",
+    "None of the answers is correct"
+   ],
+   "apres": [
+    "Identity certificate",
+    "Proper insurance",
+    "None of the answers is correct",
+    "A valid driving license, Proper insurance and Motor-vehicle certificate"
+   ],
+   "bonne": "A valid driving license, Proper insurance and Motor-vehicle certificate"
+  },
+  {
+   "id": "va7idp",
+   "langue": "fr",
+   "livre": "n°263 p.95",
+   "avant": [
+    "Après deux ans",
+    "Après un an",
+    "A et B sont corrects",
+    "Aucune des réponses n’est correcte"
+   ],
+   "apres": [
+    "Après un an",
+    "Après deux ans",
+    "A et B sont corrects",
+    "Aucune des réponses n’est correcte"
+   ],
+   "bonne": "Après deux ans"
+  },
+  {
+   "id": "3foxrj",
+   "langue": "en",
+   "livre": "n°298 p.111",
+   "avant": [
+    "Dim the head light till the vehicle passes",
+    "Proceed keeping to the left",
+    "Put the head light in dim and bright alternatively several time",
+    "None of the answers is correct"
+   ],
+   "apres": [
+    "Proceed keeping to the left",
+    "Put the head light in dim and bright alternatively several time",
+    "Dim the head light till the vehicle passes",
+    "None of the answers is correct"
+   ],
+   "bonne": "Dim the head light till the vehicle passes"
+  },
+  {
+   "id": "1czzmof",
+   "langue": "en",
+   "livre": "n°301 p.112",
+   "avant": [
+    "Near hospital",
+    "Mosque, church and temple",
+    "Near police station",
+    "None of the answers is correct"
+   ],
+   "apres": [
+    "Mosque, church and temple",
+    "Near hospital",
+    "Near police station",
+    "None of the answers is correct"
+   ],
+   "bonne": "Near hospital"
+  },
+  {
+   "id": "1j2qwjc",
+   "langue": "en",
+   "livre": "n°319 p.124",
+   "avant": [
+    "The driver should slow down and expect a hazard up ahead.",
+    "Stop and await instructions.",
+    "Avoid it, maintain speed and carry on.",
+    "Stop at the triangle before proceeding."
+   ],
+   "apres": [
+    "Stop and await instructions.",
+    "The driver should slow down and expect a hazard up ahead.",
+    "Avoid it, maintain speed and carry on.",
+    "Stop at the triangle before proceeding."
+   ],
+   "bonne": "The driver should slow down and expect a hazard up ahead."
+  },
+  {
+   "id": "5jdotm",
+   "langue": "rw",
+   "livre": "n°261 p.94",
+   "avant": [
+    "Biragoye kubona neza mu muhanda munini",
+    "Umuvuduko mu muhanda munini wavanyweho",
+    "Ni mwisangano ry’umuhanda rikoreshwa cyane",
+    "Hari imirongo iburira ibyago bitunguranye"
+   ],
+   "apres": [
+    "Umuvuduko mu muhanda munini wavanyweho",
+    "Ni mwisangano ry’umuhanda rikoreshwa cyane",
+    "Biragoye kubona neza mu muhanda munini",
+    "Hari imirongo iburira ibyago bitunguranye"
+   ],
+   "bonne": "Biragoye kubona neza mu muhanda munini"
+  },
+  {
+   "id": "6lzbt3",
+   "langue": "en",
+   "livre": "n°313 p.120",
+   "avant": [
+    "Stop, unless it is not safe",
+    "Accelerate and complete the turn",
+    "Proceed, as the green light is about to come on",
+    "Continue with care being ready to stop if the light turns to red"
+   ],
+   "apres": [
+    "Accelerate and complete the turn",
+    "Proceed, as the green light is about to come on",
+    "Stop, unless it is not safe",
+    "Continue with care being ready to stop if the light turns to red"
+   ],
+   "bonne": "Stop, unless it is not safe"
+  }
+ ],
+ "bonne_reponse": [
+  {
+   "id": "9t5e3e",
+   "livre": "n°377 p.152",
+   "avant": 0,
+   "apres": 2,
+   "bonne_en": "To use the left hand band"
+  }
+ ]
+}
