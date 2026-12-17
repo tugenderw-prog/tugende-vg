@@ -12,8 +12,12 @@
       "q221": "q223",
       "q374": "q375",
       "q241": "q239#",
-      "q201": "q209#"
-    }
+      "q201": "qlivre230",
+      "q286": "qlivre315",
+      "q366": "q368#",
+      "q368": "qlivre398"
+    },
+    "_source_livre": "qlivreNNN.png : image reprise directement du livre (PDF original), question n°NNN. Ajout du 17/12 : q201 = panneau stationnement interdit du n°230 (une barre, et non la croix de l'arret interdit) ; q286 = virage a droite avec pietons du n°315 (la photo enneigee est celle du n°314) ; q366 et q368 = images decalees d'une question (n°396 et n°398)."
   },
   "recadrage": {
     "_pourquoi": "bonne image, mais du texte (reponses en kinyarwanda) colle dessus ; boite en pixels de l'original",
