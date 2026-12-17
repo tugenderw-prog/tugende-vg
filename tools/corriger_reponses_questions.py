@@ -10,7 +10,11 @@ Ce script :
   - « reordonner » : remet les options de la langue fautive dans l'ordre des
     deux autres langues. Les textes ne changent pas, seul leur ordre change ;
   - « bonne_reponse » : change l'indice `c` quand le livre marque une autre
-    option dans les trois langues.
+    option dans les trois langues ;
+  - « textes » : corrections de texte validees une a une par l'utilisateur
+    (restes d'extraction du PDF, traduction contraire aux deux autres
+    langues). Jamais en anglais : l'enonce et les options anglaises entrent
+    dans l'identifiant de la question.
 
 Les questions sont reperees par leur identifiant (meme calcul que qidOf du
 jeu), jamais par leur position dans la liste. L'identifiant ne depend ni de
@@ -85,6 +89,22 @@ def appliquer():
         if q["c"] != r["avant"] or q["a"]["en"][r["apres"]] != r["bonne_en"]:
             raise SystemExit("etat inattendu : " + r["id"])
         q["c"] = r["apres"]
+        faits += 1
+
+    for r in corr.get("textes", []):
+        q = trouver(r["id"])
+        if r["langue"] == "en":
+            raise SystemExit("texte anglais interdit (identifiant) : " + r["id"])
+        if r["champ"] == "q":
+            conteneur, cle = q["q"], r["langue"]
+        else:
+            conteneur, cle = q["a"][r["langue"]], r["indice"]
+        if conteneur[cle] == r["apres"]:
+            deja += 1
+            continue
+        if conteneur[cle] != r["avant"]:
+            raise SystemExit("etat inattendu : " + r["id"] + " " + r["langue"])
+        conteneur[cle] = r["apres"]
         faits += 1
 
     if faits:

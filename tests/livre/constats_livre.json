@@ -122,7 +122,8 @@
   "jeu_bonne": "20 tonnes",
   "livre_bonne": "aucune de réponses n’est correcte de ces réponses n’est juste",
   "option_du_jeu_conforme_au_livre": "D : aucune des réponses n’est correcte",
-  "jeu_indice": "A"
+  "jeu_indice": "A",
+  "statut": "corrige"
  },
  {
   "i": 182,
@@ -372,7 +373,8 @@
   "jeu_bonne": "Permettre aux conducteurs de vous dépasser sur la gauche",
   "livre_bonne": "",
   "option_du_jeu_conforme_au_livre": "",
-  "jeu_indice": "D"
+  "jeu_indice": "D",
+  "statut": "corrige"
  },
  {
   "i": 191,
@@ -385,7 +387,8 @@
   "jeu_bonne": "Kugabanya umuvuduko witegura guhagarara",
   "livre_bonne": "",
   "option_du_jeu_conforme_au_livre": "",
-  "jeu_indice": "B"
+  "jeu_indice": "B",
+  "statut": "corrige"
  },
  {
   "i": 253,
@@ -398,6 +401,7 @@
   "jeu_bonne": "Arrêtez-vous à la ligne d'arrêt",
   "livre_bonne": "",
   "option_du_jeu_conforme_au_livre": "",
-  "jeu_indice": "C"
+  "jeu_indice": "C",
+  "statut": "corrige"
  }
 ]

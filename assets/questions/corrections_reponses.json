@@ -334,5 +334,38 @@
    "apres": 2,
    "bonne_en": "To use the left hand band"
   }
+ ],
+ "_note_textes": "Corrections de texte validees par l'utilisateur le 2026-12-17 : poids en francais aligne sur l'anglais et le kinyarwanda (12 t) ; numeros du livre et lettre d) restes collees au texte lors de l'extraction du PDF.",
+ "textes": [
+  {
+   "id": "4wfsz8",
+   "champ": "a",
+   "langue": "fr",
+   "indice": 0,
+   "avant": "20 tonnes",
+   "apres": "12 tonnes"
+  },
+  {
+   "id": "ixorbj",
+   "champ": "q",
+   "langue": "fr",
+   "avant": "223 Vous souhaitez tourner à gauche en avant. Pourquoi devriez-vous prendre la bonne position à temps ?",
+   "apres": "Vous souhaitez tourner à gauche en avant. Pourquoi devriez-vous prendre la bonne position à temps ?"
+  },
+  {
+   "id": "1xv84o5",
+   "champ": "q",
+   "langue": "rw",
+   "avant": "225 Wegereye inzira y’abanyamaguru ugasanga bategereje kwambuka. Ugomba gukora iki?",
+   "apres": "Wegereye inzira y’abanyamaguru ugasanga bategereje kwambuka. Ugomba gukora iki?"
+  },
+  {
+   "id": "zfj3qs",
+   "champ": "a",
+   "langue": "fr",
+   "indice": 3,
+   "avant": "d) Continuer devant",
+   "apres": "Continuer devant"
+  }
  ]
 }
