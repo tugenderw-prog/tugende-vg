@@ -37,3 +37,6 @@ venv/
 
 # Cache local de wrangler (wrangler dev)
 .wrangler/
+
+# resultats du banc d essai (locaux)
+tests/resultats/
