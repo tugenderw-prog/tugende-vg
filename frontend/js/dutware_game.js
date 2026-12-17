@@ -6000,10 +6000,16 @@ function endRun(reason){
   if(G.finished)return;
   G.finished=true;G.endReason=reason;
   G.targetSpeed=0;G.speedTarget=0;
-  if(G.tutorialActive){setTimeout(showTutorialComplete,1200);return;}
+  /* Ecran de fin differe : il ne doit s'ouvrir que pour CETTE course. Sans le
+     jeton de manche, une partie relancee dans la seconde et demie (menu puis
+     nouveau mode) recevait l'ecran de la precedente : etat 'results' en
+     pleine conduite, les changements de voie etaient ignores. */
+  const manche=G.manche;
+  const siToujours=f=>()=>{if(G.manche===manche&&G.state==='drive')f();};
+  if(G.tutorialActive){setTimeout(siToujours(showTutorialComplete),1200);return;}
   if(reason==='time'){G.shake=1;FX.punch=0.5;toast(T('timeUp'));}
   else if(reason==='hearts'){G.shake=1;FX.punch=0.5;toast(T('noLives'));}
-  setTimeout(showResults,1500);
+  setTimeout(siToujours(showResults),1500);
 }
 function updateScore(){
   $('score').textContent=G.score;
