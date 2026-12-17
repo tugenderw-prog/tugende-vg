@@ -967,9 +967,13 @@ function routeNameFor(n){
    toutes ratees d'un coup. On prend donc enonce + image + jeu d'options.
    Les options sont lues sur l'entree SOURCE (q.a) : a l'execution elles sont
    rebrassees et tronquees selon le nombre de voies, l'empreinte changerait a
-   chaque tirage. dbQuestion pose _id une fois pour toutes. */
+   chaque tirage. dbQuestion pose _id une fois pour toutes.
+   idStable : identite figee d'une question dont le texte ANGLAIS a ete
+   corrige (tools/corriger_reponses_questions.py) ; sans lui l'empreinte
+   changerait et le carnet d'erreurs du joueur perdrait cette question. */
 function qidOf(q){
   if(q._id)return q._id;
+  if(q.idStable)return q._id=q.idStable;
   const t=(q.q&&(q.q.en||q.q.fr))||'';
   const img=q.img||'';
   const opts=(q.a&&q.a.en)?q.a.en.slice().sort().join('\u0001'):'';

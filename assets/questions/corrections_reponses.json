@@ -335,7 +335,7 @@
    "bonne_en": "To use the left hand band"
   }
  ],
- "_note_textes": "Corrections de texte validees par l'utilisateur le 2026-12-17 : poids en francais aligne sur l'anglais et le kinyarwanda (12 t) ; numeros du livre et lettre d) restes collees au texte lors de l'extraction du PDF.",
+ "_note_textes": "Corrections de texte validees par l'utilisateur le 2026-12-17 : poids en francais aligne sur l'anglais et le kinyarwanda (12 t) ; numeros du livre et lettre d) restes collees au texte lors de l'extraction du PDF. Reponse B du signal du policier : « continue ahead only » (deja la reponse D) retire dans les trois langues, identifiant conserve (idStable).",
  "textes": [
   {
    "id": "4wfsz8",
@@ -366,6 +366,31 @@
    "indice": 3,
    "avant": "d) Continuer devant",
    "apres": "Continuer devant"
+  },
+  {
+   "id": "zfj3qs",
+   "champ": "a",
+   "langue": "en",
+   "indice": 1,
+   "avant": "Turn right only continue ahead only",
+   "apres": "Turn right only",
+   "garder_id": true
+  },
+  {
+   "id": "zfj3qs",
+   "champ": "a",
+   "langue": "fr",
+   "indice": 1,
+   "avant": "Tourner à droite seulement continuer devant",
+   "apres": "Tourner à droite seulement"
+  },
+  {
+   "id": "zfj3qs",
+   "champ": "a",
+   "langue": "rw",
+   "indice": 1,
+   "avant": "gukata iburyo gusa ugakomeza imbere",
+   "apres": "gukata iburyo gusa"
   }
  ]
 }

@@ -44,6 +44,7 @@ function log(m){R.log.push('['+((Date.now()-R.debut)/1000).toFixed(1)+'s] '+m);}
 
 /* ---------- identifiants : recalcules ici, independamment du jeu ---------- */
 function empreinte(q){
+  if(q.idStable)return q.idStable;          // identite figee apres une correction de l'anglais
   const t=(q.q&&(q.q.en||q.q.fr))||'';
   const img=q.img||'';
   const opts=(q.a&&q.a.en)?q.a.en.slice().sort().join('\u0001'):'';

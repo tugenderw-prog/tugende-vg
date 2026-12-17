@@ -13,8 +13,9 @@ Ce script :
     option dans les trois langues ;
   - « textes » : corrections de texte validees une a une par l'utilisateur
     (restes d'extraction du PDF, traduction contraire aux deux autres
-    langues). Jamais en anglais : l'enonce et les options anglaises entrent
-    dans l'identifiant de la question.
+    langues). L'anglais entre dans l'identifiant de la question : une
+    correction anglaise exige « garder_id », qui fige l'ancien identifiant
+    dans le champ idStable (lu par qidOf).
 
 Les questions sont reperees par leur identifiant (meme calcul que qidOf du
 jeu), jamais par leur position dans la liste. L'identifiant ne depend ni de
@@ -39,6 +40,8 @@ def utf16(s):
 
 def qid(q):
     """Meme calcul que qidOf() dans dutware_game.js (FNV-1a 32 bits, base 36)."""
+    if q.get("idStable"):
+        return q["idStable"]
     t = q["q"].get("en") or q["q"].get("fr") or ""
     opts = "\u0001".join(sorted(q["a"]["en"], key=utf16))
     cle = t + "\u0000" + (q.get("img") or "") + "\u0000" + opts
@@ -94,7 +97,10 @@ def appliquer():
     for r in corr.get("textes", []):
         q = trouver(r["id"])
         if r["langue"] == "en":
-            raise SystemExit("texte anglais interdit (identifiant) : " + r["id"])
+            # l'anglais entre dans l'identifiant : on le fige d'abord (idStable)
+            if not r.get("garder_id"):
+                raise SystemExit("texte anglais sans garder_id : " + r["id"])
+            q.setdefault("idStable", r["id"])
         if r["champ"] == "q":
             conteneur, cle = q["q"], r["langue"]
         else:
