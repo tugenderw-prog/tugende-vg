@@ -456,7 +456,9 @@ let LANG = localStorage.getItem('tugende_lang') || null;
 /** Cles qui gardent le kinyarwanda meme quand l’interface est en anglais :
     le slogan, et le panneau de bord de route — qui n’est pas de
     l’interface mais du decor. */
-const RW_GARDE = new Set(['playTag', 'keepRight']);
+// 'correctIs' : debut de la correction (« Bonne reponse : ... »). La correction
+// est une lecon, elle reste dans la langue de la question.
+const RW_GARDE = new Set(['playTag', 'keepRight', 'correctIs']);
 
 /** Langue des textes d’INTERFACE. Le contenu des questions ne passe pas
     par ici : il lit LANG directement. */
@@ -918,8 +920,13 @@ function dbOrder(){
   _dbOrder=a.filter(i=>!QUESTIONS_DB[i].masque);return _dbOrder;
 }
 const Q_PER_ROUTE=10;
-// nombre total de routes : la 1 est scriptee, les suivantes viennent de la banque
-function routeCount(){return 1+Math.floor(dbOrder().length/Q_PER_ROUTE);}
+/* Nombre total de routes : la 1 est scriptee, les suivantes viennent de la
+   banque. On arrondit AU-DESSUS : avec un arrondi inferieur, les questions
+   du reste de la division (9 sur 379) n'apparaissaient sur aucune route.
+   La derniere tranche est completee en reprenant le debut de l'ordre, pour
+   rester a exactement 10 questions. */
+function dbSlots(){return Math.max(1,Math.ceil(dbOrder().length/Q_PER_ROUTE));}
+function routeCount(){return 1+dbSlots();}
 /* ---------------------------- noms des routes ---------------------------
    Chaque parcours porte le nom d'un vrai lieu du Rwanda plutot qu'un numero.
    Le lieu ne se traduit pas (nom propre) ; seul le mot de voirie change de
@@ -1018,11 +1025,11 @@ function dbQuestion(src,L){
 }
 function makeDbRoute(n){
   const order=dbOrder();
-  const slots=Math.max(1,Math.floor(order.length/Q_PER_ROUTE));
+  const slots=dbSlots();
   const slot=(((n-2)%slots)+slots)%slots;                 // route 2 -> tranche 0
   const qs=[];
   for(let k=0;k<Q_PER_ROUTE;k++)
-    qs.push(dbQuestion(QUESTIONS_DB[order[slot*Q_PER_ROUTE+k]],LANES_PATTERN[k]));
+    qs.push(dbQuestion(QUESTIONS_DB[order[(slot*Q_PER_ROUTE+k)%order.length]],LANES_PATTERN[k]));
   return {name:routeNameFor(n),questions:qs,seed:1000+n*17,n:n};
 }
 
@@ -5914,9 +5921,13 @@ function resetRun(){
   G.camPos.copy(p0).addScaledVector(t0,-CFG.cam.chaseDist);
   G.camPos.y=p0.y+CFG.cam.chaseH;
   G.camVel.forEach(v=>v.v=0);G.camFov=CFG.cam.chaseFov;G.fovVel.v=0;
-  gantryPanels.forEach(gp=>{gp.shown=false;gp.locked=false;
+  gantryPanels.forEach(gp=>{gp.shown=false;gp.locked=false;gp.choix=undefined;
     gp.panels.forEach(p=>{p.mesh.material.opacity=0;drawPanel(p.canvas,p.letter,gp.q.opts[gp.panels.indexOf(p)][LANG],null);p.tex.needsUpdate=true;});});
   updateHearts();updateScore();
+  // nouvelle manche : les minuteurs de la precedente n'ont plus d'effet
+  G.manche=(G.manche||0)+1;
+  _apresLecon=null;clearTimeout(lessonTimer);lessonTimer=null;
+  clearTimeout(_rubanT);_rubanT=null;
   montrerRuban(false);
   $('lesson').classList.remove('show');
 }
@@ -5998,6 +6009,12 @@ function toast(t){
   clearTimeout(toast._t);toast._t=setTimeout(()=>$('toast').classList.remove('show'),1800);
 }
 let lessonTimer=null;
+/* Duree minimale de lecture d'une correction avant la question suivante. */
+const LECON_MIN=3000;
+let _leconDebut=0;
+function correctionRecente(){
+  return $('lesson').classList.contains('show')&&performance.now()-_leconDebut<LECON_MIN;
+}
 function showLesson(q){
   if(!modeCfg().lessons)return;                             // Contre la montre / Survie : pas de pause pedagogique
   const img=$('lessonimg');
@@ -6020,6 +6037,7 @@ function showLesson(q){
   requestAnimationFrame(()=>{bar.style.transition='transform '+(duree/1000)+'s linear';bar.style.transform='scaleX(0)';});
     $('lessonskip').textContent=T('skipLesson');
   $('lesson').classList.add('show');
+  _leconDebut=performance.now();
   clearTimeout(lessonTimer);
   lessonTimer=setTimeout(fermerLecon,duree);
   }
@@ -6028,6 +6046,7 @@ function showLesson(q){
   function fermerLecon(){
     clearTimeout(lessonTimer);lessonTimer=null;
     $('lesson').classList.remove('show');
+    if(_apresLecon){const f=_apresLecon;_apresLecon=null;f();}
 }
 
 /* ============================ QUESTION FLOW ============================= */
@@ -6074,28 +6093,68 @@ function distanceLecture(q){
   const sup=Math.max(0,texte.length-80)*0.26;      // ~1 m par 4 caracteres
   return Math.min(CFG.ribbonDist+sup,CFG.qSpacing-15);
 }
+/* Minuteur qui range le bandeau apres une reponse. Il etait anonyme : sur un
+   enonce long, la question suivante s'affiche 15 m seulement apres le
+   portique, et au-dela de ~60 km/h ce minuteur (0,9 s) cachait la NOUVELLE
+   question. Il est maintenant annule des qu'une question s'affiche. */
+let _rubanT=null;
+function afficherQuestion(i){
+  const gp=gantryPanels[i];
+  gp.shown=true;
+  clearTimeout(_rubanT);_rubanT=null;
+  // la correction de la question precedente ne doit pas rester a cote de
+  // celle-ci : elle semblerait lui appartenir
+  if($('lesson').classList.contains('show'))fermerLecon();
+  const q=gp.q;
+  $('qnum').textContent=T('question')+' '+(i+1)+' / '+route.questions.length;
+  $('qtext').textContent=q.q[LANG]||q.q.en;
+  // panneau illustre : les questions qui disent "ce panneau" doivent le montrer
+  const qimg=$('qsign'),qsrc=questionImageSrc(q);
+  if(qsrc){qimg.src=qsrc;qimg.style.display='block';}
+  else qimg.style.display='none';
+  montrerRuban(true);
+}
+/* Changement de langue en pleine course (reglages de la pause) : le bandeau
+   gardait l'enonce dans l'ancienne langue, et les portiques deja repondus
+   perdaient leurs couleurs juste / faux. */
+function rafraichirLangueQuestions(){
+  gantryPanels.forEach((gp,i)=>{
+    gp.panels.forEach((p,l)=>{
+      const st=gp.choix===undefined?null:(l===gp.q.correct?'correct':(l===gp.choix?'wrong':null));
+      drawPanel(p.canvas,p.letter,gp.q.opts[l][LANG],st);p.tex.needsUpdate=true;
+    });
+  });
+  if($('ribbon').classList.contains('show')){
+    let i=-1;gantryPanels.forEach((gp,k)=>{if(gp.shown)i=k;});
+    if(i>=0){
+      $('qnum').textContent=T('question')+' '+(i+1)+' / '+route.questions.length;
+      $('qtext').textContent=gantryPanels[i].q.q[LANG]||gantryPanels[i].q.q.en;
+    }
+  }
+}
 function updateQuestions(prevS){
   const qi=activeQuestionAt(track,G.s);
   // panel + ribbon appearance
   for(let i=0;i<gantryPanels.length;i++){
     const gp=gantryPanels[i];
     if(!gp.shown&&G.s>=gp.gS-distanceLecture(gp.q)){
-      gp.shown=true;
-      const q=gp.q;
-      $('qnum').textContent=T('question')+' '+(i+1)+' / '+route.questions.length;
-      $('qtext').textContent=q.q[LANG]||q.q.en;
-      // panneau illustre : les questions qui disent "ce panneau" doivent le montrer
-      const qimg=$('qsign'),qsrc=questionImageSrc(q);
-      if(qsrc){qimg.src=qsrc;qimg.style.display='block';}
-      else qimg.style.display='none';
-      montrerRuban(true);
+      /* Une correction vient de s'ouvrir : la question suivante attend qu'elle
+         ait ete lue (LECON_MIN, ou « Passer »). Sans cela, une question longue
+         apparaissant 15 m apres le portique precedent refermait la correction
+         au bout de 0,3 s. L'attente cesse quoi qu'il arrive a 60 % de la
+         distance de lecture, pour laisser le temps de lire la question. */
+      const attendre=correctionRecente()&&G.s<gp.gS-distanceLecture(gp.q)*0.6;
+      if(!attendre)afficherQuestion(i);
     }
     // fade panels in
     if(gp.shown&&!gp.locked){
       gp.panels.forEach(p=>{p.mesh.material.opacity=Math.min(1,p.mesh.material.opacity+0.03);});
     }
-    // lock-in on crossing the gantry line
-    if(!gp.locked&&prevS<gp.gS&&G.s>=gp.gS){
+    /* Verrouillage : des que la voiture a DEPASSE le portique. Ce n'est plus
+       un franchissement entre deux images (prevS < gS <= s) : une question
+       ne peut donc pas etre sautee, quel que soit le pas d'une image. */
+    if(!gp.locked&&G.s>=gp.gS){
+      if(!gp.shown)afficherQuestion(i);
       gp.locked=true;
       lockAnswer(i);
     }
@@ -6109,6 +6168,7 @@ function updateQuestions(prevS){
 function lockAnswer(i){
   const gp=gantryPanels[i],q=gp.q;
   const chosen=clamp(G.lane,0,q.lanes-1);
+  gp.choix=chosen;                                   // garde pour un changement de langue
   const ok=chosen===q.correct;
   G.answered++;
   if(ok)ErrorBook.hit(q); else ErrorBook.miss(q);
@@ -6152,7 +6212,32 @@ function lockAnswer(i){
     if(mcBad.hearts>0&&G.hearts<=0)setTimeout(()=>endRun('hearts'),700);
   }
   updateScore();
-  setTimeout(()=>montrerRuban(false),900);
+  clearTimeout(_rubanT);
+  _rubanT=setTimeout(()=>{
+    _rubanT=null;
+    if(!gantryPanels.some(g=>g.shown&&!g.locked))montrerRuban(false);
+  },900);
+  // derniere question : fin de la course apres le retour (voir finApresDerniere)
+  if(i===gantryPanels.length-1)finApresDerniere(ok);
+}
+
+/* Fin de course apres la derniere question (Voyage, Entrainement, tutoriel).
+
+   La course ne s'arretait qu'une fois la voiture arrivee 240 m apres le
+   dernier portique, a l'arret : il fallait encore rouler une vingtaine de
+   secondes apres la question 10. Desormais : retour de la reponse (la
+   correction si elle est fausse, le temps de la lire ou « Passer »), puis
+   resultats. Les autres modes gardent leur fin propre : chrono, vie unique,
+   examen de 20 questions, revision. */
+let _apresLecon=null;
+function finApresDerniere(ok){
+  const m=modeCfg();
+  if(!(gameMode==='journey'||gameMode==='zen'||G.tutorialActive))return;
+  const manche=G.manche;
+  const finir=()=>{if(G.manche===manche&&!G.finished)endRun('finish');};
+  if(!ok&&m.lessons&&$('lesson').classList.contains('show'))
+    _apresLecon=()=>setTimeout(finir,400);         // apres la correction
+  else setTimeout(finir,1600);                       // le temps de voir le resultat
 }
 
 /* ====================== COLLISIONS AVEC LE TRAFIC =======================
@@ -8245,8 +8330,7 @@ async function boot(){
   document.querySelectorAll('#setlang .chip').forEach(ch=>{
     ch.addEventListener('click',()=>{
       LANG=ch.dataset.l;localStorage.setItem('tugende_lang',LANG);applyLangTexts();
-      if(gantryPanels.length)gantryPanels.forEach(gp=>gp.panels.forEach((p,l)=>{
-        drawPanel(p.canvas,p.letter,gp.q.opts[l][LANG],null);p.tex.needsUpdate=true;}));
+      rafraichirLangueQuestions();
     });
   });
   // pause system
