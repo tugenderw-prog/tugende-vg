@@ -436,6 +436,52 @@ input[type=range]{touch-action:manipulation}
   #ribbon #qsign{height:clamp(76px,23vw,92px);max-width:30vw}
   #ribbon #qtext{text-align:left;min-width:0}
 }
+/* Reponses dans le bandeau (voir remplirReponsesBandeau) : petit ecran
+   seulement, la ou le texte des portiques tombe sous 7 px. Lettre = voie,
+   de gauche a droite ; .ici = voie de la voiture ; .ok / .ko = correction. */
+#qopts{display:none}
+@media (max-width:760px),(max-height:500px){
+  #qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+    margin-top:10px;font-size:max(12px,calc(14px*var(--fit,1)));font-weight:600;
+    line-height:1.25;text-align:left;letter-spacing:0}
+  #qopts.long{grid-template-columns:minmax(0,1fr)}
+  /* --fit : reduction calculee par ajusterBandeau(), plancher de lisibilite */
+  #ribbon #qtext{font-size:max(13px,calc(1em*var(--fit,1)))}
+  #qopts .qopt{display:flex;align-items:flex-start;gap:7px;min-width:0;
+    padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.07);
+    border:2px solid rgba(255,255,255,.12);
+    transition:border-color .15s,background-color .15s,opacity .2s}
+  #qopts .qopt span{min-width:0;overflow-wrap:anywhere}
+  #qopts .qopt b{flex:none;display:grid;place-items:center;width:21px;height:21px;
+    border-radius:50%;background:#3A7D44;color:#FAF7EF;font-size:12px;line-height:1}
+  #qopts .qopt.ici{border-color:var(--gold);background:rgba(242,169,59,.18)}
+  #qopts .qopt.ok{background:#3A7D44;border-color:#fff}
+  #qopts .qopt.ok b{background:rgba(255,255,255,.25)}
+  #qopts .qopt.ko{background:#C8281E;border-color:#fff}
+  #qopts .qopt.ko b{background:rgba(255,255,255,.25)}
+  #qopts .qopt.off{opacity:.5}
+}
+/* Couche : une seule rangee, une colonne par voie, dans l'ordre de la route */
+@media (max-height:500px) and (orientation:landscape){
+  /* une rangee, A a gauche comme sur la route ; chaque colonne s'elargit
+     selon la longueur de sa reponse : une reponse de 200 caracteres dans un
+     quart de largeur faisait 12 lignes a cote d'un « Non » d'une ligne */
+  #qopts,#qopts.long{display:flex;gap:6px;margin-top:7px;
+    font-size:max(12px,calc(13px*var(--fit,1)))}
+  #qopts .qopt{flex:var(--g,1) 1 0px;min-width:112px;padding:5px 7px}
+  #qopts .qopt span{overflow-wrap:break-word}
+  /* l'image passe a gauche de l'enonce ET des reponses : elle ne s'empile
+     plus au-dessus d'elles (la hauteur est la ressource rare) */
+  #ribbon{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+    /* le bouton pause (20 + 46 px) recouvrait le debut d'un enonce long :
+       meme degagement que sur petit ecran, encoche comprise */
+    max-width:calc(100vw - 92px - var(--safe-l) - var(--safe-r));
+    left:calc(50% + 30px + (var(--safe-l) - var(--safe-r)) / 2)}
+  #ribbon .qnum{grid-column:1/-1}
+  #ribbon .qrow{display:contents}
+  #ribbon #qsign{grid-column:1;grid-row:2/4;margin-right:14px}
+  #ribbon #qtext,#qopts{grid-column:2}
+}
 
 
 /* micro-lesson card */

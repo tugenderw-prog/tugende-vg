@@ -5928,6 +5928,7 @@ function resetRun(){
   G.manche=(G.manche||0)+1;
   _apresLecon=null;clearTimeout(lessonTimer);lessonTimer=null;
   clearTimeout(_rubanT);_rubanT=null;
+  _qoptsI=-1;_qoptsVoie=-1;
   montrerRuban(false);
   $('lesson').classList.remove('show');
 }
@@ -6112,7 +6113,65 @@ function afficherQuestion(i){
   const qimg=$('qsign'),qsrc=questionImageSrc(q);
   if(qsrc){qimg.src=qsrc;qimg.style.display='block';}
   else qimg.style.display='none';
+  remplirReponsesBandeau(i);
   montrerRuban(true);
+}
+/* Reponses recopiees dans le bandeau (telephone). Sur un petit ecran les
+   portiques sont trop petits pour etre lus : environ 4 px de texte en
+   paysage, 5 a 7 px pour les voies extremes en portrait. On affiche donc les
+   memes options dans le bandeau, dans l'ordre des voies (A = voie de gauche),
+   et la voie ou roule la voiture y est surlignee. Le CSS ne les montre que
+   sur petit ecran : sur ordinateur les portiques restent lisibles. */
+let _qoptsI=-1,_qoptsVoie=-1;
+function remplirReponsesBandeau(i){
+  const box=$('qopts');
+  if(!box)return;
+  const gp=gantryPanels[i],q=gp.q;
+  _qoptsI=i;_qoptsVoie=-1;
+  box.textContent='';
+  for(let l=0;l<q.lanes;l++){
+    const d=document.createElement('div');
+    d.className='qopt';
+    const b=document.createElement('b');b.textContent=String.fromCharCode(65+l);
+    const t=document.createElement('span');t.textContent=q.opts[l][LANG]||q.opts[l].en;
+    d.append(b,t);
+    // paysage : largeur de colonne proportionnelle au texte (voir CSS)
+    d.style.setProperty('--g',Math.max(40,t.textContent.length));
+    // apres la reponse : memes couleurs que les portiques (juste / faux)
+    if(gp.choix!==undefined)d.classList.add(l===q.correct?'ok':(l===gp.choix?'ko':'off'));
+    box.appendChild(d);
+  }
+  // reponses longues : une colonne pleine largeur (portrait), plus compact
+  box.classList.toggle('long',q.opts.some(o=>(o[LANG]||o.en||'').length>38));
+  suivreVoieBandeau();
+  ajusterBandeau();
+}
+/* Les enonces et options les plus longs (kinyarwanda surtout) faisaient
+   monter le bandeau jusqu'aux trois quarts de l'ecran. On reduit le texte
+   pas a pas (--fit) jusqu'a ce qu'il tienne dans la moitie de la hauteur,
+   sans descendre sous 12 px (plancher fixe dans le CSS). */
+function ajusterBandeau(){
+  const r=$('ribbon'),box=$('qopts');
+  if(!r||!box)return;
+  r.style.setProperty('--fit','1');
+  if(getComputedStyle(box).display==='none')return;
+  const maxH=innerHeight*0.5;
+  for(let f=0.94;r.offsetHeight>maxH&&f>0.6;f-=0.06)r.style.setProperty('--fit',f.toFixed(2));
+}
+// rotation du telephone / redimensionnement : la place disponible change
+addEventListener('resize',()=>{
+  if(_qoptsI>=0&&$('ribbon').classList.contains('show')){ajusterBandeau();montrerRuban(true);}
+});
+// surligne la voie de la voiture ; ne touche au DOM que si elle change
+function suivreVoieBandeau(){
+  if(_qoptsI<0)return;
+  const gp=gantryPanels[_qoptsI];
+  if(!gp||gp.locked)return;
+  const v=clamp(G.lane,0,gp.q.lanes-1);
+  if(v===_qoptsVoie)return;
+  _qoptsVoie=v;
+  const kids=$('qopts').children;
+  for(let l=0;l<kids.length;l++)kids[l].classList.toggle('ici',l===v);
 }
 /* Changement de langue en pleine course (reglages de la pause) : le bandeau
    gardait l'enonce dans l'ancienne langue, et les portiques deja repondus
@@ -6130,6 +6189,7 @@ function rafraichirLangueQuestions(){
       $('qnum').textContent=T('question')+' '+(i+1)+' / '+route.questions.length;
       $('qtext').textContent=gantryPanels[i].q.q[LANG]||gantryPanels[i].q.q.en;
     }
+    if(_qoptsI>=0){remplirReponsesBandeau(_qoptsI);montrerRuban(true);}
   }
 }
 function updateQuestions(prevS){
@@ -6159,6 +6219,7 @@ function updateQuestions(prevS){
       lockAnswer(i);
     }
   }
+  suivreVoieBandeau();
   if(qi<0&&$('ribbon').classList.contains('show')&&gantryPanels.every(gp=>!gp.shown||gp.locked)){
     const anyNear=gantryPanels.some(gp=>gp.shown&&G.s<gp.gS+30);
     if(!anyNear)montrerRuban(false);
@@ -6169,6 +6230,7 @@ function lockAnswer(i){
   const gp=gantryPanels[i],q=gp.q;
   const chosen=clamp(G.lane,0,q.lanes-1);
   gp.choix=chosen;                                   // garde pour un changement de langue
+  if(_qoptsI===i)remplirReponsesBandeau(i);          // couleurs juste / faux dans le bandeau
   const ok=chosen===q.correct;
   G.answered++;
   if(ok)ErrorBook.hit(q); else ErrorBook.miss(q);
