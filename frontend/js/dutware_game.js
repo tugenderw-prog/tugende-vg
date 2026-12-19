@@ -6329,7 +6329,11 @@ function updateCollisions(dt){
     if(!CRASH_TYPES[a.type]||!a.mesh||!a.mesh.visible)continue;
     if(a.type==='motomerge'&&!a.active)continue;
     const dx=a.mesh.position.x-px,dz=a.mesh.position.z-pz;
-    if(dx*dx+dz*dz<CRASH_R*CRASH_R){crash();return;}
+    if(dx*dx+dz*dz<CRASH_R*CRASH_R){
+      crash();
+      if(a.type==='ambient')a.fuite=true;   // repart devant : pas deux chocs avec la meme voiture
+      return;
+    }
   }
 }
 function crash(){
@@ -6351,14 +6355,29 @@ function crash(){
 }
 
 /* =============================== ACTORS ================================= */
+const AMB_PAUSE=4*CFG.qSpacing;        // voiture de croisiere : ~4 questions d absence apres un depassement ou un choc
 function updateActors(dt,time){
   for(const a of actors){
     if(a.type==='child'){
       a.mesh.position.y+=Math.sin(time*2+a.mesh.userData.bob)*0.0008;
     }else if(a.type==='ambient'){
-      a.s+=CRUISE*0.98*dt;
+      // Voiture de croisiere : la seule sans lien avec une question. Avant,
+      // elle reapparaissait 300 m devant a chaque depassement, dans la voie A,
+      // et un joueur rapide la percutait plusieurs fois de suite. Desormais :
+      //  - devant un portique (zone de choix de voie), elle s'eloigne au lieu
+      //    de bloquer une voie de reponse ;
+      //  - apres un choc, elle repart vite devant et disparait dans la brume ;
+      //  - depassee ou partie, elle ne revient qu apres ~4 questions (2 rencontres au plus par route).
+      if(!a.mesh.visible){
+        if(G.s<a.retour)continue;
+        a.s=G.s+300;a.mesh.visible=true;a.fuite=false;
+      }
+      const prochePortique=track.gantryS.some(g=>a.s>=g-110&&a.s<=g+30);   // meme zone que laneCountAt
+      const part=a.fuite||(prochePortique&&a.s<G.s+120);
+      a.s+=(part?Math.max(CRUISE*1.6,G.speed*1.5):CRUISE*0.98)*dt;
+      if(a.fuite&&a.s>G.s+300){a.mesh.visible=false;a.retour=G.s+AMB_PAUSE;continue;}
       if(a.s>G.s+330)a.s=G.s+330;
-      if(a.s<G.s-60)a.s=G.s+300;
+      if(a.s<G.s-60){a.mesh.visible=false;a.retour=G.s+AMB_PAUSE;continue;}
       placeOnTrack(a.mesh,a.s,laneOffset(0,2));
     }else if(a.type==='motomerge'){
       const zone=a.gS;
