@@ -9,15 +9,15 @@
     "questions": {
       "q393": "q395",
       "q251": "q253",
-      "q221": "q223",
+      "q221": "qlivre250",
       "q374": "q375",
-      "q241": "q239#",
+      "q241": "qlivre270",
       "q201": "qlivre230",
       "q286": "qlivre315",
       "q366": "q368#",
       "q368": "qlivre398"
     },
-    "_source_livre": "qlivreNNN.png : image reprise directement du livre (PDF original), question n°NNN. Ajout du 17/12 : q201 = panneau stationnement interdit du n°230 (une barre, et non la croix de l'arret interdit) ; q286 = virage a droite avec pietons du n°315 (la photo enneigee est celle du n°314) ; q366 et q368 = images decalees d'une question (n°396 et n°398)."
+    "_source_livre": "qlivreNNN.png : image reprise directement du livre (PDF original), question n°NNN. Ajout du 17/12 : q201 = panneau stationnement interdit du n°230 (une barre, et non la croix de l'arret interdit) ; q286 = virage a droite avec pietons du n°315 (la photo enneigee est celle du n°314) ; q366 et q368 = images decalees d'une question (n°396 et n°398). Ajout du 19/12 : q241 = triangle vide du n°270 (le livre ne montre pas le « ! ») ; q221 = panneau passage a niveau entier du n°250 (l ancien decoupage coupait le bord du panneau). Filigrane gris clair blanchi."
   },
   "recadrage": {
     "_pourquoi": "bonne image, mais du texte (reponses en kinyarwanda) colle dessus ; boite en pixels de l'original",
